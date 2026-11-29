@@ -1,3 +1,9 @@
+gxde-control-center (6.1.14) UNRELEASED; urgency=medium
+
+  * 为 OnlyShowIn 补充 GXDE：控制中心入口与自动启动项在 GXDE 桌面下同样生效
+
+ -- shenmo <shenmo@spark-app.store>  Mon, 30 Nov 2026 00:32:00 +0800
+
 gxde-control-center (6.1.13) UNRELEASED; urgency=medium
 
   * 修复 wlcom/flakewm 快捷键描述翻译缺失。
