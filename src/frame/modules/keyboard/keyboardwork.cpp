@@ -174,6 +174,7 @@ static QString translateWlcomDescription(const QString &description)
         {QStringLiteral("Take a screenshot of the most top window"), QT_TRANSLATE_NOOP("WlcomShortcut", "Take a screenshot of the most top window")},
         {QStringLiteral("Take a screenshot after a few seconds"), QT_TRANSLATE_NOOP("WlcomShortcut", "Take a screenshot after a few seconds")},
         {QStringLiteral("open file manager"), QT_TRANSLATE_NOOP("WlcomShortcut", "open file manager")},
+        {QStringLiteral("switch display mode"), QT_TRANSLATE_NOOP("WlcomShortcut", "switch display mode")},
         {QStringLiteral("quake terminal"), QT_TRANSLATE_NOOP("WlcomShortcut", "quake terminal")},
         {QStringLiteral("clipboard"), QT_TRANSLATE_NOOP("WlcomShortcut", "clipboard")},
         {QStringLiteral("copy fullscreen to clipboard"), QT_TRANSLATE_NOOP("WlcomShortcut", "copy fullscreen to clipboard")},

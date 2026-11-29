@@ -42,7 +42,7 @@ ShortcutItem::ShortcutItem(QFrame *parent)
     :SettingsItem(parent),
       m_info(NULL)
 {
-    setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Expanding);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setMinimumHeight(36);
 
     setMouseTracking(true);
@@ -54,9 +54,9 @@ ShortcutItem::ShortcutItem(QFrame *parent)
     m_title->setText("");
     m_title->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_title->setWordWrap(true);
-    m_title->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    m_title->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
-    layout->addWidget(m_title);
+    layout->addWidget(m_title, 1, Qt::AlignLeft | Qt::AlignVCenter);
     layout->setAlignment(m_title, Qt::AlignLeft);
 
     m_editBtn = new DImageButton;
@@ -155,12 +155,8 @@ void ShortcutItem::onShortcutEdit()
 
 void ShortcutItem::updateTitleSize()
 {
-    show();
-
-    int v = width() - m_key->width() - 32;
-
-    if (m_title->fontMetrics().horizontalAdvance(m_title->text()) > v)
-        m_title->setFixedWidth(v / 2);
+    m_title->updateGeometry();
+    updateGeometry();
 }
 
 void ShortcutItem::mouseReleaseEvent(QMouseEvent *e)

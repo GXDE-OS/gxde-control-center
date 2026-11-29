@@ -54,6 +54,8 @@ SwitchWidget::SwitchWidget(QWidget *widget, QFrame *parent):
     m_leftWidget(widget),
     m_switchBtn(new DSwitchButton)
 {
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+
     QHBoxLayout *mainLayout = new QHBoxLayout;
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);

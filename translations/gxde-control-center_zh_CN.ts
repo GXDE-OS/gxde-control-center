@@ -399,6 +399,11 @@ If no operation, the display will be restored after %1s.</source>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="177"/>
+        <source>switch display mode</source>
+        <translation>切换显示模式</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="178"/>
         <source>quake terminal</source>
         <translation>下拉终端</translation>
     </message>

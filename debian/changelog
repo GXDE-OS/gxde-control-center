@@ -1,3 +1,10 @@
+gxde-control-center (6.1.13) UNRELEASED; urgency=medium
+
+  * 修复 wlcom/flakewm 快捷键描述翻译缺失。
+  * 修复快捷键和个性化设置长文本显示不完整。
+
+  -- shenmo <shenmo@spark-app.store>  Sun, 29 Nov 2026 10:40:00 +0800
+
 gxde-control-center (6.1.12) UNRELEASED; urgency=medium
 
   * 键盘快捷键适配 flakewm：改为读取 /etc/flakewm/config.json，
