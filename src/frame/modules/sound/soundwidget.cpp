@@ -30,6 +30,9 @@
 #include <QDebug>
 #include <QEvent>
 #include <QGSettings>
+#include <QAbstractScrollArea>
+#include <QScrollBar>
+#include <QTimer>
 
 using namespace dcc;
 
@@ -47,6 +50,8 @@ SoundWidget::SoundWidget(SoundModel *model) :
     m_inputVolumeSliderItem(new TitledSliderItem(tr("Input Volume"))),
 #ifndef DCC_DISABLE_FEEDBACK
     m_inputFeedbackSliderItem(new TitledSliderItem(tr("Feedback Volume"))),
+    m_feedbackOnScreen(false),
+    m_feedbackConfirmTimer(new QTimer(this)),
 #endif
     m_advancedSettingsGroup(new SettingsGroup),
     m_advancedSettingsItem(new NextPageWidget),
@@ -94,6 +99,12 @@ SoundWidget::SoundWidget(SoundModel *model) :
     m_inputFeedbackSlider->setOrientation(Qt::Horizontal);
     m_inputFeedbackSlider->setRange(0, 100);
     m_inputFeedbackSlider->installEventFilter(this);
+
+    // The module widgets move around while the settings page loads them, so
+    // require the slider to stay on screen shortly before starting the meter.
+    m_feedbackConfirmTimer->setSingleShot(true);
+    m_feedbackConfirmTimer->setInterval(300);
+    connect(m_feedbackConfirmTimer, &QTimer::timeout, this, &SoundWidget::confirmFeedbackOnScreen);
 #endif
 
     m_microphoneGroup->appendItem(m_microphoneSwitch);
@@ -134,14 +145,104 @@ SoundWidget::~SoundWidget()
 void SoundWidget::showEvent(QShowEvent *event)
 {
     ModuleWidget::showEvent(event);
-    Q_EMIT visibleChanged(true);
+#ifndef DCC_DISABLE_FEEDBACK
+    connectScrollNotifications();
+    // Geometry may not be settled while the show event is being processed,
+    // re-check once the layout is done.
+    QTimer::singleShot(0, this, &SoundWidget::updateFeedbackOnScreen);
+    updateFeedbackOnScreen();
+#endif
 }
 
 void SoundWidget::hideEvent(QHideEvent *event)
 {
     ModuleWidget::hideEvent(event);
-    Q_EMIT visibleChanged(false);
+#ifndef DCC_DISABLE_FEEDBACK
+    updateFeedbackOnScreen();
+#endif
 }
+
+#ifndef DCC_DISABLE_FEEDBACK
+// Whether the feedback volume slider is actually inside the visible part of
+// the window. A widget scrolled out of a QScrollArea still reports
+// isVisible() == true, so the ancestor viewports have to be checked
+// geometrically; visibleRegion() would depend on the paint state and go stale
+// when the window is covered by other windows.
+bool SoundWidget::isFeedbackSliderOnScreen() const
+{
+    QWidget *item = m_inputFeedbackSliderItem;
+    if (!item || !item->isVisible())
+        return false;
+
+    QWidget *top = window();
+    if (!top || !top->isVisible())
+        return false;
+
+    const QRect itemRect(item->mapTo(top, QPoint(0, 0)), item->size());
+
+    for (QWidget *p = item->parentWidget(); p; p = p->parentWidget()) {
+        const QAbstractScrollArea *area = qobject_cast<QAbstractScrollArea *>(p);
+        if (!area)
+            continue;
+
+        const QPoint viewportPos = area->viewport()->mapTo(top, QPoint(0, 0));
+        if (!itemRect.intersects(QRect(viewportPos, area->viewport()->size())))
+            return false;
+    }
+
+    return true;
+}
+
+// The feedback volume slider is the only control that needs microphone data:
+// the meter stream of the audio daemon records the input source while it is
+// running. Tell the worker when that control is actually shown on screen, so
+// the microphone is only occupied while the user can see it, not just while
+// the sound module is loaded or the page is open.
+void SoundWidget::updateFeedbackOnScreen()
+{
+    if (!m_inputFeedbackSliderItem)
+        return;
+
+    if (isFeedbackSliderOnScreen()) {
+        m_feedbackConfirmTimer->start();
+        return;
+    }
+
+    m_feedbackConfirmTimer->stop();
+    setFeedbackOnScreen(false);
+}
+
+void SoundWidget::confirmFeedbackOnScreen()
+{
+    if (isFeedbackSliderOnScreen())
+        setFeedbackOnScreen(true);
+}
+
+void SoundWidget::setFeedbackOnScreen(bool onScreen)
+{
+    if (m_feedbackOnScreen == onScreen)
+        return;
+
+    m_feedbackOnScreen = onScreen;
+    Q_EMIT feedbackSliderOnScreenChanged(onScreen);
+}
+
+void SoundWidget::connectScrollNotifications()
+{
+    // Scroll position and layout changes move the slider in and out of the
+    // visible part of the page.
+    for (QWidget *p = parentWidget(); p; p = p->parentWidget()) {
+        QAbstractScrollArea *area = qobject_cast<QAbstractScrollArea *>(p);
+        if (!area)
+            continue;
+
+        connect(area->verticalScrollBar(), &QScrollBar::valueChanged,
+                this, &SoundWidget::updateFeedbackOnScreen, Qt::UniqueConnection);
+        connect(area->verticalScrollBar(), &QScrollBar::rangeChanged,
+                this, &SoundWidget::updateFeedbackOnScreen, Qt::UniqueConnection);
+    }
+}
+#endif
 
 void SoundWidget::setModel(SoundModel *model)
 {
@@ -155,6 +256,7 @@ void SoundWidget::setModel(SoundModel *model)
         m_inputVolumeSliderItem->setVisible(on);
 #ifndef DCC_DISABLE_FEEDBACK
         m_inputFeedbackSliderItem->setVisible(on);
+        updateFeedbackOnScreen();
 #endif
     });
     connect(model, &SoundModel::speakerVolumeChanged, this, [this] (double value) {

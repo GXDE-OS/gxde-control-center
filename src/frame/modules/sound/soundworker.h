@@ -66,7 +66,7 @@ public:
     void refreshSoundEffect();
 
 public Q_SLOTS:
-    void setFeedbackPageVisible(bool visible);
+    void setFeedbackControlVisible(bool visible);
 
     void switchSpeaker(bool on);
     void switchMicrophone(bool on);
@@ -109,8 +109,7 @@ private:
     QPointer<Sink> m_defaultSink;
     QPointer<Source> m_defaultSource;
     QPointer<Meter> m_sourceMeter;
-    bool m_moduleActive;
-    bool m_pageVisible;
+    bool m_feedbackControlVisible;
     bool m_feedbackActive;
     quint64 m_meterRequestId;
     QList<Sink*> m_sinks;

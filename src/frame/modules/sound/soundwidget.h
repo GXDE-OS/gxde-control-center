@@ -36,6 +36,8 @@
 
 #include <QGSettings>
 
+class QTimer;
+
 using namespace dcc;
 using namespace dcc::widgets;
 
@@ -59,7 +61,7 @@ protected:
 #endif
 
 Q_SIGNALS:
-    void visibleChanged(bool visible) const;
+    void feedbackSliderOnScreenChanged(bool onScreen) const;
     void requestSwitchSpeaker(bool on) const;
     void requestSiwtchMicrophone(bool on) const;
     void requestSwitchSoundEffect(bool on) const;
@@ -71,8 +73,17 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void onGSettingsChanged(const QString &name);
+#ifndef DCC_DISABLE_FEEDBACK
+    void updateFeedbackOnScreen();
+    void confirmFeedbackOnScreen();
+#endif
 
 private:
+#ifndef DCC_DISABLE_FEEDBACK
+    void connectScrollNotifications();
+    bool isFeedbackSliderOnScreen() const;
+    void setFeedbackOnScreen(bool onScreen);
+#endif
     SettingsGroup *m_speakerGroup;
     SwitchWidget *m_speakerSwitch;
     TitledSliderItem *m_outputVolumeSliderItem;
@@ -88,6 +99,8 @@ private:
 #ifndef DCC_DISABLE_FEEDBACK
     TitledSliderItem *m_inputFeedbackSliderItem;
     DCCSlider *m_inputFeedbackSlider;
+    bool m_feedbackOnScreen;
+    QTimer *m_feedbackConfirmTimer;
 #endif
 
     SettingsGroup *m_advancedSettingsGroup;

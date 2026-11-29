@@ -29,6 +29,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QDebug>
+#include <QDBusMessage>
 #include <QGSettings>
 
 namespace dcc {
@@ -44,8 +45,7 @@ SoundWorker::SoundWorker(SoundModel *model, QObject * parent)
     , m_defaultSink(nullptr)
     , m_defaultSource(nullptr)
     , m_sourceMeter(nullptr)
-    , m_moduleActive(false)
-    , m_pageVisible(false)
+    , m_feedbackControlVisible(false)
     , m_feedbackActive(false)
     , m_meterRequestId(0)
     , m_effectGsettings(new QGSettings("com.deepin.dde.sound-effect", "", this))
@@ -87,9 +87,6 @@ SoundWorker::SoundWorker(SoundModel *model, QObject * parent)
 
 void SoundWorker::activate()
 {
-    m_moduleActive = true;
-    updateFeedbackState();
-
     m_audioInter->blockSignals(false);
     if (m_defaultSink) m_defaultSink->blockSignals(false);
     if (m_defaultSource) m_defaultSource->blockSignals(false);
@@ -101,33 +98,35 @@ void SoundWorker::activate()
 
 void SoundWorker::deactivate()
 {
-    m_moduleActive = false;
-    updateFeedbackState();
-
     m_audioInter->blockSignals(true);
     if (m_defaultSink) m_defaultSink->blockSignals(true);
     if (m_defaultSource) m_defaultSource->blockSignals(true);
 }
 
-void SoundWorker::setFeedbackPageVisible(bool visible)
+void SoundWorker::setFeedbackControlVisible(bool visible)
 {
-    if (m_pageVisible == visible)
+    if (m_feedbackControlVisible == visible)
         return;
 
-    m_pageVisible = visible;
+    m_feedbackControlVisible = visible;
     updateFeedbackState();
 }
 
 void SoundWorker::updateFeedbackState()
 {
 #ifndef DCC_DISABLE_FEEDBACK
-    const bool enabled = m_moduleActive && m_pageVisible;
-    if (enabled == m_feedbackActive)
+    if (m_feedbackControlVisible == m_feedbackActive)
         return;
 
-    m_feedbackActive = enabled;
-    if (enabled) {
+    m_feedbackActive = m_feedbackControlVisible;
+    if (m_feedbackActive) {
         m_pingTimer->start();
+
+        // The source proxy is normally created by activate(), but the control
+        // may become visible before the module is activated.
+        if (!m_defaultSource)
+            defaultSourceChanged(m_model->defaultSource());
+
         updateSourceMeter();
     } else {
         ++m_meterRequestId;
@@ -135,6 +134,18 @@ void SoundWorker::updateFeedbackState()
 
         if (m_sourceMeter) {
             disconnect(m_sourceMeter, &Meter::VolumeChanged, m_model, &SoundModel::setMicrophoneFeedback);
+
+            // Ask the daemon to destroy the meter and its recording stream
+            // right away instead of waiting for its keep-alive timeout.
+            // Daemons without the Release method ignore the call and the
+            // meter simply expires by timeout, so this stays compatible.
+            QDBusMessage releaseCall = QDBusMessage::createMethodCall(
+                QStringLiteral("com.deepin.daemon.Audio"),
+                m_sourceMeter->path(),
+                QStringLiteral("com.deepin.daemon.Audio.Meter"),
+                QStringLiteral("Release"));
+            QDBusConnection::sessionBus().asyncCall(releaseCall);
+
             m_sourceMeter->deleteLater();
             m_sourceMeter = nullptr;
         }
