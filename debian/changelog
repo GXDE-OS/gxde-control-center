@@ -1,3 +1,11 @@
+gxde-control-center (6.1.15) UNRELEASED; urgency=medium
+
+  * 修复 Wayland 下从控制中心启动壁纸选择器时继承 LayerShell 环境，
+    导致壁纸选择器及其标题栏菜单被合成器错误扩展为全屏的问题
+  * 为外部 GUI 程序明确设置正常的 Qt 平台插件并移除 LayerShell 集成环境
+
+ -- shenmo <shenmo@spark-app.store>  Tue, 01 Dec 2026 22:07:00 +0800
+
 gxde-control-center (6.1.14) UNRELEASED; urgency=medium
 
   * 为 OnlyShowIn 补充 GXDE：控制中心入口与自动启动项在 GXDE 桌面下同样生效

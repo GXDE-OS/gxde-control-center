@@ -37,6 +37,7 @@
 #include "module/themewidget/cursorthemepage.h"
 
 #include <QCoreApplication>
+#include <QGuiApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QProcess>
@@ -138,6 +139,19 @@ void PersonalizationModule::showWallpaperChooser()
 {
     QProcess process;
     process.setProgram(QStringLiteral("gxde-wallpaper-chooser"));
+
+    // Control Center uses LayerShellQt for its panel surface on Wayland.
+    // Do not leak that shell integration into a normal standalone window:
+    // otherwise the chooser and its titlebar menu can be created as layer
+    // surfaces and the compositor expands them to the whole output.
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
+    environment.insert(QStringLiteral("QT_QPA_PLATFORM"),
+                       QGuiApplication::platformName().contains(QStringLiteral("wayland"), Qt::CaseInsensitive)
+                           ? QStringLiteral("wayland")
+                           : QStringLiteral("dxcb;xcb;dwayland;wayland"));
+    process.setProcessEnvironment(environment);
+
     if (!process.startDetached()) {
         qWarning("Failed to start gxde-wallpaper-chooser");
     }
