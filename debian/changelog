@@ -1,3 +1,14 @@
+gxde-control-center (6.1.16) UNRELEASED; urgency=medium
+
+  * 更新模块对接 aptss 的整体进度：#APM_PROGRESS 的 percent 现在是整批
+    任务的整体百分比，升级进度条不再来回跳
+  * 过滤 aptss 的单行进度与 aria2 原始进度行，避免其中的 "%" 二次覆盖
+    升级进度
+  * 将 aptss 的源诊断提示（源连接失败/下载失败）转换成升级消息展示，
+    便于定位软件源问题
+
+ -- shenmo <shenmo@spark-app.store>  Wed, 02 Dec 2026 21:10:00 +0800
+
 gxde-control-center (6.1.15) UNRELEASED; urgency=medium
 
   * 修复 Wayland 下从控制中心启动壁纸选择器时继承 LayerShell 环境，

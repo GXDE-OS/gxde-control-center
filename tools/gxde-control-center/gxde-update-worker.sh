@@ -124,7 +124,14 @@ download_to_cache() {
     "${cmd[@]}" 2>&1 | tr '\r' '\n' | while IFS= read -r line; do
         line="$(printf '%s\n' "$line" | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g')"
 
+        # aptss 的诊断提示（源连不上 / 下载失败）作为消息展示出来，方便定位源的问题
+        if [[ "$line" == "[aptss] "* ]]; then
+            echo "# ${line#\[aptss\] }"
+            continue
+        fi
+
         # aptss 的机器可读进度（数据来自 aria2 RPC）
+        # percent 是整批任务的整体百分比，直接映射到升级进度条
         case "$line" in
             '#APM_PROGRESS '*)
                 json="${line#\#APM_PROGRESS }"
@@ -143,7 +150,9 @@ download_to_cache() {
         # 不把原始进度行再输出给控制中心，避免它按其中的 "%" 二次覆盖进度；
         # 进度统一通过上面的 JSON 或下面的数字行交给控制中心。
         case "$line" in
-            \[[0-9]*/[0-9]*\]* | \[#*) ;;
+            *█* | *░*) continue ;;
+            \[[0-9]*/[0-9]*\]*) continue ;;
+            \[#*) continue ;;
             *) printf '%s\n' "$line" ;;
         esac
 
