@@ -52,23 +52,18 @@ add_subdirectory("src/helpers/blur-settings")
 file(GLOB QM_FILES "translations/*.qm")
 install(FILES ${QM_FILES} DESTINATION share/gxde-control-center/translations)
 
+# The menu entry toggles the side panel over D-Bus, as before. The QML
+# frontend opens its standalone window when run with no options, so D-Bus
+# must start it with --daemon, or a window would open on every start.
+set(DESKTOP_FILE gxde-control-center.desktop)
 if (DCC_QML_FRONTEND)
-    # The QML frontend opens its window with no options, so the menu entry
-    # runs it plainly and D-Bus starts it with --daemon.
-    foreach(file gxde-control-center.desktop com.deepin.dde.ControlCenter.service)
-        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
-        file(READ ${file} content)
-        if (file MATCHES "\\.desktop$")
-            string(REGEX REPLACE "\nExec=[^\n]*" "\nExec=gxde-control-center" content "${content}")
-        else()
-            string(REGEX REPLACE "\nExec=[^\n]*" "\nExec=/usr/bin/gxde-control-center --daemon" content "${content}")
-        endif()
-        file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/${file} "${content}")
-    endforeach()
-    set(DESKTOP_FILE ${CMAKE_CURRENT_BINARY_DIR}/gxde-control-center.desktop)
-    set(SERVICE_FILE ${CMAKE_CURRENT_BINARY_DIR}/com.deepin.dde.ControlCenter.service)
+    set(file com.deepin.dde.ControlCenter.service)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+    file(READ ${file} content)
+    string(REGEX REPLACE "\nExec=[^\n]*" "\nExec=/usr/bin/gxde-control-center --daemon" content "${content}")
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/${file} "${content}")
+    set(SERVICE_FILE ${CMAKE_CURRENT_BINARY_DIR}/${file})
 else()
-    set(DESKTOP_FILE gxde-control-center.desktop)
     set(SERVICE_FILE com.deepin.dde.ControlCenter.service)
 endif()
 
