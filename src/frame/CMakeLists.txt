@@ -479,6 +479,8 @@ set(DISPLAY_FILES
                 modules/display/displayworker.cpp
                 modules/display/displayworker.h
                 modules/display/miracastdevicemodel.cpp
+                modules/display/nightcolor.cpp
+                modules/display/nightcolor.h
                 modules/display/miracastdevicemodel.h
                 modules/display/miracastitem.cpp
                 modules/display/miracastitem.h

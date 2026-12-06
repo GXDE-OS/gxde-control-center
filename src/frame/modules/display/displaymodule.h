@@ -40,6 +40,7 @@ class Monitor;
 class DisplayWorker;
 class DisplayModel;
 class DisplayWidget;
+class NightColor;
 #ifndef DCC_DISABLE_MIRACAST
 class MiracastWorker;
 #endif
@@ -92,6 +93,7 @@ private:
 private:
     DisplayModel *m_displayModel;
     DisplayWorker *m_displayWorker;
+    NightColor *m_nightColor;
     DisplayWidget *m_displayWidget;
 #ifndef DCC_DISABLE_MIRACAST
     MiracastModel *m_miracastModel;

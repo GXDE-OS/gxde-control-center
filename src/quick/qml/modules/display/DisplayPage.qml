@@ -9,6 +9,7 @@ ModulePage {
     readonly property QtObject model: objects.model
     readonly property QtObject worker: objects.worker
     readonly property QtObject module: objects.module
+    readonly property QtObject nightColor: objects.nightColor || null
     readonly property QtObject miracastModel: objects.miracastModel || null
     readonly property QtObject miracastWorker: objects.miracastWorker || null
     readonly property var monitors: model.monitors
@@ -45,6 +46,8 @@ ModulePage {
 
     function openBrightness() {
         worker.updateNightModeStatus()
+        if (nightColor)
+            nightColor.refresh()
         push(brightnessComponent)
     }
 
@@ -180,6 +183,7 @@ ModulePage {
         BrightnessPage {
             model: page.model
             worker: page.worker
+            nightColor: page.nightColor
         }
     }
 

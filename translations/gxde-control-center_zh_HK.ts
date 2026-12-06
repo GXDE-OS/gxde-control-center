@@ -5120,4 +5120,37 @@ Power by fantascene-dynamic-wallpaper</source>
         <translation>已連接</translation>
     </message>
 </context>
+<context>
+    <name>NightColorPage</name>
+    <message>
+        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
+        <source>Night Mode</source>
+        <translation>夜間模式</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
+        <source>Color Temperature</source>
+        <translation>色溫</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
+        <source>Warm</source>
+        <translation>暖</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
+        <source>Cool</source>
+        <translation>冷</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
+        <source>Night Color Temperature</source>
+        <translation>夜間色溫</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
+        <source>Night mode is on: all monitors use the night color temperature</source>
+        <translation>夜間模式已開啟，所有顯示器使用夜間色溫</translation>
+    </message>
+</context>
 </TS>

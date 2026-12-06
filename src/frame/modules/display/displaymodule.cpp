@@ -32,6 +32,7 @@
 #include "recognizedialog.h"
 #include "displaymodel.h"
 #include "displayworker.h"
+#include "nightcolor.h"
 #include "brightnesspage.h"
 #include "scalingpage.h"
 #include "customconfigpage.h"
@@ -71,6 +72,7 @@ DisplayModule::DisplayModule(FrameProxyInterface *frame, QObject *parent)
       ModuleInterface(frame),
       m_displayModel(nullptr),
       m_displayWorker(nullptr),
+      m_nightColor(nullptr),
       m_displayWidget(nullptr)
 #ifndef DCC_DISABLE_MIRACAST
     ,
@@ -85,6 +87,8 @@ DisplayModule::~DisplayModule()
 {
     m_displayModel->deleteLater();
     m_displayWorker->deleteLater();
+    if (m_nightColor)
+        m_nightColor->deleteLater();
 
 #ifndef DCC_DISABLE_MIRACAST
     m_miracastModel->deleteLater();
@@ -137,6 +141,7 @@ void DisplayModule::initialize()
 {
     m_displayModel = new DisplayModel;
     m_displayWorker = new DisplayWorker(m_displayModel);
+    m_nightColor = new NightColor;
 
 #ifndef DCC_DISABLE_MIRACAST
     m_miracastModel = new MiracastModel;
@@ -144,6 +149,7 @@ void DisplayModule::initialize()
 #endif
     m_displayModel->moveToThread(qApp->thread());
     m_displayWorker->moveToThread(qApp->thread());
+    m_nightColor->moveToThread(qApp->thread());
 #ifndef DCC_DISABLE_MIRACAST
     m_miracastModel->moveToThread(qApp->thread());
     m_miracastWorker->moveToThread(qApp->thread());
@@ -370,6 +376,7 @@ QVariantMap DisplayModule::qmlObjects()
     return {
         { "model", QVariant::fromValue<QObject *>(m_displayModel) },
         { "worker", QVariant::fromValue<QObject *>(m_displayWorker) },
+        { "nightColor", QVariant::fromValue<QObject *>(m_nightColor) },
         { "module", QVariant::fromValue<QObject *>(this) },
 #ifndef DCC_DISABLE_MIRACAST
         { "miracastModel", QVariant::fromValue<QObject *>(m_miracastModel) },

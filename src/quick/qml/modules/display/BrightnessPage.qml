@@ -2,18 +2,32 @@ import QtQuick
 import QtQuick.Controls.Gxde
 import org.gxde.controlcenter
 
-// Night shift, auto brightness and a slider per monitor, like
+// Night mode, auto brightness and a slider per monitor, like
 // dcc::display::BrightnessPage.
 SubPage {
     id: page
 
     required property QtObject model
     required property QtObject worker
+    // Night mode of FlakeWM or Deepin KWin. It replaces redshift, as both
+    // would set the screen gamma.
+    property QtObject nightColor: null
+    readonly property bool wmNightColor: nightColor !== null && nightColor.available
+    readonly property bool nightOn: wmNightColor && nightColor.enabled
+    // Color temperature of each monitor. Night mode uses its own value for
+    // all monitors while it is on.
+    readonly property bool monitorColor: worker.colorTemperatureAvailable()
+    // Marks every 500 K from 1000 K to 6500 K, warm on the left.
+    readonly property var warmCool: [nightTr("Warm"), "", "", "", "", "", "", "", "", "", "", nightTr("Cool")]
     readonly property bool hasSensor: worker.hasAmbientLightSensor()
     property bool autoBrightness: worker.ambientLightEnabled()
 
     function tr(text) {
         return qsTranslate("dcc::display::BrightnessPage", text)
+    }
+
+    function nightTr(text) {
+        return qsTranslate("NightColorPage", text)
     }
 
     title: tr("Brightness")
@@ -42,7 +56,35 @@ SubPage {
     }
 
     SettingsGroup {
-        visible: page.model.redshiftIsValid
+        visible: page.wmNightColor
+
+        SwitchItem {
+            title: page.nightTr("Night Mode")
+            checked: page.wmNightColor && page.nightColor.enabled
+            onToggled: checked => page.nightColor.setEnabled(checked)
+        }
+
+        // Can be set before night mode is on.
+        SliderItem {
+            title: page.nightTr("Night Color Temperature")
+            valueText: "%1K".arg(sliderValue)
+            type: "normal"
+            from: page.wmNightColor ? page.nightColor.minTemperature : 1000
+            to: page.wmNightColor ? page.nightColor.maxTemperature : 6500
+            stepSize: 100
+            value: page.wmNightColor ? page.nightColor.temperature : 4500
+            annotations: page.warmCool
+            onMoved: value => page.nightColor.setTemperature(value)
+        }
+    }
+
+    TipsLabel {
+        visible: page.nightOn && page.monitorColor
+        text: page.nightTr("Night mode is on: all monitors use the night color temperature")
+    }
+
+    SettingsGroup {
+        visible: page.model.redshiftIsValid && !page.wmNightColor
 
         SwitchItem {
             enabled: !page.model.redshiftSetting
@@ -53,7 +95,7 @@ SubPage {
     }
 
     TipsLabel {
-        visible: page.model.redshiftIsValid
+        visible: page.model.redshiftIsValid && !page.wmNightColor
         text: page.tr("The screen tone will be auto adjusted by help of figuring out your location to protect eyes")
     }
 
@@ -117,6 +159,20 @@ SubPage {
                     anchors.verticalCenter: parent.verticalCenter
                     source: "qrc:/display/themes/dark/icons/light_high.png"
                 }
+            }
+
+            SliderItem {
+                visible: page.monitorColor
+                enabled: !page.nightOn
+                title: page.nightTr("Color Temperature")
+                valueText: "%1K".arg(sliderValue)
+                type: "normal"
+                from: 1000
+                to: 6500
+                stepSize: 100
+                value: modelData.colorTemperature
+                annotations: page.warmCool
+                onMoved: value => page.worker.setColorTemperatureFor(modelData, value)
             }
         }
     }

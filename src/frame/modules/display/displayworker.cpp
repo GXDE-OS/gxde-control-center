@@ -970,6 +970,7 @@ void DisplayWorker::refreshGxdeState()
             monitor->setScale(output.scale);
             monitor->setRotate(GxdeScreen::transformToRotation(output.transform));
             monitor->setBrightness(output.brightness / 100.0);
+            monitor->setColorTemperature(output.colorTemperature);
 
             int bestRefreshDelta = std::numeric_limits<int>::max();
             Resolution currentMode;
@@ -1163,6 +1164,24 @@ void DisplayWorker::setBrightnessFor(QObject *monitor, double brightness)
 {
     if (Monitor *mon = qobject_cast<Monitor *>(monitor))
         setMonitorBrightness(mon, brightness);
+}
+
+bool DisplayWorker::colorTemperatureAvailable() const
+{
+    // On X11 startdde sets the gamma of each output for brightness, so a
+    // color temperature from us would be lost.
+    return m_isGxde;
+}
+
+void DisplayWorker::setColorTemperatureFor(QObject *monitor, int kelvin)
+{
+    Monitor *mon = qobject_cast<Monitor *>(monitor);
+    if (!mon || !m_isGxde)
+        return;
+
+    kelvin = qBound(1000, kelvin, 6500);
+    if (GxdeScreen::setColorTemperature(mon->name(), kelvin))
+        mon->setColorTemperature(kelvin);
 }
 
 void DisplayWorker::setScalingFor(QObject *monitor, double scaling)

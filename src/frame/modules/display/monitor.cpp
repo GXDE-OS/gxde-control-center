@@ -113,6 +113,16 @@ void Monitor::setBrightness(const double brightness)
     Q_EMIT brightnessChanged(m_brightness);
 }
 
+void Monitor::setColorTemperature(const int colorTemperature)
+{
+    if (m_colorTemperature == colorTemperature)
+        return;
+
+    m_colorTemperature = colorTemperature;
+
+    Q_EMIT colorTemperatureChanged(m_colorTemperature);
+}
+
 void Monitor::setName(const QString &name)
 {
     m_name = name;

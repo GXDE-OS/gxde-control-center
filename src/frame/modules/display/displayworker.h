@@ -75,6 +75,9 @@ public:
 
     // For QML: monitors come as QObject.
     Q_INVOKABLE void setBrightnessFor(QObject *monitor, double brightness);
+    // Per monitor, Wayland only. Night mode uses its own value while on.
+    Q_INVOKABLE bool colorTemperatureAvailable() const;
+    Q_INVOKABLE void setColorTemperatureFor(QObject *monitor, int kelvin);
     Q_INVOKABLE void setScalingFor(QObject *monitor, double scaling);
     // Modes of the first monitor: [{mode, width, height, refresh,
     // preferred, current}], like ResolutionDetailPage.

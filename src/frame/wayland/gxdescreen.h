@@ -35,6 +35,8 @@ struct Output
     int x = 0;
     int y = 0;
     int brightness = 100;
+    // Kelvin. 6500 is the normal color.
+    int colorTemperature = 6500;
     double scale = 1.0;
 };
 
@@ -104,6 +106,7 @@ inline QList<Output> outputs()
         output.x = object.value(QStringLiteral("lx")).toInt();
         output.y = object.value(QStringLiteral("ly")).toInt();
         output.brightness = object.value(QStringLiteral("brightness")).toInt(100);
+        output.colorTemperature = object.value(QStringLiteral("color_temp")).toInt(6500);
         output.scale = object.value(QStringLiteral("scale")).toDouble(1.0);
         result.append(output);
     }
@@ -135,6 +138,21 @@ inline bool setBrightness(const QString &output, double brightness)
     const int percent = qBound(0, qRound(brightness * 100.0), 100);
     return call(QStringLiteral("SetScreenBrightness"),
                 QVariantList() << output << percent);
+}
+
+// The newer Screen interface has no color temperature, so this uses the
+// old one. FlakeWM keeps the value per output in its config.
+inline bool setColorTemperature(const QString &output, int kelvin)
+{
+    if (!isAvailable())
+        return false;
+
+    QDBusMessage message =
+        QDBusMessage::createMethodCall(LegacyService, LegacyPath, LegacyInterface,
+                                       QStringLiteral("SetColortemp"));
+    message.setArguments(QVariantList() << output << QVariant::fromValue(uint(kelvin)));
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(message, QDBus::Block);
+    return reply.type() == QDBusMessage::ReplyMessage;
 }
 
 inline bool setMode(uint mode, const QString &output = QString())

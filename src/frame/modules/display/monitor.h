@@ -43,6 +43,7 @@ class Monitor : public QObject
     Q_PROPERTY(QString name READ nameValue NOTIFY geometryChanged)
     Q_PROPERTY(double scale READ scale NOTIFY scaleChanged)
     Q_PROPERTY(double brightness READ brightness NOTIFY brightnessChanged)
+    Q_PROPERTY(int colorTemperature READ colorTemperature NOTIFY colorTemperatureChanged)
 
     friend class DisplayWorker;
 
@@ -57,6 +58,7 @@ public:
     inline bool isPrimary() const { return m_primary == m_name; }
     inline quint16 rotate() const { return m_rotate; }
     inline double brightness() const { return m_brightness; }
+    inline int colorTemperature() const { return m_colorTemperature; }
     inline const QRect rect() const { return QRect(m_x, m_y, m_w, m_h); }
     inline const QString name() const { Q_ASSERT(!m_name.isEmpty()); return m_name; }
     QString nameValue() const { return m_name; }
@@ -74,6 +76,7 @@ Q_SIGNALS:
     void scaleChanged(const double scale) const;
     void rotateChanged(const quint16 rotate) const;
     void brightnessChanged(const double brightness) const;
+    void colorTemperatureChanged(const int colorTemperature) const;
     void currentModeChanged(const Resolution &resolution) const;
 
 private Q_SLOTS:
@@ -85,6 +88,7 @@ private Q_SLOTS:
     void setPrimary(const QString &primaryName);
     void setRotate(const quint16 rotate);
     void setBrightness(const double brightness);
+    void setColorTemperature(const int colorTemperature);
     void setName(const QString &name);
     void setPath(const QString &path);
     void setRotateList(const QList<quint16> &rotateList);
@@ -99,6 +103,7 @@ private:
     double m_scale;
     quint16 m_rotate;
     double m_brightness;
+    int m_colorTemperature = 6500;
     QString m_name;
     QString m_path;
     QString m_primary;
