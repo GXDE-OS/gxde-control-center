@@ -1,4 +1,5 @@
 import QtQuick
+import org.gxde.controlcenter
 
 // Smooth mouse wheel for a Flickable, used by every scrolling page. Put it
 // inside the Flickable. A touchpad moves the page directly.

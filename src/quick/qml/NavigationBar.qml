@@ -16,7 +16,6 @@
  */
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Controls.Gxde
 import org.gxde.controlcenter
 
@@ -215,7 +214,7 @@ Item {
             height: bubble.height
 
             // Wide and light, under the round part only.
-            RectangularShadow {
+            SoftShadow {
                 x: 0
                 y: 2
                 width: bubble.width - bubble.arrowHeight

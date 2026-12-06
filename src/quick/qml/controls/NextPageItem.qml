@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Title, value and an arrow, like dcc::widgets::NextPageWidget.
 SettingsItem {

@@ -17,6 +17,7 @@
 
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Page header, like the top of the old ContentWidget: back button, centered
 // title and a line. 8 px on the right, like the ContentWidget margin.

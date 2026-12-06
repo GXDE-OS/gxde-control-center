@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Title and a combo box, like ComboBoxWidget. activated() only comes from
 // the user.

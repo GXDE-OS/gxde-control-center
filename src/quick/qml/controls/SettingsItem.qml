@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // One row in a SettingsGroup, like dcc::widgets::SettingsItem. The group sets
 // head and tail, so only the first and last rows get round corners.

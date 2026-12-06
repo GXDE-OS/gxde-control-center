@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Title, value text and a slider with marks and labels under it, like
 // dcc::widgets::TitledSliderItem. moved() only comes from the user.

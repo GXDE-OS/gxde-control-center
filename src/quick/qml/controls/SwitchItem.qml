@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Title and a switch, like dcc::widgets::SwitchWidget. The title wraps.
 // toggled() only comes from the user, so setting checked from the model

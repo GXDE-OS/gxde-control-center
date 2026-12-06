@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Base of each module's main page, like ModuleWidget: a header, then the
 // groups with 10 px between them. The panel shows all of them in one column;

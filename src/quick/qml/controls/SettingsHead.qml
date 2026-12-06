@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Group title with an Edit / Cancel link, like dcc::widgets::SettingsHead.
 SettingsItem {

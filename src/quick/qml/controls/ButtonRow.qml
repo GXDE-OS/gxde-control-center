@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Two buttons side by side, like ButtonTuple: usually Cancel and OK.
 Row {

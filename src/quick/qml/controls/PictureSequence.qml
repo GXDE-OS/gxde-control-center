@@ -1,4 +1,5 @@
 import QtQuick
+import org.gxde.controlcenter
 
 // Plays a list of pictures once, like DPictureSequenceView.
 Image {

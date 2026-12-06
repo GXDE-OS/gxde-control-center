@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Rows with 1 px between them, like dcc::widgets::SettingsGroup. A title
 // adds a header row on top.

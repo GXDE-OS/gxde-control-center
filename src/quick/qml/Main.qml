@@ -16,7 +16,6 @@
  */
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Controls.Gxde
 import org.gxde.controlcenter
 
@@ -135,13 +134,26 @@ Window {
         height: parent.height
         clip: true
 
-        RectangularShadow {
+        SoftShadow {
             x: parent.width
             y: -blur
             width: root.controlCenter.frameWidth
             height: parent.height + 2 * blur
             blur: root.controlCenter.shadowWidth
             color: Qt.rgba(0, 0, 0, 0.45)
+        }
+
+        // Old Qt has no soft shadow: fade to the panel edge instead.
+        Rectangle {
+            anchors.fill: parent
+            visible: !Features.rectangularShadow
+
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 0.6; color: Qt.rgba(0, 0, 0, 0.08) }
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.3) }
+            }
         }
     }
 

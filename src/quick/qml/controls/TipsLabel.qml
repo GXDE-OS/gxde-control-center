@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Small gray text, like dcc::widgets::TipsLabel.
 Label {

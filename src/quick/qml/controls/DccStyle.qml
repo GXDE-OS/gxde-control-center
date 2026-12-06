@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import org.gxde.controlcenter
 
 // Sizes and colors shared by the settings pages, like the old dark qss.
 QtObject {

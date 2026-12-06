@@ -1,4 +1,5 @@
 import QtQuick
+import org.gxde.controlcenter
 
 // Round clock face, like dcc::datetime::Clock. offset is the UTC offset of
 // the zone in seconds.

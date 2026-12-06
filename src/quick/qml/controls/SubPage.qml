@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // A page a module pushes, like ContentWidget: back button and title on top,
 // then the content in a scroll view. The window draws its own title, so it

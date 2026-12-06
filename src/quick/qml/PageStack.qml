@@ -16,6 +16,7 @@
  */
 
 import QtQuick
+import org.gxde.controlcenter
 
 // Page stack, like the FrameWidget stack in the old Frame. A new page comes
 // in from the right and the old one goes left. Going back does the opposite.

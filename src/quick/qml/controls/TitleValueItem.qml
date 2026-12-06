@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Title on the left and a value on the right, like TitleValueItem.
 SettingsItem {

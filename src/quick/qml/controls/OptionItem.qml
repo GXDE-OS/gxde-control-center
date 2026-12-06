@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // A row you can pick, with a check mark when picked, like OptionItem.
 SettingsItem {

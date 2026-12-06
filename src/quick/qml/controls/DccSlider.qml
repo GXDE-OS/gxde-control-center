@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // A slider drawn like the DTK2 style of the old frontend: a white fill left
 // of the handle and a white handle. type is like DCCSlider::SliderType:

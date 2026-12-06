@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Module icon and title on top of a module, like ModuleWidget's header.
 Item {

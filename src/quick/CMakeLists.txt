@@ -12,6 +12,10 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
 find_package(GxdeBerneseQt6 0.1.1 REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.8)
+# Qt 6.8 says the module "is ambiguous" with the extra qmldir files of
+# QTP0004 and .js files in the module (QTBUG-133587). Every QML file imports
+# the module itself, so they are not needed.
+qt_policy(SET QTP0004 OLD)
 
 qt_add_executable(${BIN_NAME}
     main.cpp
@@ -53,6 +57,7 @@ qt_add_qml_module(${BIN_NAME}
         homewidgets.h
         dbuscaller.cpp
         dbuscaller.h
+        qtsupport.h
         themeiconprovider.cpp
         themeiconprovider.h
         timezones.cpp

@@ -1,4 +1,5 @@
 import QtQuick
+import org.gxde.controlcenter
 
 // Picture button with normal, hover and press pictures. Unlike ImageButton
 // it sets sourceSize, which SVG pictures need to stay sharp after a scale

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Controls.Gxde
+import org.gxde.controlcenter
 
 // Title, chosen path and a button that opens a file dialog, like
 // dcc::widgets::FileChooseWidget.
