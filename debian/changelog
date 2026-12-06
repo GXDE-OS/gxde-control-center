@@ -1,3 +1,9 @@
+gxde-control-center (6.1.18) UNRELEASED; urgency=medium
+
+  * 默认启用GXTK7前端
+
+ -- CharOfString <root@charofstring.cc>  Sun, 06 Dec 2026 16:29:50 -0600
+
 gxde-control-center (6.1.17) UNRELEASED; urgency=medium
 
   * 使用GXTK7重写前端
