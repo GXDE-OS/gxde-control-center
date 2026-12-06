@@ -103,6 +103,9 @@ QVariantMap Timezones::position(const QString &zone)
 
 QString Timezones::localName(const QString &zone) const
 {
+    // gettext gives the header of the translation file for an empty text.
+    if (zone.isEmpty())
+        return QString();
     return installer::GetLocalTimezoneName(zone, QLocale::system().name());
 }
 
