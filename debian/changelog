@@ -1,3 +1,10 @@
+gxde-control-center (6.1.19) UNRELEASED; urgency=medium
+
+  * 修复新前端在 Qt 6.8（GXDE OS 25）上无法启动的问题
+  * 修复时区未知时显示翻译文件头的问题
+
+ -- CharOfString <root@charofstring.cc>  Sun, 06 Dec 2026 17:25:26 -0600
+
 gxde-control-center (6.1.18) UNRELEASED; urgency=medium
 
   * 默认启用GXTK7前端
