@@ -121,6 +121,9 @@ private:
     inline bool checkDbusIsValid();
     void onSmartMirrorServiceIsValid(bool isvalid);
     QString updateWorkerPath() const;
+    // apt and dpkg are there: use gxde-update-worker.sh (aptss or apt).
+    // Otherwise PackageKit, if this build has it.
+    static bool systemUsesApt();
     QString packageDisplayName(const QString &packageName) const;
     void runAptssCheckList();
     void runAptssDownloadSize(const QList<AppUpdateInfo> &infos, const QStringList &packages);
@@ -156,6 +159,7 @@ private:
     QList<QString> m_updatableApps;
     QList<QString> m_updatablePackages;
     QProcess *m_aptssProcess;
+    const bool m_useApt;
     QString m_aptssStdout;
     QString m_aptssStderr;
 #ifdef DCC_UPDATE_USE_PACKAGEKIT

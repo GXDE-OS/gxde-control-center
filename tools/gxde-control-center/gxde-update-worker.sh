@@ -8,6 +8,14 @@ UPDATE_STATUS=/tmp/gxde-control-center-update-status.txt
 UPGRADE_LOG=/tmp/gxde-control-center-upgrade-log.txt
 UPGRADE_STATUS=/tmp/gxde-control-center-upgrade-status.txt
 
+# 只用于 apt + dpkg 的系统。其他系统（如 Arch）由控制中心走 PackageKit。
+# Only for systems with apt and dpkg. On others (like Arch) the control
+# center uses PackageKit.
+if ! command -v apt-get >/dev/null 2>&1 || ! command -v dpkg >/dev/null 2>&1; then
+    echo "gxde-update-worker: apt-get and dpkg are needed" >&2
+    exit 2
+fi
+
 if command -v aptss >/dev/null 2>&1; then
     APT_CMD=aptss
 else

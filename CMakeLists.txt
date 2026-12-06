@@ -85,18 +85,16 @@ if (NOT DEFINED DCC_DISABLE_TESTING_GROUP)
     install(DIRECTORY tools/gxde-control-center DESTINATION share/)
 endif()
 
-if (NOT DEFINED DCC_UPDATE_USE_PACKAGEKIT)
-    install(PROGRAMS tools/gxde-control-center/gxde-update-worker.sh DESTINATION lib/gxde-control-center)
-endif()
+# Always installed: the control center picks it at run time when the system
+# has apt and dpkg, even in a PackageKit build.
+install(PROGRAMS tools/gxde-control-center/gxde-update-worker.sh DESTINATION lib/gxde-control-center)
 
 
 # conf file
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/files/gxde-control-center.conf DESTINATION share/gxde-control-center)
 
 # polkit policy file
-if (NOT DEFINED DCC_UPDATE_USE_PACKAGEKIT)
-    install(FILES com.gxde.controlcenter.update.policy DESTINATION share/polkit-1/actions)
-endif()
+install(FILES com.gxde.controlcenter.update.policy DESTINATION share/polkit-1/actions)
 install(FILES com.gxde.controlcenter.gxdm-autologin.policy DESTINATION share/polkit-1/actions)
 if (OS_DEEPIN_PROFESSIONAL)
     if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "x86_64")

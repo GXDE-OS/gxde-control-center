@@ -40,6 +40,7 @@
 #include <QGuiApplication>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QStandardPaths>
 
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
 #include <PackageKit/Daemon>
@@ -212,6 +213,7 @@ UpdateWorker::UpdateWorker(UpdateModel* model, QObject *parent)
     , m_batteryPercentage(0)
     , m_baseProgress(0)
     , m_aptssProcess(nullptr)
+    , m_useApt(systemUsesApt())
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
     , m_pkError(PackageKit::Transaction::ErrorUnknown)
 #endif
@@ -283,18 +285,27 @@ void UpdateWorker::checkForUpdates()
     m_model->setUpdateProgress(0);
 
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
-    PackageKit::Transaction *transaction = PackageKit::Daemon::refreshCache(false);
-    connect(transaction, &PackageKit::Transaction::percentageChanged, this, [this, transaction] {
-        // 101 表示进度未知
-        if (transaction->percentage() <= 100) {
-            m_model->setUpdateProgress(transaction->percentage() / 100.0 * 0.5);
-        }
-    });
-    runPackageKitTransaction(transaction, [this] {
-        runPackageKitGetUpdates();
-    });
-    return;
+    if (!m_useApt) {
+        PackageKit::Transaction *transaction = PackageKit::Daemon::refreshCache(false);
+        connect(transaction, &PackageKit::Transaction::percentageChanged, this, [this, transaction] {
+            // 101 表示进度未知
+            if (transaction->percentage() <= 100) {
+                m_model->setUpdateProgress(transaction->percentage() / 100.0 * 0.5);
+            }
+        });
+        runPackageKitTransaction(transaction, [this] {
+            runPackageKitGetUpdates();
+        });
+        return;
+    }
 #endif
+
+    if (!m_useApt) {
+        qWarning() << "No apt and dpkg, and this build has no PackageKit: can not check for updates";
+        m_model->setFailureMessage(tr("No supported package manager was found"));
+        m_model->setStatus(UpdatesStatus::UpdateFailed);
+        return;
+    }
 
     m_aptssProcess = new QProcess(this);
     connect(m_aptssProcess, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished), this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
@@ -536,48 +547,57 @@ void UpdateWorker::distUpgradePackages(const QStringList &packages)
     m_aptssStderr.clear();
 
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
-    PackageKit::Transaction *transaction = PackageKit::Daemon::updatePackages(m_pkPackageIds);
-    connect(transaction, &PackageKit::Transaction::percentageChanged, this, [this, transaction] {
-        if (transaction->percentage() <= 100) {
-            m_model->setUpgradeProgress(transaction->percentage() / 100.0);
-        }
-    });
+    if (!m_useApt) {
+        PackageKit::Transaction *transaction = PackageKit::Daemon::updatePackages(m_pkPackageIds);
+        connect(transaction, &PackageKit::Transaction::percentageChanged, this, [this, transaction] {
+            if (transaction->percentage() <= 100) {
+                m_model->setUpgradeProgress(transaction->percentage() / 100.0);
+            }
+        });
 
-    const auto updateMessage = [this, transaction] {
-        switch (transaction->status()) {
-        case PackageKit::Transaction::StatusDownload: {
-            const uint speed = transaction->speed();
-            m_model->setUpgradeMessage(speed ? tr("Downloading updates... %1").arg(formatCap(speed / 8) + "/s") : tr("Downloading updates..."));
-            break;
-        }
-        case PackageKit::Transaction::StatusInstall:
-        case PackageKit::Transaction::StatusUpdate:
-        case PackageKit::Transaction::StatusCommit:
-            m_model->setUpgradeMessage(tr("Installing updates from cache..."));
-            break;
-        default:
-            break;
-        }
-    };
-    connect(transaction, &PackageKit::Transaction::statusChanged, this, updateMessage);
-    connect(transaction, &PackageKit::Transaction::speedChanged, this, updateMessage);
+        const auto updateMessage = [this, transaction] {
+            switch (transaction->status()) {
+            case PackageKit::Transaction::StatusDownload: {
+                const uint speed = transaction->speed();
+                m_model->setUpgradeMessage(speed ? tr("Downloading updates... %1").arg(formatCap(speed / 8) + "/s") : tr("Downloading updates..."));
+                break;
+            }
+            case PackageKit::Transaction::StatusInstall:
+            case PackageKit::Transaction::StatusUpdate:
+            case PackageKit::Transaction::StatusCommit:
+                m_model->setUpgradeMessage(tr("Installing updates from cache..."));
+                break;
+            default:
+                break;
+            }
+        };
+        connect(transaction, &PackageKit::Transaction::statusChanged, this, updateMessage);
+        connect(transaction, &PackageKit::Transaction::speedChanged, this, updateMessage);
 
-    connect(transaction, &PackageKit::Transaction::requireRestart, this, [this](PackageKit::Transaction::Restart type, const QString &) {
-        if (type >= PackageKit::Transaction::RestartSession) {
-            m_model->setRestartRequired(true);
-        }
-    });
+        connect(transaction, &PackageKit::Transaction::requireRestart, this, [this](PackageKit::Transaction::Restart type, const QString &) {
+            if (type >= PackageKit::Transaction::RestartSession) {
+                m_model->setRestartRequired(true);
+            }
+        });
 
-    runPackageKitTransaction(transaction, [this] {
-        m_model->setUpgradeProgress(1);
-        m_model->setUpgradeMessage(QString());
-        m_model->setFailureMessage(QString());
-        m_model->setStatus(UpdatesStatus::UpdateSucceeded);
+        runPackageKitTransaction(transaction, [this] {
+            m_model->setUpgradeProgress(1);
+            m_model->setUpgradeMessage(QString());
+            m_model->setFailureMessage(QString());
+            m_model->setStatus(UpdatesStatus::UpdateSucceeded);
 
-        showRestartReminderIfNeeded(m_model->restartRequired());
-    });
-    return;
+            showRestartReminderIfNeeded(m_model->restartRequired());
+        });
+        return;
+    }
 #endif
+
+    if (!m_useApt) {
+        qWarning() << "No apt and dpkg, and this build has no PackageKit: can not install updates";
+        m_model->setFailureMessage(tr("No supported package manager was found"));
+        m_model->setStatus(UpdatesStatus::UpdateFailed);
+        return;
+    }
 
     m_aptssProcess = new QProcess(this);
     connect(m_aptssProcess, &QProcess::readyReadStandardOutput, this, [this] {
@@ -662,6 +682,12 @@ void UpdateWorker::downloadAndDistUpgrade()
     distUpgradeDownloadUpdates();
 }
 
+bool UpdateWorker::systemUsesApt()
+{
+    return !QStandardPaths::findExecutable(QStringLiteral("apt-get")).isEmpty()
+        && !QStandardPaths::findExecutable(QStringLiteral("dpkg")).isEmpty();
+}
+
 QString UpdateWorker::updateWorkerPath() const
 {
     const QString installedPath = QStringLiteral("/usr/lib/gxde-control-center/gxde-update-worker.sh");
@@ -684,16 +710,14 @@ QString UpdateWorker::updateWorkerPath() const
 
 QString UpdateWorker::packageDisplayName(const QString &packageName) const
 {
-#ifdef DCC_UPDATE_USE_PACKAGEKIT
-    const QList<QStringList> fileListCommands = {
-        {QStringLiteral("pacman"), QStringLiteral("-Qlq")},
-        {QStringLiteral("rpm"), QStringLiteral("-ql")},
-    };
-#else
-    const QList<QStringList> fileListCommands = {
-        {QStringLiteral("dpkg-query"), QStringLiteral("-L")},
-    };
-#endif
+    const QList<QStringList> fileListCommands = m_useApt
+        ? QList<QStringList> {
+            {QStringLiteral("dpkg-query"), QStringLiteral("-L")},
+        }
+        : QList<QStringList> {
+            {QStringLiteral("pacman"), QStringLiteral("-Qlq")},
+            {QStringLiteral("rpm"), QStringLiteral("-ql")},
+        };
 
     QString output;
     for (const QStringList &command : fileListCommands) {

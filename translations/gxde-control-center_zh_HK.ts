@@ -5055,6 +5055,11 @@ Power by fantascene-dynamic-wallpaper</source>
         <source>System package update</source>
         <translation>系統套件更新</translation>
     </message>
+    <message>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="0"/>
+        <source>No supported package manager was found</source>
+        <translation>未找到支援的套件管理器</translation>
+    </message>
 </context>
 <context>
     <name>dcc::wacom::WacomModePage</name>
