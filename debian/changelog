@@ -1,3 +1,9 @@
+gxde-control-center (6.1.20) UNRELEASED; urgency=medium
+
+  * 修复从菜单和任务栏打开控制中心时弹出窗口版而不是侧边栏的问题
+
+ -- CharOfString <root@charofstring.cc>  Sun, 06 Dec 2026 17:55:23 -0600
+
 gxde-control-center (6.1.19) UNRELEASED; urgency=medium
 
   * 修复新前端在 Qt 6.8（GXDE OS 25）上无法启动的问题
