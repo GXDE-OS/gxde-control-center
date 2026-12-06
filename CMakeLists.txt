@@ -36,8 +36,9 @@ set(AllowCloudSync false)
 
 configure_file(files/gxde-control-center.conf.in files/gxde-control-center.conf @ONLY)
 
-# Work in progress: the QML frontend in src/quick.
-option(DCC_QML_FRONTEND "Build the QML frontend instead of the QWidget one" OFF)
+# The GXTK7 (QML) frontend in src/quick. Set it OFF to build the old QWidget
+# one from src/frame instead. Both install bin/gxde-control-center.
+option(DCC_QML_FRONTEND "Build the QML frontend instead of the QWidget one" ON)
 
 add_subdirectory("src/frame")
 if (DCC_QML_FRONTEND)
