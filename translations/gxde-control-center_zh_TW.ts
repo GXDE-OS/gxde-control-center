@@ -101,6 +101,33 @@
     </message>
 </context>
 <context>
+    <name>NightColorPage</name>
+    <message>
+        <source>Night Mode</source>
+        <translation type="vanished">夜間模式</translation>
+    </message>
+    <message>
+        <source>Color Temperature</source>
+        <translation type="vanished">色溫</translation>
+    </message>
+    <message>
+        <source>Warm</source>
+        <translation type="vanished">暖</translation>
+    </message>
+    <message>
+        <source>Cool</source>
+        <translation type="vanished">冷</translation>
+    </message>
+    <message>
+        <source>Night Color Temperature</source>
+        <translation type="vanished">夜間色溫</translation>
+    </message>
+    <message>
+        <source>Night mode is on: all monitors use the night color temperature</source>
+        <translation type="vanished">夜間模式已開啟，所有顯示器使用夜間色溫</translation>
+    </message>
+</context>
+<context>
     <name>NotifyDelegate</name>
     <message>
         <location filename="../src/frame/notify/notifydelegate.cpp" line="141"/>
@@ -408,137 +435,137 @@ If no operation, the display will be restored after %1s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="178"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="179"/>
         <source>clipboard</source>
         <translation>剪切板</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="179"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="180"/>
         <source>copy fullscreen to clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="180"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="181"/>
         <source>grand search</source>
         <translation>全局搜索</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="181"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="182"/>
         <source>volume up</source>
         <translation>提高音量</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="182"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="183"/>
         <source>volume down</source>
         <translation>降低音量</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="183"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="184"/>
         <source>mute</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="184"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="185"/>
         <source>shutdown dialog</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="185"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="186"/>
         <source>suspend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="186"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="187"/>
         <source>play</source>
         <translation>播放</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="187"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="188"/>
         <source>pause</source>
         <translation>暫停</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="188"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="189"/>
         <source>previous</source>
         <translation>上一首</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="189"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="190"/>
         <source>next</source>
         <translation>下一首</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="190"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="191"/>
         <source>brightness up</source>
         <translation>提高亮度</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="191"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="192"/>
         <source>brightness down</source>
         <translation>降低亮度</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="192"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="193"/>
         <source>open terminal</source>
         <translation>打開終端</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="193"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="194"/>
         <source>open system monitor</source>
         <translation>打開系統監視器</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="194"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="195"/>
         <source>show ukui menu</source>
         <translation>顯示UKUI菜單</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="195"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="196"/>
         <source>show multitaskView</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="196"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="197"/>
         <source>trigger switch windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="197"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="198"/>
         <source>switch up windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="198"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="199"/>
         <source>switch down windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="199"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="200"/>
         <source>switch left windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="200"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="201"/>
         <source>switch right windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="201"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="202"/>
         <source>stop switch windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="202"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="203"/>
         <source>show Siderbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="203"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="204"/>
         <source>simulate right key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="204"/>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="205"/>
         <source>global search</source>
         <translation>全局搜索</translation>
     </message>
@@ -931,7 +958,7 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>dcc::bluetooth::BluetoothModule</name>
     <message>
-        <location filename="../src/frame/modules/bluetooth/bluetoothmodule.cpp" line="159"/>
+        <location filename="../src/frame/modules/bluetooth/bluetoothmodule.cpp" line="177"/>
         <location filename="../src/frame/navigation/navmodel.cpp" line="121"/>
         <location filename="../src/frame/navigationbar.cpp" line="297"/>
         <source>Bluetooth</source>
@@ -1332,7 +1359,7 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>dcc::display::DisplayModule</name>
     <message>
-        <location filename="../src/frame/modules/display/displaymodule.cpp" line="293"/>
+        <location filename="../src/frame/modules/display/displaymodule.cpp" line="299"/>
         <source>Wireless Screen Projection</source>
         <translation>Miracast</translation>
     </message>
@@ -1521,32 +1548,32 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>dcc::display::VNCRemote</name>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="32"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="33"/>
         <source>Connect Password:</source>
         <translation>連接密碼：</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="42"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="43"/>
         <source>New Password</source>
         <translation>新密碼</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="43"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="44"/>
         <source>Repeat Password</source>
         <translation>重複密碼</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="49"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="50"/>
         <source>Remove Password</source>
         <translation>移除密碼</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="50"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="51"/>
         <source>Set</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="69"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="70"/>
         <source>You can use IP address and VNC View to connect.
 Port: 5900
 Power by x11vnc</source>
@@ -1555,23 +1582,23 @@ Power by x11vnc</source>
 由 x11vnc 提供</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="114"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="120"/>
         <source>Removed</source>
         <translation>已移除</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="156"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="190"/>
         <source>Setting Error!</source>
         <translation>設定錯誤！</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="159"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="188"/>
         <source>Done</source>
         <translation>完成</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="26"/>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="74"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="27"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="75"/>
         <source>VNC Remote</source>
         <translation>VNC 遠端</translation>
     </message>
@@ -4223,22 +4250,22 @@ Power by x11vnc</source>
 <context>
     <name>dcc::personalization::PersonalizationModule</name>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="202"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="189"/>
         <source>Welcome screen mouse cursor (global)</source>
         <translation>歡迎介面滑鼠指標（全域）</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="212"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="199"/>
         <source>Lock screen mouse cursor (global)</source>
         <translation>鎖定畫面滑鼠指標（全域）</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="224"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="211"/>
         <source>Standard Font</source>
         <translation>標準字型</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="233"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="220"/>
         <source>Monospaced Font</source>
         <translation>等寬字型</translation>
     </message>
@@ -4341,27 +4368,27 @@ Power by x11vnc</source>
 <context>
     <name>dcc::personalization::PersonalizationWork</name>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="514"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="527"/>
         <source>Font Settings</source>
         <translation>字型設定</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="525"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="538"/>
         <source>Refreshing font cache…</source>
         <translation>正在重新整理字型快取……</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="540"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="553"/>
         <source>Font cache refreshed.</source>
         <translation>字型快取重新整理完成。</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="541"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="554"/>
         <source>Failed to refresh font cache.</source>
         <translation>字型快取重新整理失敗。</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="476"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="489"/>
         <source>Failed to save font settings.</source>
         <translation>字型設定儲存失敗。</translation>
     </message>
@@ -4553,49 +4580,49 @@ Power by fantascene-dynamic-wallpaper</source>
 <context>
     <name>dcc::sound::SoundWidget</name>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="58"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="63"/>
         <location filename="../src/frame/navigation/navmodel.cpp" line="122"/>
         <location filename="../src/frame/navigationbar.cpp" line="298"/>
         <source>Sound</source>
         <translation>聲音</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="43"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="46"/>
         <source>Output Volume</source>
         <translation>輸出音量</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="44"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="47"/>
         <source>Left/Right Balance</source>
         <translation>左/右平衡</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="47"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="50"/>
         <source>Input Volume</source>
         <translation>輸入音量</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="49"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="52"/>
         <source>Feedback Volume</source>
         <translation>接收的聲音</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="60"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="65"/>
         <source>Speaker</source>
         <translation>喇叭</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="83"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="88"/>
         <source>Microphone</source>
         <translation>麥克風</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="106"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="117"/>
         <source>Advanced</source>
         <translation>進階設定</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="109"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="120"/>
         <source>Sound Effects</source>
         <translation>系統音效</translation>
     </message>
@@ -4611,22 +4638,26 @@ Power by fantascene-dynamic-wallpaper</source>
 <context>
     <name>dcc::systeminfo::BootWidget</name>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="69"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="70"/>
         <source>Updating...</source>
         <translation>正在更新啟動程式設定…</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="80"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="81"/>
         <source>Startup Delay</source>
         <translation>啟動延遲</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="83"/>
-        <source>Theme</source>
-        <translation>主題</translation>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="84"/>
+        <source>Disable Theme</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="86"/>
+        <source>Theme</source>
+        <translation type="vanished">主題</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="87"/>
         <source>Enable Live Mode</source>
         <translation>啟用即時模式</translation>
     </message>
@@ -4635,12 +4666,12 @@ Power by fantascene-dynamic-wallpaper</source>
         <translation type="vanished">可以在開機選單中按下此選項來將其設定為預設開機項目，也可以拖曳張圖片來替換背景圖片。</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="91"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="92"/>
         <source>Switch theme on to view it in boot menu</source>
         <translation>開啟後即可在開機選單看到主題</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="115"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="116"/>
         <source>Boot Menu</source>
         <translation>開機選單</translation>
     </message>
@@ -5033,47 +5064,48 @@ Power by fantascene-dynamic-wallpaper</source>
 <context>
     <name>dcc::update::UpdateWorker</name>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="420"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="436"/>
         <source>Patches</source>
         <translation>修補程式</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="421"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="437"/>
         <source>System patches</source>
         <translation>系統修補程式</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="529"/>
         <location filename="../src/frame/modules/update/updatework.cpp" line="545"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="591"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="562"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="616"/>
         <source>Downloading updates...</source>
         <translation>下載更新中...</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="586"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="611"/>
         <source>Updates installed successfully</source>
         <translation>更新已成功安裝</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="551"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="588"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="568"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="613"/>
         <source>Installing updates from cache...</source>
         <translation>安裝快取中的更新...</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="545"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="591"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="562"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="616"/>
         <source>Downloading updates... %1</source>
         <translation>下載更新中... %1</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="752"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="921"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="781"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="950"/>
         <source>System package update</source>
         <translation>系統套件更新</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="0"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="305"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="597"/>
         <source>No supported package manager was found</source>
         <translation>未找到支援的套件管理器</translation>
     </message>
@@ -5140,39 +5172,6 @@ Power by fantascene-dynamic-wallpaper</source>
         <location filename="../src/frame/modules/display/connectwidget.cpp" line="38"/>
         <source>Connected</source>
         <translation>已連線</translation>
-    </message>
-</context>
-<context>
-    <name>NightColorPage</name>
-    <message>
-        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
-        <source>Night Mode</source>
-        <translation>夜間模式</translation>
-    </message>
-    <message>
-        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
-        <source>Color Temperature</source>
-        <translation>色溫</translation>
-    </message>
-    <message>
-        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
-        <source>Warm</source>
-        <translation>暖</translation>
-    </message>
-    <message>
-        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
-        <source>Cool</source>
-        <translation>冷</translation>
-    </message>
-    <message>
-        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
-        <source>Night Color Temperature</source>
-        <translation>夜間色溫</translation>
-    </message>
-    <message>
-        <location filename="../src/quick/qml/modules/display/BrightnessPage.qml" line="0"/>
-        <source>Night mode is on: all monitors use the night color temperature</source>
-        <translation>夜間模式已開啟，所有顯示器使用夜間色溫</translation>
     </message>
 </context>
 </TS>

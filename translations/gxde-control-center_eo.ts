@@ -400,141 +400,146 @@ Se neniu ago, la afiŝo estos restarigita post %1s.</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="177"/>
-        <source>quake terminal</source>
+        <source>switch display mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="178"/>
-        <source>clipboard</source>
+        <source>quake terminal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="179"/>
-        <source>copy fullscreen to clipboard</source>
+        <source>clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="180"/>
-        <source>grand search</source>
+        <source>copy fullscreen to clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="181"/>
-        <source>volume up</source>
+        <source>grand search</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="182"/>
-        <source>volume down</source>
+        <source>volume up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="183"/>
-        <source>mute</source>
+        <source>volume down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="184"/>
-        <source>shutdown dialog</source>
+        <source>mute</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="185"/>
-        <source>suspend</source>
+        <source>shutdown dialog</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="186"/>
-        <source>play</source>
+        <source>suspend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="187"/>
-        <source>pause</source>
+        <source>play</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="188"/>
-        <source>previous</source>
+        <source>pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="189"/>
-        <source>next</source>
+        <source>previous</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="190"/>
-        <source>brightness up</source>
+        <source>next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="191"/>
-        <source>brightness down</source>
+        <source>brightness up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="192"/>
-        <source>open terminal</source>
+        <source>brightness down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="193"/>
-        <source>open system monitor</source>
+        <source>open terminal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="194"/>
-        <source>show ukui menu</source>
+        <source>open system monitor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="195"/>
-        <source>show multitaskView</source>
+        <source>show ukui menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="196"/>
-        <source>trigger switch windows</source>
+        <source>show multitaskView</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="197"/>
-        <source>switch up windows</source>
+        <source>trigger switch windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="198"/>
-        <source>switch down windows</source>
+        <source>switch up windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="199"/>
-        <source>switch left windows</source>
+        <source>switch down windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="200"/>
-        <source>switch right windows</source>
+        <source>switch left windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="201"/>
-        <source>stop switch windows</source>
+        <source>switch right windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="202"/>
-        <source>show Siderbar</source>
+        <source>stop switch windows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="203"/>
-        <source>simulate right key</source>
+        <source>show Siderbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="204"/>
+        <source>simulate right key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="205"/>
         <source>global search</source>
         <translation type="unfinished"></translation>
     </message>
@@ -927,7 +932,7 @@ Se neniu ago, la afiŝo estos restarigita post %1s.</translation>
 <context>
     <name>dcc::bluetooth::BluetoothModule</name>
     <message>
-        <location filename="../src/frame/modules/bluetooth/bluetoothmodule.cpp" line="159"/>
+        <location filename="../src/frame/modules/bluetooth/bluetoothmodule.cpp" line="177"/>
         <location filename="../src/frame/navigation/navmodel.cpp" line="121"/>
         <location filename="../src/frame/navigationbar.cpp" line="297"/>
         <source>Bluetooth</source>
@@ -1328,7 +1333,7 @@ Se neniu ago, la afiŝo estos restarigita post %1s.</translation>
 <context>
     <name>dcc::display::DisplayModule</name>
     <message>
-        <location filename="../src/frame/modules/display/displaymodule.cpp" line="293"/>
+        <location filename="../src/frame/modules/display/displaymodule.cpp" line="299"/>
         <source>Wireless Screen Projection</source>
         <translation>Vifia ekran-projekcio</translation>
     </message>
@@ -1517,32 +1522,32 @@ Se neniu ago, la afiŝo estos restarigita post %1s.</translation>
 <context>
     <name>dcc::display::VNCRemote</name>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="32"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="33"/>
         <source>Connect Password:</source>
         <translation>Kodaĵo:</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="42"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="43"/>
         <source>New Password</source>
         <translation>Nova pasvorto</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="43"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="44"/>
         <source>Repeat Password</source>
         <translation>Repetuu pasvorton</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="49"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="50"/>
         <source>Remove Password</source>
         <translation>Forigi pasvorton</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="50"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="51"/>
         <source>Set</source>
         <translation>Aro</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="69"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="70"/>
         <source>You can use IP address and VNC View to connect.
 Port: 5900
 Power by x11vnc</source>
@@ -1551,23 +1556,23 @@ Porto: 5900
 Povumo de x11vnc</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="114"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="120"/>
         <source>Removed</source>
         <translation>Forviŝita</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="156"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="190"/>
         <source>Setting Error!</source>
         <translation>Erara agordo!</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="159"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="188"/>
         <source>Done</source>
         <translation>Farita</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="26"/>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="74"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="27"/>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="75"/>
         <source>VNC Remote</source>
         <translation>VNC Distanca</translation>
     </message>
@@ -4219,22 +4224,22 @@ Povumo de x11vnc</translation>
 <context>
     <name>dcc::personalization::PersonalizationModule</name>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="202"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="189"/>
         <source>Welcome screen mouse cursor (global)</source>
         <translation type="unfinished">Muskursoro de la bonvena ekrano (tutmonda)</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="212"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="199"/>
         <source>Lock screen mouse cursor (global)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="224"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="211"/>
         <source>Standard Font</source>
         <translation>Standarda tiparo</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="233"/>
+        <location filename="../src/frame/modules/personalization/personalizationmodule.cpp" line="220"/>
         <source>Monospaced Font</source>
         <translation>Unu-spaca tiparo</translation>
     </message>
@@ -4337,27 +4342,27 @@ Povumo de x11vnc</translation>
 <context>
     <name>dcc::personalization::PersonalizationWork</name>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="476"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="489"/>
         <source>Failed to save font settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="514"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="527"/>
         <source>Font Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="525"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="538"/>
         <source>Refreshing font cache…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="540"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="553"/>
         <source>Font cache refreshed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="541"/>
+        <location filename="../src/frame/modules/personalization/personalizationwork.cpp" line="554"/>
         <source>Failed to refresh font cache.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4549,49 +4554,49 @@ Povumita de fantascene-dinamika-fonimago</translation>
 <context>
     <name>dcc::sound::SoundWidget</name>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="58"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="63"/>
         <location filename="../src/frame/navigation/navmodel.cpp" line="122"/>
         <location filename="../src/frame/navigationbar.cpp" line="298"/>
         <source>Sound</source>
         <translation>Sono</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="43"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="46"/>
         <source>Output Volume</source>
         <translation>Eliga laŭteco</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="44"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="47"/>
         <source>Left/Right Balance</source>
         <translation>Mal/dekstra  ekvilibrigo</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="47"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="50"/>
         <source>Input Volume</source>
         <translation>Eniga laŭteco</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="49"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="52"/>
         <source>Feedback Volume</source>
         <translation>Retroefiko laŭteco</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="60"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="65"/>
         <source>Speaker</source>
         <translation>Laŭtparolilo</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="83"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="88"/>
         <source>Microphone</source>
         <translation>Mikrofono</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="106"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="117"/>
         <source>Advanced</source>
         <translation>Plialtigita</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="109"/>
+        <location filename="../src/frame/modules/sound/soundwidget.cpp" line="120"/>
         <source>Sound Effects</source>
         <translation>Sonaj efikoj</translation>
     </message>
@@ -4607,32 +4612,36 @@ Povumita de fantascene-dinamika-fonimago</translation>
 <context>
     <name>dcc::systeminfo::BootWidget</name>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="69"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="70"/>
         <source>Updating...</source>
         <translation>Aktualigante...</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="80"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="81"/>
         <source>Startup Delay</source>
         <translation>Starta Prokrastiĝo</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="83"/>
         <source>Theme</source>
-        <translation>Etoso</translation>
+        <translation type="vanished">Etoso</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="86"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="84"/>
+        <source>Disable Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="87"/>
         <source>Enable Live Mode</source>
         <translation>Aktivu Vivan Reĝimon</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="91"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="92"/>
         <source>Switch theme on to view it in boot menu</source>
         <translation>Ĉanĝu temon por vidi ĝin en la starta menuo</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="115"/>
+        <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="116"/>
         <source>Boot Menu</source>
         <translation>Starto menuo</translation>
     </message>
@@ -5017,42 +5026,48 @@ Aktualigas, bonvolu atendi...</translation>
 <context>
     <name>dcc::update::UpdateWorker</name>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="420"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="436"/>
         <source>Patches</source>
         <translation>Flikoj</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="421"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="437"/>
         <source>System patches</source>
         <translation>Sistemo plastroj</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="529"/>
         <location filename="../src/frame/modules/update/updatework.cpp" line="545"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="591"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="562"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="616"/>
         <source>Downloading updates...</source>
         <translation>Elŝutado de aktualigoj...</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="586"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="611"/>
         <source>Updates installed successfully</source>
         <translation>Aktualigoj instalitaj sukcesse</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="551"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="588"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="568"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="613"/>
         <source>Installing updates from cache...</source>
         <translation>Aktualigojn instalas el kaŝmemoro...</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="545"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="591"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="305"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="597"/>
+        <source>No supported package manager was found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="562"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="616"/>
         <source>Downloading updates... %1</source>
         <translation>Elŝutado de aktualigoj... %1</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="752"/>
-        <location filename="../src/frame/modules/update/updatework.cpp" line="921"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="781"/>
+        <location filename="../src/frame/modules/update/updatework.cpp" line="950"/>
         <source>System package update</source>
         <translation>Sistema paketa ĝisdatigo</translation>
     </message>
