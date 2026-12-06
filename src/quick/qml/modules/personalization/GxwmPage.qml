@@ -126,8 +126,6 @@ SubPage {
                 id: warning
 
                 anchors.verticalCenter: parent.verticalCenter
-                leftPadding: 4
-                rightPadding: 4
                 text: page.tr("Do not touch the settings below unless you know what you are doing")
             }
         }

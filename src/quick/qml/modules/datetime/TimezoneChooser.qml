@@ -97,6 +97,10 @@ Window {
                     clip: true
                     model: Timezones.search(search.text)
 
+                    SmoothWheel {
+                        flickable: list
+                    }
+
                     delegate: ItemDelegate {
                         required property var modelData
 

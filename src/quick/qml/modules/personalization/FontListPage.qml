@@ -47,6 +47,10 @@ SubPage {
 
         ScrollBar.vertical: ScrollBar {}
 
+        SmoothWheel {
+            flickable: list
+        }
+
         delegate: SettingsItem {
             id: row
 

@@ -64,6 +64,10 @@ Item {
 
         ScrollBar.vertical: ScrollBar { }
 
+        SmoothWheel {
+            flickable: flickable
+        }
+
         Column {
             id: column
 

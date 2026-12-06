@@ -65,13 +65,30 @@ DisplayWorker::DisplayWorker(DisplayModel *model, QObject *parent)
     connect(&m_displayInter, &DisplayInter::MonitorsChanged, this, &DisplayWorker::onMonitorListChanged);
     connect(&m_displayInter, &DisplayInter::BrightnessChanged, this, &DisplayWorker::onMonitorsBrightnessChanged);
     connect(&m_displayInter, &DisplayInter::BrightnessChanged, model, &DisplayModel::setBrightnessMap);
-    connect(&m_displayInter, &DisplayInter::ScreenHeightChanged, model, &DisplayModel::setScreenHeight);
-    connect(&m_displayInter, &DisplayInter::ScreenWidthChanged, model, &DisplayModel::setScreenWidth);
-    connect(&m_displayInter, &DisplayInter::DisplayModeChanged, model, &DisplayModel::setDisplayMode);
+    if (m_isGxde) {
+        // startdde reads Xwayland, which does not see screens that are off,
+        // so its mode and primary can be wrong. Take its changes only as a
+        // sign to read the compositor again.
+        m_gxdeRefreshTimer = new QTimer(this);
+        m_gxdeRefreshTimer->setSingleShot(true);
+        m_gxdeRefreshTimer->setInterval(200);
+        connect(m_gxdeRefreshTimer, &QTimer::timeout, this, &DisplayWorker::refreshGxdeState);
+
+        auto refreshLater = [this] { m_gxdeRefreshTimer->start(); };
+        connect(&m_displayInter, &DisplayInter::ScreenHeightChanged, this, refreshLater);
+        connect(&m_displayInter, &DisplayInter::ScreenWidthChanged, this, refreshLater);
+        connect(&m_displayInter, &DisplayInter::DisplayModeChanged, this, refreshLater);
+        connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), this, refreshLater);
+        connect(&m_displayInter, &DisplayInter::MonitorsChanged, this, refreshLater);
+    } else {
+        connect(&m_displayInter, &DisplayInter::ScreenHeightChanged, model, &DisplayModel::setScreenHeight);
+        connect(&m_displayInter, &DisplayInter::ScreenWidthChanged, model, &DisplayModel::setScreenWidth);
+        connect(&m_displayInter, &DisplayInter::DisplayModeChanged, model, &DisplayModel::setDisplayMode);
+        connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), model, &DisplayModel::setPrimary);
+    }
     connect(&m_displayInter, &DisplayInter::CurrentCustomIdChanged, model, &DisplayModel::setCurrentConfig);
     connect(&m_displayInter, &DisplayInter::CustomIdListChanged, model, &DisplayModel::setConfigList);
 //    connect(&m_displayInter, &DisplayInter::HasCustomConfigChanged, model, &DisplayModel::setHasConfig);
-    connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), model, &DisplayModel::setPrimary);
 
     onMonitorListChanged(m_displayInter.monitors());
     onMonitorsBrightnessChanged(m_displayInter.brightness());
@@ -96,6 +113,7 @@ DisplayWorker::~DisplayWorker()
 {
     qDeleteAll(m_monitors.keys());
     qDeleteAll(m_monitors.values());
+    qDeleteAll(m_compositorMonitors);
 }
 
 int DisplayWorker::currentMonitorModeId(Monitor* monitor) const {
@@ -202,6 +220,10 @@ bool DisplayWorker::restoreOutputMode(Monitor* monitor,
 
 void DisplayWorker::active()
 {
+    // The compositor sends no signal when screens change.
+    if (m_isGxde)
+        refreshGxdeState();
+
     m_model->setAllowEnableMultiScaleRatio(
         valueByQSettings<bool>(DCC_CONFIG_FILES,
                                "Display",
@@ -476,8 +498,10 @@ void DisplayWorker::setMonitorRotate(Monitor *mon, const quint16 rotate)
         return;
     }
 
+    // Monitors only the compositor knows have no startdde object.
     MonitorInter *inter = m_monitors.value(mon);
-    Q_ASSERT(inter);
+    if (!inter)
+        return;
 
     inter->SetRotation(rotate).waitForFinished();
     m_displayInter.ApplyChanges();
@@ -539,8 +563,10 @@ void DisplayWorker::setMonitorEnable(Monitor *mon, const bool enabled)
         return;
     }
 
+    // Monitors only the compositor knows have no startdde object.
     MonitorInter *inter = m_monitors.value(mon);
-    Q_ASSERT(inter);
+    if (!inter)
+        return;
 
     inter->Enable(enabled).waitForFinished();
     m_displayInter.ApplyChanges();
@@ -565,8 +591,10 @@ void DisplayWorker::setMonitorResolution(Monitor *mon, const int mode)
         break;
     }
 
+    // Monitors only the compositor knows have no startdde object.
     MonitorInter *inter = m_monitors.value(mon);
-    Q_ASSERT(inter);
+    if (!inter)
+        return;
 
     inter->SetMode(mode).waitForFinished();
     m_displayInter.ApplyChanges().waitForFinished();
@@ -644,8 +672,10 @@ void DisplayWorker::setMonitorPosition(Monitor *mon, const int x, const int y)
         return;
     }
 
+    // Monitors only the compositor knows have no startdde object.
     MonitorInter *inter = m_monitors.value(mon);
-    Q_ASSERT(inter);
+    if (!inter)
+        return;
 
     inter->SetPosition(x, y).waitForFinished();
     m_displayInter.ApplyChanges().waitForFinished();
@@ -761,11 +791,21 @@ void DisplayWorker::monitorAdded(const QString &path)
     connect(inter, &MonitorInter::CurrentModeChanged, mon, &Monitor::setCurrentMode);
     connect(inter, &MonitorInter::ModesChanged, mon, &Monitor::setModeList);
     connect(inter, &MonitorInter::RotationsChanged, mon, &Monitor::setRotateList);
-    connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), mon, &Monitor::setPrimary);
+    // On GXDE refreshGxdeState() sets it from the compositor.
+    if (!m_isGxde)
+        connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), mon, &Monitor::setPrimary);
 
     // NOTE: DO NOT using async dbus call. because we need to have a unique name to distinguish each monitor
     Q_ASSERT(inter->isValid());
     mon->setName(inter->name());
+
+    // startdde lists it again: its object replaces the compositor one.
+    for (Monitor *existing : m_compositorMonitors) {
+        if (existing->name() == mon->name()) {
+            removeCompositorMonitor(existing);
+            break;
+        }
+    }
 
     if (m_isGxde) {
         bool presentInWlcom = false;
@@ -836,6 +876,49 @@ void DisplayWorker::monitorRemoved(const QString &path)
     m_monitors.remove(monitor);
 
     monitor->deleteLater();
+
+    // A screen turned off leaves startdde but not the compositor.
+    if (m_isGxde)
+        refreshGxdeState();
+}
+
+void DisplayWorker::syncCompositorMonitors(const QList<GxdeScreen::Output> &outputs)
+{
+    QStringList names;
+    for (const GxdeScreen::Output &output : outputs)
+        names << output.name;
+
+    // Unplugged.
+    for (Monitor *mon : QList<Monitor *>(m_compositorMonitors)) {
+        if (!names.contains(mon->name()))
+            removeCompositorMonitor(mon);
+    }
+
+    for (const GxdeScreen::Output &output : outputs) {
+        bool known = false;
+        for (Monitor *mon : m_model->monitorList()) {
+            if (mon->name() == output.name) {
+                known = true;
+                break;
+            }
+        }
+        if (known)
+            continue;
+
+        // Geometry, scale and so on are set by refreshGxdeState().
+        Monitor *mon = new Monitor(this);
+        mon->setName(output.name);
+        mon->setPrimary(m_model->primary());
+        m_compositorMonitors.append(mon);
+        m_model->monitorAdded(mon);
+    }
+}
+
+void DisplayWorker::removeCompositorMonitor(Monitor *mon)
+{
+    m_compositorMonitors.removeOne(mon);
+    m_model->monitorRemoved(mon);
+    mon->deleteLater();
 }
 
 void DisplayWorker::refreshGxdeState()
@@ -843,6 +926,8 @@ void DisplayWorker::refreshGxdeState()
     const QList<GxdeScreen::Output> outputs = GxdeScreen::outputs();
     if (outputs.isEmpty())
         return;
+
+    syncCompositorMonitors(outputs);
 
     BrightnessMap brightness;
     QString primary;

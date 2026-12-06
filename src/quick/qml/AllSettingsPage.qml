@@ -36,6 +36,9 @@ Item {
     property string pendingModule
     property string pendingPage
     property var activeModules: ({})
+    // Module jumped to. Pages above it may still grow while they load, so
+    // stay on it until the user scrolls.
+    property Item jumpTarget: null
 
     signal backRequested()
 
@@ -53,9 +56,8 @@ Item {
     }
 
     function stopScroll() {
-        wheelHandler.speedTime = wheelHandler.defaultSpeedTime
         scrollAnimation.stop()
-        wheelAnimation.stop()
+        wheel.stop()
         flickable.cancelFlick()
     }
 
@@ -78,10 +80,12 @@ Item {
         scrollTo(item.y, animation)
         // After the scroll, which may have picked another module.
         currentModule = name
+        jumpTarget = item
     }
 
     function showModulePage(module, modulePage, animation) {
         stopScroll()
+        jumpTarget = null
         refreshDelay.interval = animation ? scrollAnimation.duration : 1
         refreshDelay.restart()
 
@@ -90,6 +94,10 @@ Item {
             pendingPage = modulePage
             return
         }
+
+        // A newer request wins over one still waiting for its module.
+        pendingModule = ""
+        pendingPage = ""
 
         ensureModuleVisible(module, animation)
         if (modulePage !== "")
@@ -182,8 +190,9 @@ Item {
 
         // Stop the smooth scroll when the user drags.
         onMovementStarted: {
+            page.jumpTarget = null
             scrollAnimation.stop()
-            wheelAnimation.stop()
+            wheel.stop()
         }
         onContentYChanged: {
             // Not while going to a module picked in the nav bar.
@@ -260,43 +269,14 @@ Item {
             }
         }
 
-        // Wheel events the widgets do not use scroll smoothly, like before.
-        WheelHandler {
-            id: wheelHandler
+        // Wheel events the widgets do not use scroll smoothly.
+        SmoothWheel {
+            id: wheel
 
-            // 144 px for one wheel step.
-            readonly property real defaultSpeedTime: 1.2
-            readonly property real maxSpeedTime: 14
-            property real speedTime: defaultSpeedTime
-
-            target: null
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-
-            onWheel: event => {
+            flickable: flickable
+            onUsed: {
+                page.jumpTarget = null
                 scrollAnimation.stop()
-
-                // A touchpad has scroll phases and its own momentum:
-                // follow it. A mouse wheel has none, even when it also
-                // gives pixels.
-                if (event.phase !== Qt.NoScrollPhase) {
-                    wheelAnimation.stop()
-                    flickable.contentY = Math.max(0, Math.min(page.maxContentY(),
-                        flickable.contentY - event.pixelDelta.y))
-                    return
-                }
-
-                // Go faster while the wheel keeps turning. Count whole
-                // steps (120), as a fine wheel sends many small events.
-                const delta = event.angleDelta.y || event.pixelDelta.y
-                const running = wheelAnimation.running
-                speedTime = running ? speedTime + 0.02 * Math.abs(delta) / 120 : defaultSpeedTime
-
-                // Move the target. The page follows it frame by frame, so
-                // more steps just make it go further, with no jolt.
-                const from = running ? wheelAnimation.target : flickable.contentY
-                wheelAnimation.target = Math.max(0, Math.min(page.maxContentY(),
-                    from - delta * Math.min(speedTime, maxSpeedTime)))
-                wheelAnimation.start()
             }
         }
     }
@@ -308,27 +288,6 @@ Item {
         property: "contentY"
         duration: 450
         easing.type: Easing.OutCubic
-    }
-
-    // Wheel scrolling: each frame the page goes part of the way to the
-    // target, fast at first and slower near the end.
-    FrameAnimation {
-        id: wheelAnimation
-
-        property real target
-        // Time to get about 2/3 of the way, in seconds.
-        readonly property real lag: 0.22
-
-        onTriggered: {
-            const left = target - flickable.contentY
-            if (Math.abs(left) < 0.5) {
-                flickable.contentY = target
-                stop()
-                return
-            }
-            // A long frame must not jump past the target.
-            flickable.contentY += left * (1 - Math.exp(-Math.min(frameTime, 0.05) / lag))
-        }
     }
 
     // Refresh 500 ms after scrolling stops, not on every step.
@@ -361,7 +320,10 @@ Item {
         id: pendingTimer
 
         interval: 10
-        onTriggered: page.showModulePage(page.pendingModule, page.pendingPage, false)
+        onTriggered: {
+            if (page.pendingModule !== "")
+                page.showModulePage(page.pendingModule, page.pendingPage, false)
+        }
     }
 
     Connections {
@@ -381,6 +343,19 @@ Item {
 
             if (name === page.pendingModule)
                 pendingTimer.restart()
+        }
+    }
+
+    // Follow the module jumped to when the pages above it change height.
+    Connections {
+        target: page.jumpTarget
+
+        function onYChanged() {
+            const y = page.jumpTarget.y
+            if (scrollAnimation.running)
+                page.scrollTo(y, true)
+            else
+                flickable.contentY = Math.min(page.maxContentY(), y)
         }
     }
 

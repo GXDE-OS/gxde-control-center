@@ -40,6 +40,7 @@
 #include <cmath>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QStandardPaths>
@@ -715,8 +716,12 @@ void dcc::personalization::PersonalizationWork::startWallpaperChooser() const
 
 void dcc::personalization::PersonalizationWork::startBlurSettings() const
 {
-    const QString executable = QDir(QCoreApplication::applicationDirPath())
+    // Prefer the one next to us, so a build tree runs its own copy. The Qt
+    // Quick frontend is built in another folder, so fall back to PATH.
+    QString executable = QDir(QCoreApplication::applicationDirPath())
         .filePath(QStringLiteral("gxde-blur-settings"));
+    if (!QFileInfo(executable).isExecutable())
+        executable = QStringLiteral("gxde-blur-settings");
     QProcess process;
     process.setProgram(executable);
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();

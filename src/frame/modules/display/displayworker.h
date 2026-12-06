@@ -30,6 +30,7 @@
 #include "wayland/gxdescreen.h"
 
 #include <QObject>
+#include <QTimer>
 
 #include <com_deepin_daemon_display.h>
 #include <com_deepin_daemon_appearance.h>
@@ -137,6 +138,8 @@ private:
     void monitorAdded(const QString &path);
     void monitorRemoved(const QString &path);
     void refreshGxdeState();
+    void syncCompositorMonitors(const QList<GxdeScreen::Output> &outputs);
+    void removeCompositorMonitor(Monitor *mon);
     void applyGxdeLayout();
     bool restoreGxdeSnapshot();
 
@@ -146,8 +149,13 @@ private:
     QGSettings *m_dccSettings;
     AppearanceInter *m_appearanceInter;
     QMap<Monitor *, MonitorInter *> m_monitors;
+    // Outputs the compositor has but startdde does not list, like a
+    // turned off laptop screen. startdde reads Xwayland, which only sees
+    // outputs that are on.
+    QList<Monitor *> m_compositorMonitors;
     bool m_isGxde;
     bool m_layoutUpdatePending = false;
+    QTimer *m_gxdeRefreshTimer = nullptr;
     QList<GxdeScreen::Output> m_gxdeSnapshot;
 };
 

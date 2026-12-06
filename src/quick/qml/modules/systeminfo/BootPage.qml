@@ -68,6 +68,10 @@ SubPage {
                 width: 240
                 height: parent.height - 20 - (updatingLabel.visible ? updatingLabel.height : 0)
                 clip: true
+
+                SmoothWheel {
+                    flickable: entries
+                }
                 model: page.model.entryLists
 
                 delegate: Item {
