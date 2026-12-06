@@ -1,3 +1,13 @@
+gxde-control-center (6.1.17) UNRELEASED; urgency=medium
+
+  * 使用GXTK7重写前端
+  * 修复模糊设置在FlakeWM无法拉起的问题
+  * 新增夜间模式、屏幕色温配置的支持
+  * 在非使用APT/dpkg的发行版上不使用aptss worker脚本 而是继续由PackageKit接管
+  * 更新翻译文件
+
+ -- CharOfString <root@charofstring.cc>  Sun, 06 Dec 2026 16:00:55 -0600
+
 gxde-control-center (6.1.16) UNRELEASED; urgency=medium
 
   * 更新模块对接 aptss 的整体进度：#APM_PROGRESS 的 percent 现在是整批
