@@ -51,6 +51,7 @@ private:
     void reset();
     void contentPopped(dcc::ContentWidget * const w);
     dcc::ModuleWidget *moduleWidget();
+    QVariantMap qmlObjects() override;
     const QString name() const;
 
 

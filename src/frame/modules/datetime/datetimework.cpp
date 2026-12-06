@@ -146,6 +146,11 @@ void DatetimeWork::removeUserTimeZone(const ZoneInfo &info)
     m_timedateInter->DeleteUserTimezone(info.getZoneName());
 }
 
+void DatetimeWork::removeUserTimeZoneByName(const QString &zone)
+{
+    m_timedateInter->DeleteUserTimezone(zone);
+}
+
 void DatetimeWork::addUserTimeZone(const QString &zone)
 {
     m_timedateInter->AddUserTimezone(zone);

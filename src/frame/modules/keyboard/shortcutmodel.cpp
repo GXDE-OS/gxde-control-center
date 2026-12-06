@@ -68,8 +68,15 @@ QStringList workspaceFilter = { "switch-to-workspace-left", "switch-to-workspace
 namespace dcc {
 namespace keyboard {
 
-ShortcutModel::ShortcutModel(QObject *parent) : QObject(parent)
+ShortcutModel::ShortcutModel(QObject *parent) : QObject(parent), m_currentInfo(nullptr)
 {
+    auto bump = [this] {
+        ++m_revision;
+        Q_EMIT revisionChanged();
+    };
+    connect(this, &ShortcutModel::listChanged, this, bump);
+    connect(this, &ShortcutModel::addCustomInfo, this, bump);
+    connect(this, &ShortcutModel::shortcutChanged, this, bump);
 }
 
 ShortcutModel::~ShortcutModel()
@@ -116,8 +123,11 @@ void ShortcutModel::delInfo(ShortcutInfo *info)
     if (m_customInfos.contains(info)) {
         m_customInfos.removeOne(info);
     }
-
+    if (m_currentInfo == info)
+        m_currentInfo = nullptr;
     delete info;
+    ++m_revision;
+    Q_EMIT revisionChanged();
 }
 
 void ShortcutModel::onParseInfo(const QString &info)
@@ -256,6 +266,48 @@ ShortcutInfo *ShortcutModel::getInfo(const QString &shortcut)
     }
 
     return nullptr;
+}
+
+ShortcutInfo *ShortcutModel::findInfo(const QString &id, int type) const
+{
+    for (ShortcutInfo *info : m_infos) {
+        if (info->id == id && int(info->type) == type)
+            return info;
+    }
+    return nullptr;
+}
+
+static QVariantMap infoToMap(const ShortcutInfo *info)
+{
+    return {
+        { "id", info->id },
+        { "type", int(info->type) },
+        { "name", info->name },
+        { "accels", info->accels },
+        { "command", info->command },
+    };
+}
+
+QVariantList ShortcutModel::shortcuts(int type) const
+{
+    QList<ShortcutInfo *> infos;
+    switch (type) {
+    case System: infos = m_systemInfos; break;
+    case Custom: infos = m_customInfos; break;
+    case Window: infos = m_windowInfos; break;
+    case Workspace: infos = m_workspaceInfos; break;
+    default: break;
+    }
+    QVariantList list;
+    for (const ShortcutInfo *info : infos)
+        list << infoToMap(info);
+    return list;
+}
+
+QVariantMap ShortcutModel::conflictFor(const QString &shortcut)
+{
+    const ShortcutInfo *info = getInfo(shortcut);
+    return info ? infoToMap(info) : QVariantMap();
 }
 
 ShortcutInfo::ShortcutInfo()

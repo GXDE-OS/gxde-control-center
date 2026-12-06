@@ -327,3 +327,10 @@ void PersonalizationModel::setDockUseMacMode(bool option)
     dbus << option;
     QDBusConnection::sessionBus().call(dbus);
 }
+
+QObject *dcc::personalization::PersonalizationModel::windowModelObject() const { return m_windowModel; }
+QObject *dcc::personalization::PersonalizationModel::iconModelObject() const { return m_iconModel; }
+QObject *dcc::personalization::PersonalizationModel::mouseModelObject() const { return m_mouseModel; }
+QObject *dcc::personalization::PersonalizationModel::standFontModelObject() const { return m_standFontModel; }
+QObject *dcc::personalization::PersonalizationModel::monoFontModelObject() const { return m_monoFontModel; }
+QObject *dcc::personalization::PersonalizationModel::fontSizeModelObject() const { return m_fontSizeModel; }

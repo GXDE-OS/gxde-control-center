@@ -37,6 +37,13 @@ class DatetimeModel : public QObject
 {
     Q_OBJECT
 
+    Q_PROPERTY(bool ntp READ nTP NOTIFY NTPChanged)
+    Q_PROPERTY(QVariantList userZones READ userZones NOTIFY userZonesChanged)
+    Q_PROPERTY(QString currentZoneName READ currentZoneName NOTIFY currentTimeZoneChanged)
+    Q_PROPERTY(int currentZoneOffset READ currentZoneOffset NOTIFY currentTimeZoneChanged)
+#ifndef DCC_DISABLE_TIMEZONE
+    Q_PROPERTY(QString systemTimeZoneId READ systemTimeZoneId NOTIFY systemTimeZoneIdChanged)
+#endif
 public:
     explicit DatetimeModel(QObject* parent =0);
 
@@ -51,6 +58,10 @@ public:
     void setSystemTimeZoneId(const QString &systemTimeZoneId);
 #endif
     inline ZoneInfo currentTimeZone() const { return m_currentTimeZone; }
+    QString currentZoneName() const { return m_currentTimeZone.getZoneName(); }
+    int currentZoneOffset() const { return m_currentTimeZone.getUTCOffset(); }
+    // User time zones for QML: name, city and offset in seconds.
+    QVariantList userZones() const;
     void setCurrentTimeZone(const ZoneInfo &currentTimeZone);
 
 Q_SIGNALS:
@@ -60,6 +71,7 @@ Q_SIGNALS:
     void systemTimeZoneIdChanged(const QString &zone);
     void systemTimeChanged();
     void currentTimeZoneChanged(const ZoneInfo &zone) const;
+    void userZonesChanged();
 
 private:
     bool m_ntp;

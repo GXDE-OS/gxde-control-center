@@ -55,40 +55,58 @@ public:
         shift = 8
     };
 
-    void resetAll();
+    Q_INVOKABLE void resetAll();
 
     void setShortcutModel(ShortcutModel * model);
 
-    void refreshShortcut();
+    Q_INVOKABLE void refreshShortcut();
 
 #ifndef DCC_DISABLE_LANGUAGE
-    void refreshLang();
+    Q_INVOKABLE void refreshLang();
 #endif
 
     inline QList<MetaData> getDatas() {return m_metaDatas;}
     inline QList<QString> getLetters() {return m_letters;}
 
     void modifyShortcutEdit(ShortcutInfo* info);
-    void addCustomShortcut(const QString& name, const QString& command, const QString& accels);
+    Q_INVOKABLE void addCustomShortcut(const QString& name, const QString& command, const QString& accels);
     void modifyCustomShortcut(ShortcutInfo *info);
 
     void grabScreen();
     bool checkAvaliable(const QString& key);
     void delShortcut(ShortcutInfo *info);
 
-    void setRepeatDelay(int value);
-    void setRepeatInterval(int value);
+    Q_INVOKABLE void setRepeatDelay(int value);
+    Q_INVOKABLE void setRepeatInterval(int value);
     void setModelRepeatDelay(int value);
     void setModelRepeatInterval(int value);
 
-    void setNumLock(bool value);
-    void setCapsLock(bool value);
+    Q_INVOKABLE void setNumLock(bool value);
+    Q_INVOKABLE void setCapsLock(bool value);
     void active();
     void deactive();
     bool keyOccupy(const QStringList &list);
 
+    // For QML: shortcuts are found by id and type.
+    // Empty id grabs keys for a shortcut that does not exist yet.
+    Q_INVOKABLE void grabKeyFor(const QString &id, int type);
+    // replaceId names a shortcut to clear first, when the keys clash.
+    Q_INVOKABLE void saveShortcutFor(const QString &id, int type, const QString &accels,
+                                     const QString &replaceId = QString(), int replaceType = 0);
+    Q_INVOKABLE void saveCustomShortcutFor(const QString &id, int type, const QString &name,
+                                           const QString &command, const QString &accels,
+                                           const QString &replaceId = QString(), int replaceType = 0);
+    Q_INVOKABLE void disableShortcutFor(const QString &id, int type);
+    Q_INVOKABLE void deleteShortcutFor(const QString &id, int type);
 #ifndef DCC_DISABLE_KBLAYOUT
-    void onRefreshKBLayout();
+    // Layouts not added yet: [{key, text, section}], with letter
+    // sections in Chinese.
+    Q_INVOKABLE QVariantList layoutChoices();
+    Q_INVOKABLE QStringList layoutLetters() const { return m_letters; }
+#endif
+
+#ifndef DCC_DISABLE_KBLAYOUT
+    Q_INVOKABLE void onRefreshKBLayout();
 #endif
 
 Q_SIGNALS:

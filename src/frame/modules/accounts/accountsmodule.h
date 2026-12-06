@@ -51,6 +51,8 @@ public:
     void moduleDeactive();
     void reset();
     void showPage(const QString &pageName);
+    void prepareQml() override;
+    QVariantMap qmlObjects() override;
 
     ModuleWidget *moduleWidget();
 

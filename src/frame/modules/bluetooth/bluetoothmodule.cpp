@@ -55,6 +55,24 @@ void BluetoothModule::showPage(const QString &pageName)
     showBluetoothDetail(m_bluetoothModel->adapters().first());
 }
 
+void BluetoothModule::prepareQml()
+{
+    // Hide the module when there is no adapter, like BluetoothWidget did.
+    auto update = [this] {
+        m_frameProxy->setModuleVisible(this, !m_bluetoothModel->adapters().isEmpty());
+    };
+    connect(m_bluetoothModel, &BluetoothModel::adpaterListChanged, this, update);
+    update();
+}
+
+QVariantMap BluetoothModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_bluetoothModel) },
+        { "worker", QVariant::fromValue<QObject *>(m_bluetoothWorker) },
+    };
+}
+
 void BluetoothModule::showPinCode(const QDBusObjectPath &device, const QString &code)
 {
     qDebug() << "request confirmation: " << device.path() << code;

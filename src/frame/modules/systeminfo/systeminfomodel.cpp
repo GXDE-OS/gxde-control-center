@@ -136,6 +136,13 @@ void SystemInfoModel::setBackground(const QPixmap &background)
     Q_EMIT backgroundChanged(background);
 }
 
+void SystemInfoModel::setBackgroundPath(const QString &path)
+{
+    // Same file may get new content, so always notify.
+    m_backgroundPath = path;
+    Q_EMIT backgroundPathChanged(path);
+}
+
 #endif
 
 void SystemInfoModel::setDistroID(const QString &distroid) {

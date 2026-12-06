@@ -36,6 +36,8 @@ class WacomModelBase;
 class WacomModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool exist READ exist NOTIFY existChanged)
+    Q_PROPERTY(bool cursorMode READ getCursorMode NOTIFY cursorModeChanged)
     friend class MouseWorker;
 public:
     explicit WacomModel(QObject *parent = 0);

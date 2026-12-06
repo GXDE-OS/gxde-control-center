@@ -33,6 +33,7 @@
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QProcess>
+#include <QRegion>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
@@ -49,6 +50,8 @@ namespace quick {
 namespace {
 
 const int FrameWidth = 408;
+// Like the old DXcb shadow radius.
+const int ShadowWidth = 20;
 const int NavigationWidth = 56;
 const int PageAnimationDuration = 300;
 // Default QPropertyAnimation time. The old X11 slide used it.
@@ -60,8 +63,10 @@ const int ButtonRight = 3;
 
 // Mask alpha DBlurEffectWidget uses with a compositor but no blur.
 const int UnblurredMaskAlpha = 204;
-// Window radius DBlurEffectWidget sets on Wayland when blurRectXRadius is 0.
-const int WaylandWindowRadius = 5;
+// Square corners on Wayland. The panel touches the screen edges, and the
+// compositor rounds all four corners alike, so a radius leaves notches at the
+// screen corners. 1, because Treeland reads 0 as "use the default".
+const int WaylandWindowRadius = 1;
 
 } // namespace
 
@@ -112,8 +117,7 @@ ControlCenter::ControlCenter(QObject *parent)
         if (isWayland()) {
             m_waylandSlideOffset = value.toInt();
             updateLayerShellMargins();
-            // set_margin needs a commit, and Qt draws no frame when nothing
-            // changed. Ask for a frame every step.
+            // The content moves, so a frame is drawn each step anyway.
             m_window->update();
         } else {
             m_window->setGeometry(value.toRect());
@@ -162,7 +166,7 @@ void ControlCenter::setWindow(QQuickWindow *window)
                            | Qt::WindowStaysOnTopHint);
     }
 
-    m_window->setMaximumWidth(FrameWidth);
+    m_window->setMaximumWidth(windowWidth());
     m_window->installEventFilter(this);
 
     onScreenRectChanged(m_primaryRect);
@@ -185,6 +189,18 @@ QColor ControlCenter::backgroundColor() const
 int ControlCenter::frameWidth() const
 {
     return FrameWidth;
+}
+
+// No strip without a compositor: it would not be clear but black, like
+// the old DXcb shadow, which was off then too.
+int ControlCenter::shadowWidth() const
+{
+    return m_compositing ? ShadowWidth : 0;
+}
+
+int ControlCenter::windowWidth() const
+{
+    return FrameWidth + shadowWidth();
 }
 
 int ControlCenter::navigationWidth() const
@@ -223,7 +239,10 @@ QRect ControlCenter::rect() const
     if (!m_window)
         return QRect();
 
-    return bernese::window_utils::NativeWindowGeometry(m_window);
+    // The panel only, not the shadow strip.
+    QRect r = bernese::window_utils::NativeWindowGeometry(m_window);
+    r.setLeft(r.left() + qRound(shadowWidth() * m_window->devicePixelRatio()));
+    return r;
 }
 
 void ControlCenter::startup()
@@ -248,7 +267,8 @@ void ControlCenter::show()
 
         const QRect screenRect = screen->geometry();
         m_window->setScreen(screen);
-        m_window->resize(FrameWidth, screenRect.height());
+        m_window->resize(windowWidth(), screenRect.height());
+        updateInputMask();
         m_currentOutputName = screen->name();
 
         // Set the layer-shell role before the first commit, or it becomes an xdg-toplevel.
@@ -256,8 +276,9 @@ void ControlCenter::show()
 
         // Slide like on X11: start right of the screen, end at the edge.
         const bool slide = slideEnabled();
+        // Slide the shadow out of sight too.
         if (slide) {
-            m_waylandSlideOffset = FrameWidth;
+            m_waylandSlideOffset = windowWidth();
             updateLayerShellMargins();
         }
 
@@ -270,7 +291,7 @@ void ControlCenter::show()
         if (slide) {
             Q_EMIT destRectChanged(QRect(screenRect.right() + 1, screenRect.top(), FrameWidth, screenRect.height()));
             m_slideAnimation->setDuration(WaylandSlideDuration);
-            m_slideAnimation->setStartValue(FrameWidth);
+            m_slideAnimation->setStartValue(windowWidth());
             m_slideAnimation->setEndValue(0);
             m_slideAnimation->start();
         }
@@ -280,9 +301,9 @@ void ControlCenter::show()
         // on the left, so it looks like a slide and never enters the next screen.
         const QRect screenRect = qApp->primaryScreen()->geometry();
         const QRect start(screenRect.right() + 1, screenRect.top(), 0, screenRect.height());
-        const QRect end(screenRect.right() + 1 - FrameWidth, screenRect.top(), FrameWidth, screenRect.height());
+        const QRect end(screenRect.right() + 1 - windowWidth(), screenRect.top(), windowWidth(), screenRect.height());
 
-        Q_EMIT destRectChanged(end);
+        Q_EMIT destRectChanged(end.adjusted(shadowWidth(), 0, 0, 0));
         m_slideAnimation->setDuration(X11SlideDuration);
         m_slideAnimation->setStartValue(start);
         m_slideAnimation->setEndValue(end);
@@ -322,7 +343,7 @@ void ControlCenter::hide()
         if (slideEnabled() && m_window->isVisible()) {
             m_slideAnimation->setDuration(WaylandSlideDuration);
             m_slideAnimation->setStartValue(m_waylandSlideOffset);
-            m_slideAnimation->setEndValue(m_waylandSlideOffset + FrameWidth);
+            m_slideAnimation->setEndValue(m_waylandSlideOffset + windowWidth());
             Q_EMIT destRectChanged(waylandFrameRect().translated(FrameWidth, 0));
             m_slideAnimation->start();
         } else {
@@ -330,7 +351,7 @@ void ControlCenter::hide()
         }
     } else {
         const QRect screenRect = qApp->primaryScreen()->geometry();
-        const QRect start(screenRect.right() + 1 - FrameWidth, screenRect.top(), FrameWidth, screenRect.height());
+        const QRect start(screenRect.right() + 1 - windowWidth(), screenRect.top(), windowWidth(), screenRect.height());
         const QRect end(screenRect.right() + 1, screenRect.top(), 0, screenRect.height());
 
         Q_EMIT destRectChanged(end);
@@ -587,7 +608,8 @@ void ControlCenter::updateFramePosition()
 
     if (isWayland()) {
         m_window->setScreen(screen);
-        m_window->resize(FrameWidth, screen->geometry().height());
+        m_window->resize(windowWidth(), screen->geometry().height());
+        updateInputMask();
         m_currentOutputName = screen->name();
         if (m_window->isVisible())
             configureLayerShell();
@@ -598,8 +620,8 @@ void ControlCenter::updateFramePosition()
     // The primary rect comes from D-Bus in native pixels.
     const QRect screenRect = bernese::window_utils::FromNativePixels(
         m_primaryRect, screen->geometry().topLeft(), screen->devicePixelRatio());
-    const QRect frameRect(m_shown ? screenRect.right() - FrameWidth + 1 : screenRect.right() + 1,
-                          screenRect.top(), FrameWidth, screenRect.height());
+    const QRect frameRect(m_shown ? screenRect.right() - windowWidth() + 1 : screenRect.right() + 1,
+                          screenRect.top(), windowWidth(), screenRect.height());
     bernese::window_utils::SetTopLevelWindowGeometry(m_window, screen, frameRect);
 
     Q_EMIT rectChanged(rect());
@@ -610,9 +632,14 @@ void ControlCenter::updateLayerShellMargins()
 #ifdef HAS_LAYER_SHELL
     // With a right anchor only the right margin counts. A negative one
     // pushes the surface off the screen.
+    // The surface stays put and QML moves the content. A surface off the
+    // screen gets no frame callbacks, so Qt stops drawing and set_margin is
+    // never committed (seen on flakewm).
     if (m_layerShellWindow)
-        m_layerShellWindow->setMargins(QMargins(0, 0, -m_waylandSlideOffset, 0));
+        m_layerShellWindow->setMargins(QMargins());
 #endif
+    updateWaylandBlur();
+    Q_EMIT slideOffsetChanged();
     Q_EMIT rectChanged(waylandFrameRect());
 }
 
@@ -634,7 +661,7 @@ void ControlCenter::configureLayerShell()
         | LayerShellQt::Window::AnchorRight));
     m_layerShellWindow->setLayer(LayerShellQt::Window::LayerOverlay);
     m_layerShellWindow->setExclusiveZone(-1);
-    m_layerShellWindow->setMargins(QMargins(0, 0, -m_waylandSlideOffset, 0));
+    m_layerShellWindow->setMargins(QMargins());
     m_layerShellWindow->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
     m_layerShellWindow->setCloseOnDismissed(false);
 #endif
@@ -642,12 +669,40 @@ void ControlCenter::configureLayerShell()
 
 void ControlCenter::applyBlur()
 {
-    bernese::window_effects::SetBlurBehind(m_window);
+    if (isWayland())
+        updateWaylandBlur();
+    else
+        bernese::window_effects::SetBlurBehind(
+            m_window, { QRect(shadowWidth(), 0, FrameWidth, m_window->height()) });
 
-    // Same as the old frontend. Its setWindowRadius(1) does nothing without
-    // dxcb; the radius that works is the one DBlurEffectWidget sets.
+    // Without this the compositor uses its default radius.
     if (isWayland())
         bernese::window_effects::SetWindowRadius(m_window, WaylandWindowRadius);
+}
+
+// The surface keeps its size while the content slides, so blur only the part
+// the content still covers. Else the blur stays where it has left.
+void ControlCenter::updateWaylandBlur()
+{
+    if (!m_window || !m_window->isVisible())
+        return;
+
+    const int width = FrameWidth - m_waylandSlideOffset;
+    if (width <= 0) {
+        bernese::window_effects::ClearBlurBehind(m_window);
+        return;
+    }
+
+    bernese::window_effects::SetBlurBehind(
+        m_window, { QRect(shadowWidth() + m_waylandSlideOffset, 0, width, m_window->height()) });
+}
+
+// Clicks on the shadow strip go to the window below. Only on Wayland, where
+// the mask is the input region; on X11 it would also cut off the shadow.
+void ControlCenter::updateInputMask()
+{
+    if (m_window && isWayland())
+        m_window->setMask(QRegion(shadowWidth(), 0, FrameWidth, m_window->height()));
 }
 
 void ControlCenter::onMouseButtonReleased(const QPoint &point, int flag)
@@ -721,6 +776,7 @@ void ControlCenter::updateBackgroundColor()
     if (compositing != m_compositing) {
         m_compositing = compositing;
         Q_EMIT pageAnimationDurationChanged();
+        Q_EMIT shadowWidthChanged();
     }
 
     if (color == m_backgroundColor)

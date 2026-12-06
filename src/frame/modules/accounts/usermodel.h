@@ -28,6 +28,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QVariant>
 
 #include "user.h"
 
@@ -37,7 +38,15 @@ namespace accounts {
 class UserModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QVariantList users READ users NOTIFY usersChanged)
+#ifdef DCC_ENABLE_ADDOMAIN
+    Q_PROPERTY(bool isJoinADDomain READ isJoinADDomain NOTIFY isJoinADDomainChanged)
+    Q_PROPERTY(bool isADUserLogind READ isADUserLogind NOTIFY isADUserLoginChanged)
+#endif
 public:
+    // Users for QML, by name.
+    QVariantList users() const;
+
     explicit UserModel(QObject *parent = 0);
     ~UserModel();
 
@@ -58,6 +67,7 @@ public:
 Q_SIGNALS:
     void userAdded(User *user);
     void userRemoved(User *user);
+    void usersChanged();
 #ifdef DCC_ENABLE_ADDOMAIN
     void isJoinADDomainChanged(bool isjoin);
     void isADUserLoginChanged(bool isLogind);

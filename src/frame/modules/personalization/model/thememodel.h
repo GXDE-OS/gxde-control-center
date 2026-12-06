@@ -29,6 +29,7 @@
 #include <QObject>
 #include <QMap>
 #include <QJsonObject>
+#include <QVariant>
 #include <QDebug>
 
 namespace dcc
@@ -38,7 +39,14 @@ namespace personalization
 class ThemeModel : public QObject
 {
     Q_OBJECT
+    // Themes for QML: id and pic.
+    Q_PROPERTY(QVariantList items READ items NOTIFY itemsChanged)
+    Q_PROPERTY(QString defaultId READ getDefault NOTIFY defaultChanged)
 public:
+    QVariantList items() const;
+    // Full json of a theme, for PersonalizationWork::setDefault().
+    QJsonObject item(const QString &id) const { return m_list.value(id); }
+
     explicit ThemeModel(QObject *parent = 0);
 
     void addItem(const QString &id, const QJsonObject &json);
@@ -57,6 +65,7 @@ Q_SIGNALS:
     void defaultChanged(const QString &value);
     void picAdded(const QString &id, const QString &picPath);
     void itemRemoved(const QString &id);
+    void itemsChanged();
 
 private:
     QMap<QString, QJsonObject> m_list;

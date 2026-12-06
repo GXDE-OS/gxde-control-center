@@ -44,6 +44,15 @@ public:
 
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged)
     Q_PROPERTY(QString fullname READ fullname WRITE setFullname NOTIFY fullnameChanged)
+    Q_PROPERTY(bool autoLogin READ autoLogin NOTIFY autoLoginChanged)
+    Q_PROPERTY(QStringList avatars READ avatarList NOTIFY avatarListChanged)
+    Q_PROPERTY(QString currentAvatar READ currentAvatar NOTIFY currentAvatarChanged)
+    Q_PROPERTY(bool online READ online NOTIFY onlineChanged)
+    Q_PROPERTY(bool nopasswdLogin READ nopasswdLogin NOTIFY nopasswdLoginChanged)
+    Q_PROPERTY(bool isCurrentUser READ isCurrentUser NOTIFY isCurrentUserChanged)
+    Q_PROPERTY(QString passwordStatus READ passwordStatus NOTIFY passwordStatusChanged)
+
+    QStringList avatarList() const { return m_avatars; }
 
     const QString name() const;
     void setName(const QString &name);

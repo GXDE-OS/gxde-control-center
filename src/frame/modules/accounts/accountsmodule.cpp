@@ -44,8 +44,11 @@ using namespace dcc::accounts;
 AccountsModule::AccountsModule(FrameProxyInterface *frame, QObject *parent)
     : QObject(parent),
       ModuleInterface(frame),
-
-      m_accountsWidget(nullptr)
+      m_userList(nullptr),
+      m_accountsWidget(nullptr),
+      m_accountsWorker(nullptr),
+      m_fingerWorker(nullptr),
+      m_fingerModel(nullptr)
 {
 }
 
@@ -67,6 +70,22 @@ void AccountsModule::initialize()
 
     connect(m_accountsWorker, &AccountsWorker::requestFrameAutoHide, this, &AccountsModule::setFrameAutoHide);
     connect(m_fingerWorker, &FingerWorker::requestShowAddThumb, this, &AccountsModule::showAddThumb);
+}
+
+void AccountsModule::prepareQml()
+{
+    // The QML pages open the add finger page themselves.
+    disconnect(m_fingerWorker, &FingerWorker::requestShowAddThumb, this, &AccountsModule::showAddThumb);
+}
+
+QVariantMap AccountsModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_userList) },
+        { "worker", QVariant::fromValue<QObject *>(m_accountsWorker) },
+        { "fingerModel", QVariant::fromValue<QObject *>(m_fingerModel) },
+        { "fingerWorker", QVariant::fromValue<QObject *>(m_fingerWorker) },
+    };
 }
 
 void AccountsModule::moduleActive()

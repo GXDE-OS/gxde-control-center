@@ -34,7 +34,9 @@ SoundModule::SoundModule(FrameProxyInterface * frame, QObject *parent) :
     QObject(parent),
     ModuleInterface(frame),
 
-    m_soundWidget(nullptr)
+    m_soundWidget(nullptr),
+    m_soundWorker(nullptr),
+    m_soundModel(nullptr)
 {
 
 }
@@ -120,4 +122,12 @@ void SoundModule::showEffectPage()
 }
 
 }
+}
+
+QVariantMap dcc::sound::SoundModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_soundModel) },
+        { "worker", QVariant::fromValue<QObject *>(m_soundWorker) },
+    };
 }

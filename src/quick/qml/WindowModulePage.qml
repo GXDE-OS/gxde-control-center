@@ -20,6 +20,7 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Controls.Gxde
 import org.gxde.controlcenter
+import "ModulePages.js" as ModulePages
 
 // One module in the window, like a SettingsSurface showing one module:
 // the module widget, then the pages the module pushes on top of it.
@@ -28,10 +29,13 @@ Item {
 
     required property ModuleHost moduleHost
     required property string module
-    property QtObject widget: moduleHost.moduleWidget(module)
+    property bool ready: moduleHost.isReady(module)
+    readonly property QtObject widget: ready ? moduleHost.moduleWidget(module) : null
+    readonly property var objects: ready ? moduleHost.moduleObjects(module) : ({})
+    readonly property string url: Object.keys(objects).length > 0 ? ModulePages.pageUrl(module) : ""
 
     // Modules refresh their data only while active.
-    readonly property bool active: widget !== null && visible
+    readonly property bool active: ready && visible
                                    && Window.visibility !== Window.Hidden
                                    && T.StackView.status === T.StackView.Active
 
@@ -41,7 +45,7 @@ Item {
 
     BusyIndicator {
         anchors.centerIn: parent
-        visible: page.widget === null
+        visible: !page.ready
         running: visible
     }
 
@@ -65,12 +69,60 @@ Item {
 
             width: flickable.width
 
-            LegacyWidget {
+            Loader {
+                id: loader
+
                 width: column.width
-                height: implicitHeight
-                visible: widgetVisible
-                widget: page.widget
+                active: page.ready
+                sourceComponent: page.url === "" ? legacyComponent : null
+                onActiveChanged: Qt.callLater(page.loadPage)
+                onLoaded: {
+                    if (page.url !== "")
+                        item.active = Qt.binding(() => page.active)
+                }
+                Component.onCompleted: Qt.callLater(page.loadPage)
             }
+        }
+    }
+
+    function loadPage() {
+        if (!page.ready || page.url === "" || loader.source.toString() !== "")
+            return
+
+        loader.setSource(page.url, {
+            objects: page.objects,
+            name: page.module,
+            title: page.moduleHost.displayName(page.module),
+            host: page.moduleHost,
+            headerVisible: false,
+            stack: windowStack,
+        })
+    }
+
+    Component {
+        id: legacyComponent
+
+        LegacyWidget {
+            height: implicitHeight
+            visible: widgetVisible
+            widget: page.widget
+        }
+    }
+
+    // Stack for the sub pages of QML modules.
+    QtObject {
+        id: windowStack
+
+        function push(component, properties) {
+            return page.T.StackView.view.push(component,
+                Object.assign({ stack: windowStack, headerVisible: false }, properties))
+        }
+
+        // Pop the top page. With a page, only when it is the top one.
+        function pop(item) {
+            const view = page.T.StackView.view
+            if (view.depth > 1 && (!item || view.currentItem === item))
+                view.pop()
         }
     }
 
@@ -96,7 +148,11 @@ Item {
 
         function onModuleReady(name) {
             if (name === page.module)
-                page.widget = page.moduleHost.moduleWidget(name)
+                page.ready = true
+        }
+        function onPageRequested(name, modulePage) {
+            if (name === page.module && loader.item && page.url !== "")
+                loader.item.pageRequested(modulePage)
         }
         function onContentPushed(content, module) {
             if (module === page.module)

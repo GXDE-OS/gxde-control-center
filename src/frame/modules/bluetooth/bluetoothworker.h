@@ -66,6 +66,15 @@ public Q_SLOTS:
     void pinCodeConfirm(const QDBusObjectPath &path, bool value);
     void setAdapterDiscovering(const QDBusObjectPath &path, bool enable);
 
+public:
+    // For QML, which passes adapters and devices as QObject.
+    Q_INVOKABLE void setPowered(QObject *adapter, bool powered);
+    Q_INVOKABLE void setDiscovering(QObject *adapter, bool enable);
+    Q_INVOKABLE void setAdapterAlias(QObject *adapter, const QString &alias);
+    Q_INVOKABLE void connectTo(QObject *device);
+    Q_INVOKABLE void disconnectFrom(QObject *device);
+    Q_INVOKABLE void ignore(QObject *adapter, QObject *device);
+
 private:
     void inflateAdapter(Adapter *adapter, const QJsonObject &adapterObj);
     void inflateDevice(Device *device, const QJsonObject &deviceObj);

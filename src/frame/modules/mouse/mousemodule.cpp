@@ -33,7 +33,9 @@ using namespace dcc::mouse;
 MouseModule::MouseModule(FrameProxyInterface *frame, QObject *parent)
     : QObject(parent),
       ModuleInterface(frame),
-      m_mouseWidget(nullptr)
+      m_mouseWidget(nullptr),
+      m_model(nullptr),
+      m_worker(nullptr)
 {
 }
 
@@ -100,4 +102,12 @@ MouseModule::~MouseModule()
 void MouseModule::contentPopped(ContentWidget *const w)
 {
     w->deleteLater();
+}
+
+QVariantMap MouseModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_worker) },
+    };
 }

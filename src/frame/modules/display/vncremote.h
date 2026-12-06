@@ -20,6 +20,18 @@ class ContentWidget;
 namespace display
 {
 class DisplayModel;
+
+// x11vnc control, used by VNCRemote and the QML page.
+namespace vnc {
+// Not on Wayland, and only with x11vnc installed.
+bool available();
+bool enabled();
+void setEnabled(bool enabled);
+bool setPassword(const QString &password, const QString &repeat);
+void removePassword();
+void restart();
+}
+
 class VNCRemote : public ContentWidget
 {
     Q_OBJECT

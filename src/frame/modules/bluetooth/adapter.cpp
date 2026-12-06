@@ -50,6 +50,7 @@ void Adapter::addDevice(const Device *device)
     if (!deviceById(device->id())) {
         m_devices[device->id()] = device;
         Q_EMIT deviceAdded(device);
+        Q_EMIT devicesChanged();
     }
 }
 
@@ -61,6 +62,7 @@ void Adapter::removeDevice(const QString &deviceId)
     if (device) {
         m_devices.remove(deviceId);
         Q_EMIT deviceRemoved(deviceId);
+        Q_EMIT devicesChanged();
     }
 }
 
@@ -89,3 +91,11 @@ void Adapter::setId(const QString &id)
 
 } // namespace bluetooth
 } // namespace dcc
+
+QVariantList dcc::bluetooth::Adapter::deviceList() const
+{
+    QVariantList list;
+    for (const Device *device : m_devices)
+        list.append(QVariant::fromValue<QObject *>(const_cast<Device *>(device)));
+    return list;
+}

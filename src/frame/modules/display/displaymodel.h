@@ -39,6 +39,17 @@ class DisplayWorker;
 class DisplayModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int displayMode READ displayMode NOTIFY displayModeChanged)
+    Q_PROPERTY(double uiScale READ uiScale NOTIFY uiScaleChanged)
+    Q_PROPERTY(double minimumBrightnessScale READ minimumBrightnessScale NOTIFY minimumBrightnessScaleChanged)
+    Q_PROPERTY(QString primary READ primaryName NOTIFY primaryScreenChanged)
+    Q_PROPERTY(QVariantList monitors READ monitorObjects NOTIFY monitorListChanged)
+    Q_PROPERTY(bool allowEnableMultiScaleRatio READ allowEnableMultiScaleRatio NOTIFY allowEnableMultiScaleRatioChanged)
+    Q_PROPERTY(bool isNightMode READ isNightMode NOTIFY nightModeChanged)
+    Q_PROPERTY(bool redshiftIsValid READ redshiftIsValid NOTIFY redshiftVaildChanged)
+    Q_PROPERTY(bool redshiftSetting READ redshiftSetting NOTIFY redshiftSettingChanged)
+    // "1920×1080", like the Resolution row of DisplayWidget.
+    Q_PROPERTY(QString resolutionText READ resolutionText NOTIFY resolutionTextChanged)
 
 public:
     static const QString DDE_Display_Config;
@@ -47,6 +58,11 @@ public:
 
 public:
     explicit DisplayModel(QObject *parent = 0);
+
+    // For QML.
+    QString primaryName() const { return m_primary; }
+    QVariantList monitorObjects() const;
+    QString resolutionText() const;
 
     inline int screenHeight() const { return m_screenHeight; }
     inline int screenWidth() const { return m_screenWidth; }
@@ -95,6 +111,7 @@ Q_SIGNALS:
     void configCreated(const QString &config) const;
     void configListChanged(const QStringList &configs) const;
     void monitorListChanged() const;
+    void resolutionTextChanged() const;
     void allowEnableMultiScaleRatioChanged(const bool allow) const;
     void nightModeChanged(const bool nightmode) const;
     void redshiftVaildChanged(const bool isvalid) const;

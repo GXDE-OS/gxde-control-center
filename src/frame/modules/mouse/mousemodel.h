@@ -34,6 +34,25 @@ namespace mouse {
 class MouseModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool leftHandState READ leftHandState NOTIFY leftHandStateChanged)
+    Q_PROPERTY(bool disIfTyping READ disIfTyping NOTIFY disIfTypingStateChanged)
+    Q_PROPERTY(bool tpadExist READ tpadExist NOTIFY tpadExistChanged)
+    Q_PROPERTY(bool mouseExist READ mouseExist NOTIFY mouseExistChanged)
+    Q_PROPERTY(bool redPointExist READ redPointExist NOTIFY redPointExistChanged)
+    Q_PROPERTY(int doubleSpeed READ doubleSpeed NOTIFY doubleSpeedChanged)
+    Q_PROPERTY(bool mouseNaturalScroll READ mouseNaturalScroll NOTIFY mouseNaturalScrollChanged)
+    Q_PROPERTY(bool tpadNaturalScroll READ tpadNaturalScroll NOTIFY tpadNaturalScrollChanged)
+    Q_PROPERTY(int mouseMoveSpeed READ mouseMoveSpeed NOTIFY mouseMoveSpeedChanged)
+    Q_PROPERTY(int tpadMoveSpeed READ tpadMoveSpeed NOTIFY tpadMoveSpeedChanged)
+    Q_PROPERTY(bool accelProfile READ accelProfile NOTIFY accelProfileChanged)
+    Q_PROPERTY(bool disTpad READ disTpad NOTIFY disTpadChanged)
+    Q_PROPERTY(int redPointMoveSpeed READ redPointMoveSpeed NOTIFY redPointMoveSpeedChanged)
+    Q_PROPERTY(bool palmDetect READ palmDetect NOTIFY palmDetectChanged)
+    Q_PROPERTY(int palmMinWidth READ palmMinWidth NOTIFY palmMinWidthChanged)
+    Q_PROPERTY(int palmMinz READ palmMinz NOTIFY palmMinzChanged)
+    Q_PROPERTY(bool tapclick READ tapclick NOTIFY tapClickChanged)
+    Q_PROPERTY(int scrollSpeed READ scrollSpeed NOTIFY scrollSpeedChanged)
+    Q_PROPERTY(bool mouseFinderEnabled READ mouseFinderEnabled NOTIFY mouseFinderEnabledChanged)
     friend class MouseWorker;
 public:
     explicit MouseModel(QObject *parent = 0);

@@ -74,6 +74,7 @@ void DatetimeModel::addUserTimeZone(const ZoneInfo &zone)
         m_userZoneIds.append(zoneName);
         m_userTimeZones.append(zone);
         Q_EMIT userTimeZoneAdded(zone);
+        Q_EMIT userZonesChanged();
     }
 }
 
@@ -85,7 +86,21 @@ void DatetimeModel::removeUserTimeZone(const ZoneInfo &zone)
         m_userZoneIds.removeAll(zoneName);
         m_userTimeZones.removeAll(zone);
         Q_EMIT userTimeZoneRemoved(zone);
+        Q_EMIT userZonesChanged();
     }
+}
+
+QVariantList DatetimeModel::userZones() const
+{
+    QVariantList list;
+    for (const ZoneInfo &zone : m_userTimeZones) {
+        list.append(QVariantMap {
+            { "name", zone.getZoneName() },
+            { "city", zone.getZoneCity() },
+            { "offset", zone.getUTCOffset() },
+        });
+    }
+    return list;
 }
 
 void DatetimeModel::setCurrentTimeZone(const ZoneInfo &currentTimeZone)

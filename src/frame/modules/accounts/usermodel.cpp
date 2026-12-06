@@ -61,6 +61,7 @@ void UserModel::addUser(const QString &id, User *user)
     m_userList[id] = user;
 
     Q_EMIT userAdded(user);
+    Q_EMIT usersChanged();
 }
 
 void UserModel::removeUser(const QString &id)
@@ -71,6 +72,7 @@ void UserModel::removeUser(const QString &id)
     m_userList.remove(id);
 
     Q_EMIT userRemoved(user);
+    Q_EMIT usersChanged();
 }
 
 bool UserModel::contains(const QString &id)
@@ -99,3 +101,11 @@ void UserModel::setADUserLogind(bool isADUserLogind)
     Q_EMIT isADUserLoginChanged(isADUserLogind);
 }
 #endif
+
+QVariantList dcc::accounts::UserModel::users() const
+{
+    QVariantList list;
+    for (User *user : m_userList)
+        list.append(QVariant::fromValue<QObject *>(user));
+    return list;
+}

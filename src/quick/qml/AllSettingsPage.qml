@@ -17,15 +17,18 @@
 
 import QtQuick
 import org.gxde.controlcenter
+import "ModulePages.js" as ModulePages
 
 // All Settings, like the old SettingsWidget: module widgets in a column.
-// When scrolling stops, visible modules are made active and the nav bar
-// follows the current module.
+// The nav bar follows the module at the top while scrolling. When scrolling
+// stops, visible modules are made active.
 Item {
     id: page
 
     required property ModuleHost moduleHost
     required property ControlCenter controlCenter
+    // Pushes the sub pages of QML modules.
+    property var stack
 
     // Module checked in the nav bar. The first one by default, like before.
     property string currentModule: moduleHost.moduleNames.length > 0 ? moduleHost.moduleNames[0] : ""
@@ -72,8 +75,9 @@ Item {
         if (!item)
             return
 
-        currentModule = name
         scrollTo(item.y, animation)
+        // After the scroll, which may have picked another module.
+        currentModule = name
     }
 
     function showModulePage(module, modulePage, animation) {
@@ -90,6 +94,28 @@ Item {
         ensureModuleVisible(module, animation)
         if (modulePage !== "")
             moduleHost.showPage(module, modulePage)
+    }
+
+    // Check the module at the top of the view in the nav bar. At the end of
+    // the list, the last module on screen, as it can't reach the top.
+    function followScroll() {
+        const top = flickable.contentY
+        const bottom = top + flickable.height
+        const atEnd = top >= maxContentY() - 1
+        // A module counts once its title is near the top.
+        const line = top + 40
+        let name = ""
+
+        for (let i = 0; i < repeater.count; ++i) {
+            const item = repeater.itemAt(i)
+            if (!item || !item.visible || item.height <= 0)
+                continue
+            if (atEnd ? item.y < bottom : item.y <= line)
+                name = item.name
+        }
+
+        if (name)
+            currentModule = name
     }
 
     // Make visible modules active, others inactive, and update the nav bar.
@@ -113,6 +139,7 @@ Item {
 
             if (activeModules[item.name] !== active) {
                 activeModules[item.name] = active
+                item.active = active
                 moduleHost.setModuleActive(item.name, active)
             }
         }
@@ -159,9 +186,12 @@ Item {
             wheelAnimation.stop()
         }
         onContentYChanged: {
+            // Not while going to a module picked in the nav bar.
+            if (!scrollAnimation.running)
+                page.followScroll()
+            // Modules turn on and off once scrolling stops, as that can
+            // take a few ms each.
             refreshTimer.restart()
-            if (wheelAnimation.running)
-                page.refreshNavigation()
         }
 
         Column {
@@ -177,14 +207,55 @@ Item {
 
                 model: page.moduleHost
 
-                delegate: LegacyWidget {
+                // QML page when the module has one, else its old widget.
+                delegate: Item {
+                    id: moduleItem
+
                     required property var model
                     readonly property string name: model.name
+                    readonly property string url: Object.keys(model.objects).length > 0
+                                                  ? ModulePages.pageUrl(name) : ""
+                    readonly property Item content: loader.item
+                    property bool active: false
 
                     width: column.width
-                    height: implicitHeight
-                    visible: widgetVisible
-                    widget: model.widget
+                    height: content ? content.height : 0
+                    visible: url !== "" ? !page.moduleHost.hiddenModules.includes(name)
+                                        : (content !== null && content.widgetVisible)
+
+                    Loader {
+                        id: loader
+
+                        width: parent.width
+                        onLoaded: {
+                            if (moduleItem.url !== "")
+                                item.active = Qt.binding(() => moduleItem.active)
+                        }
+                    }
+
+                    Component {
+                        id: legacyComponent
+
+                        LegacyWidget {
+                            height: implicitHeight
+                            widget: moduleItem.model.widget
+                        }
+                    }
+
+                    Component.onCompleted: {
+                        if (url === "") {
+                            loader.sourceComponent = legacyComponent
+                            return
+                        }
+
+                        loader.setSource(url, {
+                            objects: model.objects,
+                            name: name,
+                            title: page.moduleHost.displayName(name),
+                            host: page.moduleHost,
+                            stack: page.stack,
+                        })
+                    }
                 }
             }
         }
@@ -193,7 +264,8 @@ Item {
         WheelHandler {
             id: wheelHandler
 
-            readonly property real defaultSpeedTime: 2
+            // 144 px for one wheel step.
+            readonly property real defaultSpeedTime: 1.2
             readonly property real maxSpeedTime: 14
             property real speedTime: defaultSpeedTime
 
@@ -201,14 +273,29 @@ Item {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
 
             onWheel: event => {
-                // Go faster while the wheel keeps turning.
-                speedTime = wheelAnimation.running ? speedTime + 0.02 : defaultSpeedTime
-
                 scrollAnimation.stop()
-                wheelAnimation.stop()
-                wheelAnimation.from = flickable.contentY
-                wheelAnimation.to = Math.max(0, Math.min(page.maxContentY(),
-                    flickable.contentY - event.angleDelta.y * Math.min(speedTime, maxSpeedTime)))
+
+                // A touchpad has scroll phases and its own momentum:
+                // follow it. A mouse wheel has none, even when it also
+                // gives pixels.
+                if (event.phase !== Qt.NoScrollPhase) {
+                    wheelAnimation.stop()
+                    flickable.contentY = Math.max(0, Math.min(page.maxContentY(),
+                        flickable.contentY - event.pixelDelta.y))
+                    return
+                }
+
+                // Go faster while the wheel keeps turning. Count whole
+                // steps (120), as a fine wheel sends many small events.
+                const delta = event.angleDelta.y || event.pixelDelta.y
+                const running = wheelAnimation.running
+                speedTime = running ? speedTime + 0.02 * Math.abs(delta) / 120 : defaultSpeedTime
+
+                // Move the target. The page follows it frame by frame, so
+                // more steps just make it go further, with no jolt.
+                const from = running ? wheelAnimation.target : flickable.contentY
+                wheelAnimation.target = Math.max(0, Math.min(page.maxContentY(),
+                    from - delta * Math.min(speedTime, maxSpeedTime)))
                 wheelAnimation.start()
             }
         }
@@ -219,17 +306,29 @@ Item {
 
         target: flickable
         property: "contentY"
-        duration: 1400
-        easing.type: Easing.OutQuint
+        duration: 450
+        easing.type: Easing.OutCubic
     }
 
-    NumberAnimation {
+    // Wheel scrolling: each frame the page goes part of the way to the
+    // target, fast at first and slower near the end.
+    FrameAnimation {
         id: wheelAnimation
 
-        target: flickable
-        property: "contentY"
-        duration: 1400
-        easing.type: Easing.OutQuint
+        property real target
+        // Time to get about 2/3 of the way, in seconds.
+        readonly property real lag: 0.22
+
+        onTriggered: {
+            const left = target - flickable.contentY
+            if (Math.abs(left) < 0.5) {
+                flickable.contentY = target
+                stop()
+                return
+            }
+            // A long frame must not jump past the target.
+            flickable.contentY += left * (1 - Math.exp(-Math.min(frameTime, 0.05) / lag))
+        }
     }
 
     // Refresh 500 ms after scrolling stops, not on every step.
@@ -268,6 +367,11 @@ Item {
     Connections {
         target: page.moduleHost
 
+        function onPageRequested(name, modulePage) {
+            const item = page.moduleItem(name)
+            if (item && item.content && item.url !== "")
+                item.content.pageRequested(modulePage)
+        }
         function onModuleReady(name) {
             if (page.moduleHost.allReady()) {
                 refreshTimer.restart()

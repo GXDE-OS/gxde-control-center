@@ -33,6 +33,9 @@ MiracastDeviceModel::MiracastDeviceModel(const LinkInfo &linkInfo, QObject *pare
     QObject(parent),
     m_linkInfo(linkInfo)
 {
+    connect(this, &MiracastDeviceModel::addSink, this, &MiracastDeviceModel::sinksChanged);
+    connect(this, &MiracastDeviceModel::removeSink, this, &MiracastDeviceModel::sinksChanged);
+    connect(this, &MiracastDeviceModel::connectStateChanged, this, &MiracastDeviceModel::sinksChanged);
 
 }
 
@@ -106,4 +109,17 @@ void MiracastDeviceModel::onLinkManageChanged(const bool state)
 
     m_linkInfo.m_managed = state;
     Q_EMIT linkManageChanged(state);
+}
+
+QVariantList dcc::display::MiracastDeviceModel::sinkObjects() const
+{
+    QVariantList list;
+    for (const SinkInfo &sink : m_sinkList) {
+        list << QVariantMap {
+            { "path", sink.m_sinkPath.path() },
+            { "name", sink.m_name },
+            { "connected", sink.m_connected },
+        };
+    }
+    return list;
 }

@@ -52,6 +52,7 @@ public:
     enum Roles {
         NameRole = Qt::UserRole + 1,
         WidgetRole,
+        ObjectsRole,
     };
 
     explicit ModuleHost(QObject *parent = nullptr);
@@ -70,8 +71,10 @@ public:
     Q_INVOKABLE bool isReady(const QString &module) const;
     // True when every module is initialized.
     Q_INVOKABLE bool allReady() const;
-    // Widget of a loaded module, or null.
+    // Widget of a loaded module, or null. Modules with QML pages have none.
     Q_INVOKABLE QObject *moduleWidget(const QString &module) const;
+    // Objects for the QML page of a loaded module, or an empty map.
+    Q_INVOKABLE QVariantMap moduleObjects(const QString &module) const;
 
     // Create and init all modules, like the old prepareAllSettingsPage.
     Q_INVOKABLE void load();
@@ -89,6 +92,8 @@ public:
     // Mouse back button on a page. Same as its back button.
     Q_INVOKABLE void requestBack(QObject *content);
     Q_INVOKABLE void resetAll();
+    // Keep the panel shown while a QML page has a dialog open.
+    Q_INVOKABLE void holdFrame(bool hold);
 
     // FrameProxyInterface
     void pushWidget(ModuleInterface *const inter, ContentWidget *const w) override;
@@ -105,6 +110,8 @@ Q_SIGNALS:
     void contentBackRequested(QObject *content);
     void autoHideRequested(bool autoHide);
     void modulePageRequested(const QString &module, const QString &page, bool animation);
+    // A module with a QML page should show one of its pages.
+    void pageRequested(const QString &module, const QString &page);
 
 private:
     void loadModule(ModuleInterface *module);
@@ -119,6 +126,7 @@ private:
     QList<ModuleInterface *> m_ready;
     QHash<ModuleInterface *, QList<QPointer<ContentWidget>>> m_contents;
     QHash<ModuleInterface *, QPointer<QWidget>> m_moduleWidgets;
+    QHash<ModuleInterface *, QVariantMap> m_objects;
     QHash<ModuleInterface *, bool> m_active;
     QStringList m_hiddenModules;
     int m_loadDelay;

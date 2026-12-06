@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QProcess>
 #include <QDBusConnection>
+#include <DApplication>
 
 #define CHROOTDBUS_DESTINATION "com.gxde.daemon.system.info"
 #define CHROOTDBUS_PATH "/com/gxde/daemon/system/info"
@@ -78,6 +79,11 @@ dcc::display::VNCRemote::VNCRemote(QWidget *parent)
 
 void VNCRemote::RestartX11VNC()
 {
+    vnc::restart();
+}
+
+void dcc::display::vnc::restart()
+{
     system("killall x11vnc -9");
     QDBusMessage dbus = QDBusMessage::createMethodCall(CHROOTDBUS_DESTINATION,
                                                        CHROOTDBUS_PATH,
@@ -110,33 +116,64 @@ void VNCRemote::RestartX11VNC()
 
 void VNCRemote::RemovePassword()
 {
-    QFile::remove(QDir::homePath() + "/.vnc/passwd");
+    vnc::removePassword();
     passwordSettingStatus->setText(tr("Removed"));
-    RestartX11VNC();
 }
 
-void VNCRemote::SetVNCEnabled()
+void dcc::display::vnc::removePassword()
 {
-    if(!QDir(QDir::homePath() + "/.config/GXDE").exists()){
-        QDir(QDir::homePath() + "/.config/GXDE").mkpath(QDir::homePath() + "/.config/GXDE");
-    }
-    if(m_enableSwitch->checked()) {
+    QFile::remove(QDir::homePath() + "/.vnc/passwd");
+    restart();
+}
+
+bool dcc::display::vnc::available()
+{
+    return !Dtk::Widget::DApplication::isWayland() && QFile::exists("/usr/bin/x11vnc");
+}
+
+bool dcc::display::vnc::enabled()
+{
+    return QFile::exists(QDir::homePath() + "/.config/GXDE/gxde-x11vnc");
+}
+
+void dcc::display::vnc::setEnabled(bool enabled)
+{
+    QDir().mkpath(QDir::homePath() + "/.config/GXDE");
+    if (enabled) {
         QFile file(QDir::homePath() + "/.config/GXDE/gxde-x11vnc");
         file.open(QFile::WriteOnly);
         file.write("Enabled");
         file.close();
-        RestartX11VNC();
-    }
-    else {
+        restart();
+    } else {
         QFile::remove(QDir::homePath() + "/.config/GXDE/gxde-x11vnc");
         system("killall x11vnc -9");
     }
+}
+
+bool dcc::display::vnc::setPassword(const QString &password, const QString &repeat)
+{
+    QProcess process;
+    process.start("x11vnc", QStringList() << "-storepasswd");
+    process.waitForStarted();
+    process.write((password + "\n" + repeat + "\ny\n").toUtf8());
+    process.waitForFinished();
+    const bool ok = process.exitCode() == 0;
+    process.close();
+    if (ok)
+        restart();
+    return ok;
+}
+
+void VNCRemote::SetVNCEnabled()
+{
+    vnc::setEnabled(m_enableSwitch->checked());
     EnableOptionChange();
 }
 
 void VNCRemote::LoadSetting()
 {
-    m_enableSwitch->setChecked(QFile::exists(QDir::homePath() + "/.config/GXDE/gxde-x11vnc"));
+    m_enableSwitch->setChecked(vnc::enabled());
     EnableOptionChange();
 }
 
@@ -147,19 +184,10 @@ void VNCRemote::setModel(DisplayModel *const model)
 
 void VNCRemote::SetVNCPassword()
 {
-    QProcess process;
-    process.start("x11vnc", QStringList() << "-storepasswd");
-    process.waitForStarted();
-    process.write((passwordFirst->text() + "\n" + passwordAgain->text() + "\ny\n").toUtf8());
-    process.waitForFinished();
-    if(process.exitCode() != 0) {
-        passwordSettingStatus->setText(tr("Setting Error!"));
-    }
-    else {
+    if (vnc::setPassword(passwordFirst->text(), passwordAgain->text()))
         passwordSettingStatus->setText(tr("Done"));
-        RestartX11VNC();
-    }
-    process.close();
+    else
+        passwordSettingStatus->setText(tr("Setting Error!"));
 }
 
 void VNCRemote::EnableOptionChange()

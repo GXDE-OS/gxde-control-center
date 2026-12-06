@@ -36,7 +36,17 @@ namespace display {
 class MiracastDeviceModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString path READ path CONSTANT)
+    Q_PROPERTY(bool managed READ managed NOTIFY linkManageChanged)
+    Q_PROPERTY(bool connected READ isConnected NOTIFY sinksChanged)
+    // For QML: [{path, name, connected}].
+    Q_PROPERTY(QVariantList sinks READ sinkObjects NOTIFY sinksChanged)
+
 public:
+    QString path() const { return m_linkInfo.m_dbusPath.path(); }
+    bool managed() const { return m_linkInfo.m_managed; }
+    QVariantList sinkObjects() const;
+
     explicit MiracastDeviceModel(const LinkInfo &linkinfo, QObject *parent = 0);
     ~MiracastDeviceModel();
 
@@ -48,6 +58,7 @@ Q_SIGNALS:
     void addSink(const SinkInfo &info);
     void removeSink(const SinkInfo &info);
     void linkManageChanged(const bool state);
+    void sinksChanged();
     void connectStateChanged(const QDBusObjectPath &sinkPath, const bool state);
 
 public Q_SLOTS:

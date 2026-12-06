@@ -81,6 +81,12 @@ void DefaultAppsModule::reset()
     Q_EMIT requestReset();
 }
 
+void DefaultAppsModule::prepareQml()
+{
+    // The old detail page connected this when it was first shown.
+    connect(this, &DefaultAppsModule::requestReset, m_defAppWorker, &DefAppWorker::onResetTriggered);
+}
+
 ModuleWidget *DefaultAppsModule::moduleWidget()
 {
     if (!m_defaultappsWidget) {
@@ -123,4 +129,12 @@ void DefaultAppsModule::contentPopped(ContentWidget *const w)
 void DefaultAppsModule::setFrameAutoHide(const bool autoHide)
 {
     m_frameProxy->setFrameAutoHide(this, autoHide);
+}
+
+QVariantMap DefaultAppsModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_defAppModel) },
+        { "worker", QVariant::fromValue<QObject *>(m_defAppWorker) },
+    };
 }

@@ -39,6 +39,7 @@ void ThemeModel::addItem(const QString &id, const QJsonObject &json)
 
     m_list.insert(id, json);
     Q_EMIT itemAdded(json);
+    Q_EMIT itemsChanged();
 }
 
 void ThemeModel::setDefault(const QString &value)
@@ -56,10 +57,24 @@ void ThemeModel::addPic(const QString &id, const QString &picPath)
 {
     m_picList.insert(id, picPath);
     Q_EMIT picAdded(id, picPath);
+    Q_EMIT itemsChanged();
 }
 
 void ThemeModel::removeItem(const QString &id)
 {
     m_list.remove(id);
     Q_EMIT itemRemoved(id);
+    Q_EMIT itemsChanged();
+}
+
+QVariantList ThemeModel::items() const
+{
+    QVariantList list;
+    for (auto it = m_list.cbegin(); it != m_list.cend(); ++it) {
+        list.append(QVariantMap {
+            { "id", it.key() },
+            { "pic", m_picList.value(it.key()) },
+        });
+    }
+    return list;
 }

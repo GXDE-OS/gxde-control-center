@@ -53,6 +53,11 @@ public Q_SLOTS:
     void onDelUserApp(const QString &mine, const App &item);
     void onCreateFile(const QString &mime, const QFileInfo &info);
 
+    // For QML, which has no App or QFileInfo types.
+    void setDefaultAppById(QObject *category, const QString &id, bool isUser);
+    void deleteUserAppById(QObject *category, const QString &id);
+    void createFileFromPath(const QString &mime, const QString &path);
+
 private Q_SLOTS:
     void getListAppFinished(QDBusPendingCallWatcher *w);
     void getDefaultAppFinished(QDBusPendingCallWatcher *w);

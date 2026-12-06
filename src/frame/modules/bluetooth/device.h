@@ -44,8 +44,17 @@ public:
     };
     Q_ENUM(State)
 
+    Q_PROPERTY(QString id READ id CONSTANT)
+    Q_PROPERTY(QString name READ name NOTIFY nameChanged)
+    Q_PROPERTY(bool paired READ paired NOTIFY pairedChanged)
+    Q_PROPERTY(int state READ stateValue NOTIFY stateChanged)
+    Q_PROPERTY(bool trusted READ trusted NOTIFY trustedChanged)
+    Q_PROPERTY(bool connecting READ connecting NOTIFY connectingChanged)
+
 public:
     explicit Device(QObject *parent = 0);
+
+    int stateValue() const { return m_state; }
 
     inline QString id() const { return m_id; }
     void setId(const QString &id);

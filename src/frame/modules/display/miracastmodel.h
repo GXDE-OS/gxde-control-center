@@ -35,6 +35,8 @@ namespace display {
 class MiracastModel : public QObject
 {
     Q_OBJECT
+    // For QML: D-Bus paths of the links.
+    Q_PROPERTY(QStringList linkPaths READ linkPaths NOTIFY linksChanged)
 
     friend class MiracastWorker;
 
@@ -55,9 +57,13 @@ public:
     MiracastDeviceModel* deviceModelByPath(const QString &path);
     LinkInfo &linkByPath(const QDBusObjectPath &path);
 
+    QStringList linkPaths() const;
+    Q_INVOKABLE QObject *deviceModel(const QString &path) { return deviceModelByPath(path); }
+
 Q_SIGNALS:
     void linkAdded(const LinkInfo &link) const;
     void linkRemoved(const QDBusObjectPath &path) const;
+    void linksChanged() const;
     void requestLinkScanning(const QDBusObjectPath &path, const bool scanning) const;
     void linkEnableChanged(const QDBusObjectPath &path, const bool enable) const;
     void sinkConnected() const;

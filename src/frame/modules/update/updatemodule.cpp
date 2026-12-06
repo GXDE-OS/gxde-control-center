@@ -34,6 +34,8 @@ static const QString OfflineUpgraderService = "com.deepin.dde.OfflineUpgrader";
 UpdateModule::UpdateModule(FrameProxyInterface *frame, QObject *parent)
     : QObject(parent),
       ModuleInterface(frame),
+      m_work(nullptr),
+      m_model(nullptr),
       m_updateView(nullptr),
       m_updatePage(nullptr),
       m_settingsPage(nullptr),
@@ -178,4 +180,12 @@ void UpdateModule::onPushSettings()
 }
 
 }
+}
+
+QVariantMap dcc::update::UpdateModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_work) },
+    };
 }

@@ -55,6 +55,7 @@ private:
     void reset();
     void contentPopped(ContentWidget * const w);
     ModuleWidget* moduleWidget();
+    QVariantMap qmlObjects() override;
     const QString name() const;
     void showPage(const QString &pageName);
 

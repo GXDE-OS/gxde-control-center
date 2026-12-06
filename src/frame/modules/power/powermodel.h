@@ -35,6 +35,19 @@ class PowerWorker;
 class PowerModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool screenBlackLock READ screenBlackLock NOTIFY screenBlackLockChanged)
+    Q_PROPERTY(bool sleepLock READ sleepLock NOTIFY sleepLockChanged)
+    Q_PROPERTY(bool lidPresent READ lidPresent NOTIFY lidPresentChanged)
+    Q_PROPERTY(bool sleepOnLidClose READ sleepOnLidClose NOTIFY sleepOnLidCloseChanged)
+    Q_PROPERTY(int screenBlackDelayOnPower READ screenBlackDelayOnPower NOTIFY screenBlackDelayChangedOnPower)
+    Q_PROPERTY(int sleepDelayOnPower READ sleepDelayOnPower NOTIFY sleepDelayChangedOnPower)
+    Q_PROPERTY(int screenBlackDelayOnBattery READ screenBlackDelayOnBattery NOTIFY screenBlackDelayChangedOnBattery)
+    Q_PROPERTY(int sleepDelayOnBattery READ sleepDelayOnBattery NOTIFY sleepDelayChangedOnBattery)
+#ifndef DCC_DISABLE_POWERSAVE
+    Q_PROPERTY(bool autoPowerSaveMode READ autoPowerSaveMode NOTIFY autoPowerSavingModeChanged)
+    Q_PROPERTY(bool powerSaveMode READ powerSaveMode NOTIFY powerSaveModeChanged)
+#endif
+    Q_PROPERTY(bool haveBettary READ haveBettary NOTIFY haveBettaryChanged)
 
     friend class PowerWorker;
 

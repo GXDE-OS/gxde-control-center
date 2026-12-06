@@ -28,6 +28,7 @@
 #include <QObject>
 #include <QList>
 #include <QJsonObject>
+#include <QVariant>
 namespace dcc
 {
 namespace defapp
@@ -53,6 +54,10 @@ struct App {
 class Category : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString name READ getName NOTIFY categoryNameChanged)
+    // Apps for QML: id, name, icon, exec and isUser.
+    Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
+    Q_PROPERTY(QString defaultId READ defaultId NOTIFY defaultChanged)
 
 public:
     explicit Category(QObject *parent = 0);
@@ -65,6 +70,10 @@ public:
     inline const QList<App> systemAppList() const { return m_systemAppList; }
     inline const QList<App> userAppList() const { return m_userAppList; }
     inline const App getDefault() { return m_default;}
+    QVariantList apps() const;
+    QString defaultId() const { return m_default.Id; }
+    // App with this id, user apps first when isUser is set.
+    App findApp(const QString &id, bool isUser) const;
     void addUserItem(const App &value);
     void delUserItem(const App &value);
 
@@ -73,6 +82,7 @@ Q_SIGNALS:
     void addedUserItem(const App &app);
     void removedUserItem(const App &app);
     void categoryNameChanged(const QString &name);
+    void appsChanged();
 
 private:
     QList<App> m_applist;

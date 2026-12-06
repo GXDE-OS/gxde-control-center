@@ -35,6 +35,11 @@
 #include <QFile>
 #include <QLocale>
 #include <QTextStream>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QGuiApplication>
+#include <QProcess>
+#include <QProcessEnvironment>
 
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
 #include <PackageKit/Daemon>
@@ -1330,4 +1335,73 @@ void UpdateWorker::setOnBattery(bool onBattery)
 }
 
 }
+}
+
+namespace {
+QDBusMessage updateDaemonCall(const QString &method)
+{
+    return QDBusMessage::createMethodCall("com.gxde.daemon.system.update",
+                                          "/com/gxde/daemon/system/update",
+                                          "com.gxde.daemon.system.update",
+                                          method);
+}
+
+const QString TestingGroupScript = QStringLiteral("/usr/share/gxde-control-center/join-testing-group.sh");
+const QString OfflineUpgraderService = QStringLiteral("com.deepin.dde.OfflineUpgrader");
+}
+
+bool dcc::update::UpdateWorker::upgradeNotificationsDisabled() const
+{
+    const auto result = QDBusConnection::sessionBus().call(updateDaemonCall("IsDisabledUpgradeNotifications")).arguments();
+    return !result.isEmpty() && result.first().toBool();
+}
+
+void dcc::update::UpdateWorker::setUpgradeNotificationsDisabled(bool disabled)
+{
+    QDBusMessage call = updateDaemonCall("DisabledUpgradeNotifications");
+    call << disabled;
+    QDBusConnection::sessionBus().call(call);
+}
+
+bool dcc::update::UpdateWorker::testingGroupAvailable() const
+{
+#ifndef DCC_DISABLE_TESTING_GROUP
+    return QFile::exists(TestingGroupScript);
+#else
+    return false;
+#endif
+}
+
+void dcc::update::UpdateWorker::joinTestingGroup() const
+{
+    // Same as UpdateView::ShowTesingDialog: the script starts a dtk2 app,
+    // which needs a platform and no layer shell.
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    const bool wayland = QGuiApplication::platformName().startsWith("wayland")
+            || qEnvironmentVariable("XDG_SESSION_TYPE") == "wayland";
+    environment.insert(QStringLiteral("QT_QPA_PLATFORM"),
+                       wayland ? QStringLiteral("wayland") : QStringLiteral("dxcb;xcb;dwayland;wayland"));
+    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
+
+    QProcess process;
+    process.setProgram(QStringLiteral("bash"));
+    process.setArguments({ TestingGroupScript });
+    process.setProcessEnvironment(environment);
+    if (!process.startDetached())
+        qWarning() << "Failed to start join-testing-group.sh";
+}
+
+void dcc::update::UpdateWorker::setUpdatePageShown(bool shown)
+{
+    // Keep dde-offline-upgrader away while the page is shown.
+    if (!shown) {
+        QDBusConnection::sessionBus().unregisterService(OfflineUpgraderService);
+        return;
+    }
+
+    if (!m_checkedUpdates) {
+        m_checkedUpdates = true;
+        checkForUpdates();
+    }
+    QDBusConnection::sessionBus().registerService(OfflineUpgraderService);
 }

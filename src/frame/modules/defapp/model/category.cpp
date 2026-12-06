@@ -33,6 +33,34 @@ Category::Category(QObject *parent)
 
 }
 
+QVariantList Category::apps() const
+{
+    QVariantList list;
+    for (const App &app : m_applist) {
+        list.append(QVariantMap {
+            { "id", app.Id },
+            { "name", app.Name.isEmpty() ? app.DisplayName : app.Name },
+            { "icon", app.Icon },
+            { "exec", app.Exec },
+            { "isUser", app.isUser },
+        });
+    }
+    return list;
+}
+
+App Category::findApp(const QString &id, bool isUser) const
+{
+    for (const App &app : m_applist) {
+        if (app.Id == id && app.isUser == isUser)
+            return app;
+    }
+    for (const App &app : m_applist) {
+        if (app.Id == id)
+            return app;
+    }
+    return App();
+}
+
 void Category::setDefault(const App &def)
 {
     if (m_default.Id != def.Id) {
@@ -63,6 +91,7 @@ void Category::addUserItem(const App &value)
 
     m_applist << value;
     Q_EMIT addedUserItem(value);
+    Q_EMIT appsChanged();
 }
 
 void Category::delUserItem(const App &value)
@@ -79,5 +108,6 @@ void Category::delUserItem(const App &value)
     if (isRemove) {
         m_applist.removeOne(value);
         Q_EMIT removedUserItem(value);
+        Q_EMIT appsChanged();
     }
 }

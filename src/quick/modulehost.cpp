@@ -158,6 +158,8 @@ QVariant ModuleHost::data(const QModelIndex &index, int role) const
         return module->name();
     case WidgetRole:
         return QVariant::fromValue<QObject *>(m_moduleWidgets.value(module).data());
+    case ObjectsRole:
+        return m_objects.value(module);
     default:
         return QVariant();
     }
@@ -168,6 +170,7 @@ QHash<int, QByteArray> ModuleHost::roleNames() const
     return {
         { NameRole, "name" },
         { WidgetRole, "widget" },
+        { ObjectsRole, "objects" },
     };
 }
 
@@ -210,6 +213,11 @@ bool ModuleHost::allReady() const
 QObject *ModuleHost::moduleWidget(const QString &module) const
 {
     return m_moduleWidgets.value(findModule(module)).data();
+}
+
+QVariantMap ModuleHost::moduleObjects(const QString &module) const
+{
+    return m_objects.value(findModule(module));
 }
 
 void ModuleHost::load()
@@ -292,6 +300,7 @@ void ModuleHost::unload()
     // into this class, and it must not find the deleted modules.
     const auto modules = std::exchange(m_modules, {});
     const auto widgets = std::exchange(m_moduleWidgets, {});
+    m_objects.clear();
     m_ready.clear();
     m_contents.clear();
     m_active.clear();
@@ -321,7 +330,12 @@ void ModuleHost::setModuleActive(const QString &module, bool active)
 void ModuleHost::showPage(const QString &module, const QString &page)
 {
     ModuleInterface *inter = findModule(module);
-    if (inter && m_ready.contains(inter) && !page.isEmpty())
+    if (!inter || !m_ready.contains(inter) || page.isEmpty())
+        return;
+
+    if (m_objects.contains(inter))
+        Q_EMIT pageRequested(module, page);
+    else
         inter->showPage(page);
 }
 
@@ -362,6 +376,11 @@ void ModuleHost::resetAll()
 {
     for (ModuleInterface *module : std::as_const(m_modules))
         module->reset();
+}
+
+void ModuleHost::holdFrame(bool hold)
+{
+    setFrameAutoHide(nullptr, !hold);
 }
 
 void ModuleHost::pushWidget(ModuleInterface *const inter, ContentWidget *const w)
@@ -406,9 +425,12 @@ void ModuleHost::setModuleVisible(ModuleInterface *const inter, const bool visib
         return;
     }
 
-    if (QWidget *widget = inter->moduleWidget()) {
-        keepOffScreen(widget);
-        widget->setVisible(visible);
+    // Modules with QML pages have no widget, and asking would make one.
+    if (inter->qmlObjects().isEmpty()) {
+        if (QWidget *widget = inter->moduleWidget()) {
+            keepOffScreen(widget);
+            widget->setVisible(visible);
+        }
     }
 
     const QString name = inter->name();
@@ -459,8 +481,14 @@ void ModuleHost::onModuleInitFinished(ModuleInterface *module)
             ++row;
     }
 
-    keepOffScreen(module->moduleWidget());
-    m_moduleWidgets.insert(module, module->moduleWidget());
+    const QVariantMap objects = module->qmlObjects();
+    if (objects.isEmpty()) {
+        keepOffScreen(module->moduleWidget());
+        m_moduleWidgets.insert(module, module->moduleWidget());
+    } else {
+        m_objects.insert(module, objects);
+        module->prepareQml();
+    }
     m_active.insert(module, false);
 
     beginInsertRows(QModelIndex(), row, row);

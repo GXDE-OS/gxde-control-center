@@ -364,3 +364,54 @@ int DisplayModule::showTimeoutDialog(Monitor *mon)
     m_frameProxy->setFrameAutoHide(this, true);
     return result;
 }
+
+QVariantMap DisplayModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_displayModel) },
+        { "worker", QVariant::fromValue<QObject *>(m_displayWorker) },
+        { "module", QVariant::fromValue<QObject *>(this) },
+#ifndef DCC_DISABLE_MIRACAST
+        { "miracastModel", QVariant::fromValue<QObject *>(m_miracastModel) },
+        { "miracastWorker", QVariant::fromValue<QObject *>(m_miracastWorker) },
+#endif
+    };
+}
+
+void DisplayModule::prepareQml()
+{
+    // A new config opens the custom dialog, like DisplayWidget did.
+    connect(m_displayModel, &DisplayModel::configCreated, this,
+            &DisplayModule::showCustomSettings, Qt::QueuedConnection);
+}
+
+// Same as the Custom Settings button of DisplayWidget.
+void DisplayModule::openCustomSettings()
+{
+    m_displayWorker->record();
+    if (GxdeScreen::isAvailable()) {
+        showCustomSettings();
+        return;
+    }
+    if (m_displayModel->displayMode() == CUSTOM_MODE
+            && m_displayModel->config() == m_displayModel->DDE_Display_Config) {
+        showCustomSettings();
+    } else {
+        m_displayWorker->createConfig(m_displayModel->DDE_Display_Config);
+    }
+}
+
+void DisplayModule::openRotate()
+{
+#ifndef DCC_DISABLE_ROTATE
+    showRotate(m_displayModel->primaryMonitor());
+#endif
+}
+
+void DisplayModule::setResolution(int mode, int width, int height, int refresh)
+{
+    if (m_displayModel->monitorList().isEmpty())
+        return;
+    onDetailPageRequestSetResolution(m_displayModel->monitorList().first(),
+                                     mode, width, height, refresh);
+}

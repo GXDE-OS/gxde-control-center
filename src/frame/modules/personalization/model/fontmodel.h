@@ -29,6 +29,7 @@
 #include <QObject>
 #include <QList>
 #include <QJsonObject>
+#include <QVariant>
 
 namespace dcc
 {
@@ -37,7 +38,14 @@ namespace personalization
 class FontModel : public QObject
 {
     Q_OBJECT
+    // Fonts for QML: id, name and search text.
+    Q_PROPERTY(QVariantList fonts READ fonts NOTIFY listChanged)
+    Q_PROPERTY(QString fontName READ getFontName NOTIFY defaultFontChanged)
 public:
+    QVariantList fonts() const;
+    // Full json of a font, empty when not in the list.
+    QJsonObject font(const QString &id) const;
+
     explicit FontModel(QObject *parent = 0);
     void setFontList(const QList<QJsonObject> &list);
     void setFontName(const QString &name);

@@ -46,7 +46,9 @@ class FingerWorker : public QObject
 public:
     explicit FingerWorker(FingerModel *model, QObject *parent = nullptr);
 
-    void refreshDevice();
+    Q_INVOKABLE void refreshDevice();
+    // For QML, which passes the user as QObject.
+    Q_INVOKABLE void cleanEnrollFor(QObject *user);
 
 Q_SIGNALS:
     void requestShowAddThumb(const QString &name, const QString &thumb);

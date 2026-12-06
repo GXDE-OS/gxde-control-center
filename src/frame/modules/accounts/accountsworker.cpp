@@ -590,3 +590,84 @@ QString AccountsWorker::cryptUserPassword(const QString &password)
 
     return crypt(password.toUtf8().data(), salt);
 }
+
+namespace {
+dcc::accounts::User *toUser(QObject *object)
+{
+    return qobject_cast<dcc::accounts::User *>(object);
+}
+}
+
+void dcc::accounts::AccountsWorker::setAvatarFor(QObject *user, const QString &iconPath)
+{
+    if (User *u = toUser(user))
+        setAvatar(u, iconPath);
+}
+
+void dcc::accounts::AccountsWorker::addNewAvatarFor(QObject *user)
+{
+    if (User *u = toUser(user))
+        addNewAvatar(u);
+}
+
+void dcc::accounts::AccountsWorker::deleteAvatarFor(QObject *user, const QString &iconPath)
+{
+    if (User *u = toUser(user))
+        deleteUserIcon(u, iconPath);
+}
+
+void dcc::accounts::AccountsWorker::setFullnameFor(QObject *user, const QString &fullname)
+{
+    if (User *u = toUser(user))
+        setFullname(u, fullname);
+}
+
+void dcc::accounts::AccountsWorker::deleteAccountFor(QObject *user, bool deleteHome)
+{
+    if (User *u = toUser(user))
+        deleteAccount(u, deleteHome);
+}
+
+void dcc::accounts::AccountsWorker::setAutoLoginFor(QObject *user, bool autoLogin)
+{
+    if (User *u = toUser(user))
+        setAutoLogin(u, autoLogin);
+}
+
+void dcc::accounts::AccountsWorker::setPasswordFor(QObject *user, const QString &oldpwd, const QString &passwd)
+{
+    if (User *u = toUser(user))
+        setPassword(u, oldpwd, passwd);
+}
+
+QObject *dcc::accounts::AccountsWorker::newUser()
+{
+    User *user = new User(this);
+    randomUserIcon(user);
+    return user;
+}
+
+void dcc::accounts::AccountsWorker::createAccountFor(QObject *user, const QString &name,
+                                                     const QString &password, const QString &repeatPassword)
+{
+    User *u = toUser(user);
+    if (!u)
+        return;
+    u->setName(name);
+    u->setPassword(password);
+    u->setRepeatPassword(repeatPassword);
+    createAccount(u);
+}
+
+void dcc::accounts::AccountsWorker::releaseUser(QObject *user)
+{
+    if (User *u = toUser(user))
+        u->deleteLater();
+}
+
+bool dcc::accounts::AccountsWorker::strongPasswordCheck() const
+{
+    QSettings setting("/etc/deepin/gxde-control-center.conf", QSettings::IniFormat);
+    setting.beginGroup("Password");
+    return setting.value("STRONG_PASSWORD", false).toBool();
+}

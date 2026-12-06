@@ -59,8 +59,22 @@ private:
 class UpdateModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int status READ statusValue NOTIFY statusChanged)
+    Q_PROPERTY(bool lowBattery READ lowBattery NOTIFY lowBatteryChanged)
+    Q_PROPERTY(bool restartRequired READ restartRequired NOTIFY restartRequiredChanged)
+    Q_PROPERTY(double updateProgress READ updateProgress NOTIFY updateProgressChanged)
+    Q_PROPERTY(double upgradeProgress READ upgradeProgress NOTIFY upgradeProgressChanged)
+    Q_PROPERTY(QString upgradeMessage READ upgradeMessage NOTIFY upgradeMessageChanged)
+    Q_PROPERTY(QString failureMessage READ failureMessage NOTIFY failureMessageChanged)
+    Q_PROPERTY(qlonglong downloadSize READ downloadSize NOTIFY downloadInfoChanged)
+    // Apps to update for QML: id, name, icon, version and changelog.
+    Q_PROPERTY(QVariantList appList READ appList NOTIFY downloadInfoChanged)
 public:
     explicit UpdateModel(QObject *parent = 0);
+
+    int statusValue() const { return m_status; }
+    qlonglong downloadSize() const;
+    QVariantList appList() const;
 
     void setMirrorInfos(const MirrorInfoList& list);
     MirrorInfoList mirrorInfos() const { return m_mirrorList;}

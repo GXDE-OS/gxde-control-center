@@ -294,3 +294,26 @@ void UpdateModel::setSourceCheck(bool sourceCheck)
 
 }
 }
+
+qlonglong dcc::update::UpdateModel::downloadSize() const
+{
+    return m_downloadInfo ? m_downloadInfo->downloadSize() : 0;
+}
+
+QVariantList dcc::update::UpdateModel::appList() const
+{
+    QVariantList list;
+    if (!m_downloadInfo)
+        return list;
+
+    for (const AppUpdateInfo &info : m_downloadInfo->appInfos()) {
+        list.append(QVariantMap {
+            { "id", info.m_packageId },
+            { "name", info.m_name.trimmed() },
+            { "icon", info.m_icon },
+            { "version", info.m_avilableVersion.trimmed() },
+            { "changelog", info.m_changelog },
+        });
+    }
+    return list;
+}

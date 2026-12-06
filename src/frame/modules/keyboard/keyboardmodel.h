@@ -29,6 +29,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QMap>
+#include <QVariant>
 #include "indexmodel.h"
 
 
@@ -51,8 +52,24 @@ namespace keyboard{
 class KeyboardModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(uint repeatDelay READ repeatDelay NOTIFY repeatDelayChanged)
+    Q_PROPERTY(uint repeatInterval READ repeatInterval NOTIFY repeatIntervalChanged)
+    Q_PROPERTY(bool numLock READ numLock NOTIFY numLockChanged)
+    Q_PROPERTY(bool capsLock READ capsLock NOTIFY capsLockChanged)
+#ifndef DCC_DISABLE_KBLAYOUT
+    Q_PROPERTY(QString curLayout READ curLayout NOTIFY curLayoutChanged)
+#endif
+    Q_PROPERTY(QString curLang READ curLang NOTIFY curLangChanged)
+    Q_PROPERTY(int kbSwitch READ kbSwitch NOTIFY kbSwitchChanged)
+    // For QML: [{id, name}] and [{key, text}].
+    Q_PROPERTY(QVariantList userLayouts READ userLayoutList NOTIFY userLayoutsChanged)
+    Q_PROPERTY(QVariantList langs READ langList NOTIFY langChanged)
+
 public:
     explicit KeyboardModel(QObject *parent = 0);
+
+    QVariantList userLayoutList() const;
+    QVariantList langList() const;
 
 #ifndef DCC_DISABLE_KBLAYOUT
     void setLayoutLists(QMap<QString, QString> lists);
@@ -93,6 +110,7 @@ Q_SIGNALS:
     void userLayoutChanged(const QString &id, const QString &value);
     void langChanged(const QList<MetaData> &data);
     void kbSwitchChanged(int kbSwitch);
+    void userLayoutsChanged();
 
 public Q_SLOTS:
 #ifndef DCC_DISABLE_KBLAYOUT

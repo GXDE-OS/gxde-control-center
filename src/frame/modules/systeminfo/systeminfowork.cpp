@@ -26,11 +26,21 @@
 #include "systeminfowork.h"
 #include "systeminfomodel.h"
 #include "widgets/basiclistdelegate.h"
+#include "widgets/utils.h"
 #include "dsysinfo.h"
 #include "ddesktopentry.h"
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QStorageInfo>
+#include <QDebug>
+#include <QDesktopServices>
+#include <QFile>
+#include <QProcess>
+#include <QUrl>
+
+// In systeminfowidget.cpp.
+extern const QString systemCopyright();
+extern const QString systemLogo();
 
 DCORE_USE_NAMESPACE
 
@@ -322,6 +332,7 @@ void SystemInfoWork::getBackgroundFinished(QDBusPendingCallWatcher *w)
 {
     if (!w->isError()) {
         QDBusPendingReply<QString> reply = w->reply();
+        m_model->setBackgroundPath(reply.value());
         const qreal ratio = qApp->devicePixelRatio();
 
         QPixmap pix = QPixmap(reply.value()).scaled(QSize(ItemWidth * ratio, ItemHeight * ratio),
@@ -346,3 +357,70 @@ void SystemInfoWork::getBackgroundFinished(QDBusPendingCallWatcher *w)
 
 }
 }
+
+QString dcc::systeminfo::SystemInfoWork::copyright() const
+{
+    return systemCopyright();
+}
+
+QString dcc::systeminfo::SystemInfoWork::logo() const
+{
+    const QString path = systemLogo();
+    return path.startsWith(':') ? "qrc" + path : QUrl::fromLocalFile(path).toString();
+}
+
+QString dcc::systeminfo::SystemInfoWork::licenseTitle() const
+{
+    return getLicense(":/systeminfo/gpl/gpl-3.0-%1-%2.txt", "title");
+}
+
+QString dcc::systeminfo::SystemInfoWork::licenseBody() const
+{
+    return getLicense(":/systeminfo/gpl/gpl-3.0-%1-%2.txt", "body");
+}
+
+void dcc::systeminfo::SystemInfoWork::openWebsite() const
+{
+    QDesktopServices::openUrl(QUrl("https://www.gxde.top"));
+}
+
+#ifndef DCC_DISABLE_GRUB
+bool dcc::systeminfo::SystemInfoWork::liveSupported() const
+{
+    return QFile::exists("/usr/bin/gxde-live-local");
+}
+
+bool dcc::systeminfo::SystemInfoWork::liveInstalled() const
+{
+    QProcess process;
+    process.start("gxde-live-local", QStringList() << "check");
+    process.waitForFinished();
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
+
+void dcc::systeminfo::SystemInfoWork::setLiveImage(const QString &path)
+{
+    QProcess *process = new QProcess(this);
+    connect(process, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+            this, [this, process](int exitCode, QProcess::ExitStatus) {
+        qDebug() << process->readAllStandardOutput() << process->readAllStandardError();
+        process->deleteLater();
+
+        QStringList args { "-i" };
+        if (exitCode) {
+            args << "dialog-error" << "控制中心"
+                 << QString("Live 环境配置失败！\n返回值：%1").arg(exitCode);
+        } else {
+            args << "dialog-ok" << "控制中心" << "Live 环境配置完成！\n重启后即可在 grub 寻找入口";
+        }
+        QProcess::startDetached("notify-send", args);
+
+        Q_EMIT liveFinished(liveInstalled());
+    });
+
+    if (path.isEmpty())
+        process->start("pkexec", QStringList() << "gxde-live-local" << "del");
+    else
+        process->start("pkexec", QStringList() << "gxde-live-local" << "set" << path);
+}
+#endif

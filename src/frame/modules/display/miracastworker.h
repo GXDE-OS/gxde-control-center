@@ -41,6 +41,12 @@ class MiracastWorker : public QObject
 
 public:
     explicit MiracastWorker(MiracastModel *model, QObject *parent = 0);
+
+    // For QML: D-Bus paths as strings.
+    Q_INVOKABLE void setLinkEnabledFor(const QString &path, bool enable);
+    Q_INVOKABLE void setLinkScanningFor(const QString &path, bool scanning);
+    Q_INVOKABLE void connectSinkTo(const QString &path);
+    Q_INVOKABLE void disconnectSinkFrom(const QString &path);
     void active();
     void deactive();
     void fetchData();

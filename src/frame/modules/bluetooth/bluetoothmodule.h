@@ -60,6 +60,8 @@ private:
     const QString name() const;
     ModuleWidget *moduleWidget();
     void showPage(const QString &pageName);
+    void prepareQml() override;
+    QVariantMap qmlObjects() override;
 
     void showPinCode(const QDBusObjectPath &device, const QString &code);
     void closePinCode(const QDBusObjectPath &device);

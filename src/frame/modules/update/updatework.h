@@ -68,6 +68,14 @@ public:
     void setOnBattery(bool onBattery);
     void setBatteryPercentage(const BatteryPercentageInfo &info);
 
+    // For QML, things the old UpdateView and UpdateModule did.
+    Q_INVOKABLE bool upgradeNotificationsDisabled() const;
+    Q_INVOKABLE void setUpgradeNotificationsDisabled(bool disabled);
+    Q_INVOKABLE bool testingGroupAvailable() const;
+    Q_INVOKABLE void joinTestingGroup() const;
+    // Update page shown or hidden. The first show checks for updates.
+    Q_INVOKABLE void setUpdatePageShown(bool shown);
+
 public Q_SLOTS:
     void checkForUpdates();
     void pauseDownload();
@@ -127,6 +135,7 @@ private:
 #endif
 
 private:
+    bool m_checkedUpdates = false;
     UpdateModel* m_model;
     QPointer<JobInter> m_downloadJob;
     QPointer<JobInter> m_checkUpdateJob;

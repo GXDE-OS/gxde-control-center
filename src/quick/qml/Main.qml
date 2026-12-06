@@ -16,6 +16,7 @@
  */
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Controls.Gxde
 import org.gxde.controlcenter
 
@@ -32,9 +33,16 @@ Window {
     // Made when first needed, freed when the panel was hidden for a while.
     property AllSettingsPage allSettingsPage: null
 
-    width: controlCenter.frameWidth
+    width: controlCenter.frameWidth + controlCenter.shadowWidth
     height: Screen.height
     color: "transparent"
+
+    // Slide on Wayland: the surface stays, the content moves.
+    Binding {
+        target: root.contentItem
+        property: "x"
+        value: root.controlCenter.slideOffset
+    }
 
     function prepareAllSettingsPage() {
         if (allSettingsPage)
@@ -90,14 +98,51 @@ Window {
                 homeWidgets.disappear()
         } else if (page && page.content !== undefined) {
             moduleHost.setContentAppeared(page.content, appeared)
+        } else if (page && page.appeared !== undefined) {
+            page.appeared = appeared
         }
     }
 
     Component.onCompleted: GxdeTheme.isDark = true
 
-    Rectangle {
-        anchors.fill: parent
-        color: root.controlCenter.backgroundColor
+    // Stack for the sub pages of QML modules.
+    QtObject {
+        id: panelStack
+
+        function push(component, properties) {
+            const page = component.createObject(pageStack,
+                Object.assign({ stack: panelStack, visible: false }, properties))
+            if (!page) {
+                console.warn(component.errorString())
+                return null
+            }
+
+            pageStack.push(page)
+            return page
+        }
+
+        // Pop the top page. With a page, only when it is the top one.
+        function pop(page) {
+            if (pageStack.depth > 1 && (!page || pageStack.currentItem === page))
+                pageStack.pop()
+        }
+    }
+
+    // Shadow on the left of the panel, in the clear strip. Cut at the panel
+    // edge, as the panel is see-through and must not get darker.
+    Item {
+        width: root.controlCenter.shadowWidth
+        height: parent.height
+        clip: true
+
+        RectangularShadow {
+            x: parent.width
+            y: -blur
+            width: root.controlCenter.frameWidth
+            height: parent.height + 2 * blur
+            blur: root.controlCenter.shadowWidth
+            color: Qt.rgba(0, 0, 0, 0.45)
+        }
     }
 
     // Keep the content on the left. On X11 the window grows from width 0,
@@ -105,8 +150,14 @@ Window {
     Item {
         id: frameWrapper
 
+        x: root.controlCenter.shadowWidth
         width: root.controlCenter.frameWidth
         height: parent.height
+
+        Rectangle {
+            anchors.fill: parent
+            color: root.controlCenter.backgroundColor
+        }
 
         NavigationBar {
             id: navigationBar
@@ -166,6 +217,7 @@ Window {
         AllSettingsPage {
             moduleHost: root.moduleHost
             controlCenter: root.controlCenter
+            stack: panelStack
             onBackRequested: pageStack.pop()
         }
     }

@@ -35,12 +35,12 @@ WacomModel::WacomModel(QObject *parent)
       m_exist(false),
       m_cursorMode(false)
 {
-    m_wacomModelBase = new WacomModelBase;
+    // A child, so it moves to the main thread with the model.
+    m_wacomModelBase = new WacomModelBase(this);
 }
 
 WacomModel::~WacomModel()
 {
-    m_wacomModelBase->deleteLater();
 }
 
 WacomModelBase *WacomModel::getWacomModelBase()

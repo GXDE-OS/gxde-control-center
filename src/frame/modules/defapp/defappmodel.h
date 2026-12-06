@@ -40,6 +40,8 @@ public:
     explicit DefAppModel(QObject *parent = 0);
     ~DefAppModel();
 
+    // Categories in page order, for QML.
+    Q_INVOKABLE QVariantList categories() const;
     Category *getModBrowser()     {return m_modBrowser;}
     Category *getModMail()        {return m_modMail;}
     Category *getModText()        {return m_modText;}

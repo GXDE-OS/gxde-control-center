@@ -31,6 +31,8 @@ namespace datetime {
 DatetimeModule::DatetimeModule(FrameProxyInterface *frame, QObject *parent)
     :QObject(parent),
       ModuleInterface(frame),
+      m_work(nullptr),
+      m_model(nullptr),
       m_datetimeWidget(nullptr),
       m_dateSettings(nullptr)
 {
@@ -129,4 +131,12 @@ DatetimeModule::~DatetimeModule()
 }
 
 }
+}
+
+QVariantMap dcc::datetime::DatetimeModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_work) },
+    };
 }

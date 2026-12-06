@@ -34,6 +34,8 @@ namespace systeminfo{
 SystemInfoModule::SystemInfoModule(FrameProxyInterface *frame, QObject *parent)
     :QObject(parent),
       ModuleInterface(frame),
+      m_work(nullptr),
+      m_model(nullptr),
 #ifndef DCC_DISABLE_GRUB
       m_bootWidget(nullptr),
 #endif
@@ -152,4 +154,12 @@ void SystemInfoModule::onSetAutoHide(const bool visible)
 }
 
 }
+}
+
+QVariantMap dcc::systeminfo::SystemInfoModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_work) },
+    };
 }

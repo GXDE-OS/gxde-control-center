@@ -27,6 +27,11 @@
 #include "displaymodel.h"
 #include "monitorsettingdialog.h"
 #include "wayland/gxdescreen.h"
+#include "vncremote.h"
+
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusInterface>
 #include "widgets/utils.h"
 
 #include <QDebug>
@@ -1064,4 +1069,157 @@ bool DisplayWorker::restoreGxdeSnapshot() {
     if (!restored)
         qWarning() << "(Display) Snapshot: Failed to restore complete output snapshot";
     return restored;
+}
+
+namespace dcc {
+namespace display {
+
+void DisplayWorker::setBrightnessFor(QObject *monitor, double brightness)
+{
+    if (Monitor *mon = qobject_cast<Monitor *>(monitor))
+        setMonitorBrightness(mon, brightness);
+}
+
+void DisplayWorker::setScalingFor(QObject *monitor, double scaling)
+{
+    if (Monitor *mon = qobject_cast<Monitor *>(monitor))
+        setIndividualScaling(mon, scaling);
+}
+
+QVariantList DisplayWorker::resolutionOptions() const
+{
+    if (m_model->monitorList().isEmpty())
+        return {};
+
+    const Monitor *mon = m_model->monitorList().first();
+    const QList<GxdeScreen::Mode> gxdeModes = GxdeScreen::outputModes(mon->name());
+    const ResolutionList legacyModes = mon->modeList();
+
+    QList<QVariantMap> options;
+    if (!gxdeModes.isEmpty()) {
+        for (const GxdeScreen::Mode &mode : gxdeModes) {
+            int legacyId = 0;
+            int bestDelta = std::numeric_limits<int>::max();
+            for (const Resolution &legacy : legacyModes) {
+                if (legacy.width() != mode.width || legacy.height() != mode.height)
+                    continue;
+                const int delta = qAbs(qRound(legacy.rate() * 1000.0) - mode.refresh);
+                if (delta < bestDelta) {
+                    bestDelta = delta;
+                    legacyId = legacy.id();
+                }
+            }
+            options << QVariantMap {
+                { "mode", legacyId }, { "width", mode.width }, { "height", mode.height },
+                { "refresh", mode.refresh }, { "preferred", mode.preferred }, { "current", false },
+            };
+        }
+    } else {
+        bool first = true;
+        for (const Resolution &mode : legacyModes) {
+            options << QVariantMap {
+                { "mode", int(mode.id()) }, { "width", mode.width() }, { "height", mode.height() },
+                { "refresh", qRound(mode.rate() * 1000.0) }, { "preferred", first }, { "current", false },
+            };
+            first = false;
+        }
+    }
+
+    // Mark the mode in use, like refreshCurrentResolution().
+    int width = 0, height = 0, refresh = 0;
+    for (const GxdeScreen::Output &output : GxdeScreen::outputs()) {
+        if (output.name == mon->name()) {
+            width = output.width;
+            height = output.height;
+            refresh = output.refresh;
+            break;
+        }
+    }
+    int current = -1;
+    if (width > 0 && height > 0) {
+        int bestDelta = std::numeric_limits<int>::max();
+        for (int i = 0; i < options.size(); ++i) {
+            const QVariantMap &option = options.at(i);
+            if (option["width"].toInt() != width || option["height"].toInt() != height)
+                continue;
+            const int delta = qAbs(option["refresh"].toInt() - refresh);
+            if (delta < bestDelta) {
+                bestDelta = delta;
+                current = i;
+            }
+        }
+    } else {
+        const int id = mon->currentMode().id();
+        for (int i = 0; i < options.size() && current < 0; ++i) {
+            if (options.at(i)["mode"].toInt() == id)
+                current = i;
+        }
+    }
+    if (current >= 0)
+        options[current]["current"] = true;
+
+    QVariantList list;
+    for (const QVariantMap &option : std::as_const(options))
+        list << option;
+    return list;
+}
+
+static const QString PowerService = QStringLiteral("com.deepin.daemon.Power");
+
+// Read a Power property, or an invalid value when it is not there.
+static QVariant powerProperty(const char *name)
+{
+    QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
+    if (!bus || !bus->isServiceRegistered(PowerService))
+        return {};
+    QDBusInterface power(PowerService, "/com/deepin/daemon/Power", PowerService,
+                         QDBusConnection::sessionBus());
+    power.setTimeout(500);
+    return power.property(name);
+}
+
+bool DisplayWorker::hasAmbientLightSensor() const
+{
+    return powerProperty("HasAmbientLightSensor").toBool();
+}
+
+bool DisplayWorker::ambientLightEnabled() const
+{
+    return powerProperty("AmbientLightAdjustBrightness").toBool();
+}
+
+void DisplayWorker::setAmbientLightEnabled(bool enabled)
+{
+    QDBusInterface power(PowerService, "/com/deepin/daemon/Power", PowerService,
+                         QDBusConnection::sessionBus());
+    power.setTimeout(500);
+    power.setProperty("AmbientLightAdjustBrightness", enabled);
+}
+
+bool DisplayWorker::vncAvailable() const
+{
+    return vnc::available();
+}
+
+bool DisplayWorker::vncEnabled() const
+{
+    return vnc::enabled();
+}
+
+void DisplayWorker::setVncEnabled(bool enabled)
+{
+    vnc::setEnabled(enabled);
+}
+
+bool DisplayWorker::setVncPassword(const QString &password, const QString &repeat)
+{
+    return vnc::setPassword(password, repeat);
+}
+
+void DisplayWorker::removeVncPassword()
+{
+    vnc::removePassword();
+}
+
+}
 }

@@ -29,13 +29,16 @@
 #include "wacomwidget.h"
 #include "wacomworker.h"
 #include "wacommodepage.h"
+#include "model/wacommodelbase.h"
 
 using namespace dcc;
 using namespace dcc::wacom;
 WacomModule::WacomModule(FrameProxyInterface *frame, QObject *parent)
     : QObject(parent),
       ModuleInterface(frame),
-      m_wacomWidget(nullptr)
+      m_wacomWidget(nullptr),
+      m_model(nullptr),
+      m_worker(nullptr)
 {
 }
 
@@ -79,6 +82,12 @@ ModuleWidget *WacomModule::moduleWidget()
     return m_wacomWidget;
 }
 
+void WacomModule::prepareQml()
+{
+    connect(m_model, &WacomModel::existChanged, this, [this](const bool exist) { m_frameProxy->setModuleVisible(this, exist); });
+    m_frameProxy->setModuleVisible(this, m_model->exist());
+}
+
 const QString WacomModule::name() const
 {
     return QStringLiteral("wacom");
@@ -103,4 +112,13 @@ WacomModule::~WacomModule()
 void WacomModule::contentPopped(ContentWidget *const w)
 {
     w->deleteLater();
+}
+
+QVariantMap WacomModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_worker) },
+        { "base", QVariant::fromValue<QObject *>(m_model ? m_model->getWacomModelBase() : nullptr) },
+    };
 }

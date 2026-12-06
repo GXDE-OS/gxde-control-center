@@ -71,3 +71,11 @@ const Adapter *BluetoothModel::adapterById(const QString &id)
 
 } // namespace bluetooth
 } // namespace dcc
+
+QVariantList dcc::bluetooth::BluetoothModel::adapterList() const
+{
+    QVariantList list;
+    for (const Adapter *adapter : m_adapters)
+        list.append(QVariant::fromValue<QObject *>(const_cast<Adapter *>(adapter)));
+    return list;
+}

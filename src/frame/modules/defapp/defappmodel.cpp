@@ -51,4 +51,11 @@ DefAppModel::~DefAppModel() {
     m_modFileManager->deleteLater();
 }
 
-
+QVariantList dcc::defapp::DefAppModel::categories() const
+{
+    QVariantList list;
+    for (Category *c : { m_modBrowser, m_modMail, m_modText, m_modMusic, m_modVideo,
+                         m_modPicture, m_modTerminal, m_modFileManager })
+        list.append(QVariant::fromValue<QObject *>(c));
+    return list;
+}

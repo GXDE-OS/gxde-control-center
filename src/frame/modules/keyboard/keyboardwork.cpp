@@ -1404,3 +1404,81 @@ void KeyboardWorker::setLang(const QString &value)
 
 }
 }
+
+namespace dcc {
+namespace keyboard {
+
+void KeyboardWorker::grabKeyFor(const QString &id, int type)
+{
+    updateKey(id.isEmpty() ? nullptr : m_shortcutModel->findInfo(id, type));
+}
+
+void KeyboardWorker::saveShortcutFor(const QString &id, int type, const QString &accels,
+                                     const QString &replaceId, int replaceType)
+{
+    ShortcutInfo *info = m_shortcutModel->findInfo(id, type);
+    if (!info)
+        return;
+    info->accels = accels;
+    info->replace = replaceId.isEmpty() ? nullptr : m_shortcutModel->findInfo(replaceId, replaceType);
+    modifyShortcutEdit(info);
+    info->replace = nullptr;
+}
+
+void KeyboardWorker::saveCustomShortcutFor(const QString &id, int type, const QString &name,
+                                           const QString &command, const QString &accels,
+                                           const QString &replaceId, int replaceType)
+{
+    ShortcutInfo *info = m_shortcutModel->findInfo(id, type);
+    if (!info)
+        return;
+    info->name = name;
+    info->command = command;
+    info->accels = accels;
+    info->replace = replaceId.isEmpty() ? nullptr : m_shortcutModel->findInfo(replaceId, replaceType);
+    modifyCustomShortcut(info);
+}
+
+void KeyboardWorker::disableShortcutFor(const QString &id, int type)
+{
+    if (ShortcutInfo *info = m_shortcutModel->findInfo(id, type)) {
+        onDisableShortcut(info);
+        // Tell the lists, the daemon may not.
+        Q_EMIT m_shortcutModel->shortcutChanged(info);
+    }
+}
+
+void KeyboardWorker::deleteShortcutFor(const QString &id, int type)
+{
+    if (ShortcutInfo *info = m_shortcutModel->findInfo(id, type))
+        delShortcut(info);
+}
+
+#ifndef DCC_DISABLE_KBLAYOUT
+QVariantList KeyboardWorker::layoutChoices()
+{
+    onPinyin();
+
+    const QMap<QString, QString> added = m_model->userLayout();
+    QVariantList list;
+    QVariantMap section;
+    for (const MetaData &md : std::as_const(m_metaDatas)) {
+        if (md.section()) {
+            section = { { "key", QString() }, { "text", md.text() }, { "section", true } };
+            continue;
+        }
+        if (added.contains(md.key()))
+            continue;
+        // Only show a letter when something is under it.
+        if (!section.isEmpty()) {
+            list << section;
+            section.clear();
+        }
+        list << QVariantMap { { "key", md.key() }, { "text", md.text() }, { "section", false } };
+    }
+    return list;
+}
+#endif
+
+}
+}

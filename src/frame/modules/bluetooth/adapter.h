@@ -27,6 +27,7 @@
 #define DCC_BLUETOOTH_ADAPTER_H
 
 #include <QObject>
+#include <QVariant>
 
 #include "device.h"
 
@@ -36,8 +37,15 @@ namespace bluetooth {
 class Adapter : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString id READ id CONSTANT)
+    Q_PROPERTY(QString name READ name NOTIFY nameChanged)
+    Q_PROPERTY(bool powered READ powered NOTIFY poweredChanged)
+    Q_PROPERTY(QVariantList deviceList READ deviceList NOTIFY devicesChanged)
 public:
     explicit Adapter(QObject *parent = 0);
+
+    // Devices for QML.
+    QVariantList deviceList() const;
 
     inline QString name() const { return m_name; }
     void setName(const QString &name);
@@ -60,6 +68,7 @@ Q_SIGNALS:
     void deviceAdded(const Device *device) const;
     void deviceRemoved(const QString &deviceId) const;
     void poweredChanged(const bool &powered) const;
+    void devicesChanged() const;
 
 private:
     QString m_id;

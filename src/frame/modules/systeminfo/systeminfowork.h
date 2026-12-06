@@ -53,8 +53,15 @@ public:
     void activate();
     void deactivate();
 
+    // For QML: text and pictures that the old widgets built themselves.
+    Q_INVOKABLE QString copyright() const;
+    Q_INVOKABLE QString logo() const;
+    Q_INVOKABLE QString licenseTitle() const;
+    Q_INVOKABLE QString licenseBody() const;
+    Q_INVOKABLE void openWebsite() const;
+
 #ifndef DCC_DISABLE_GRUB
-    void loadGrubSettings();
+    Q_INVOKABLE void loadGrubSettings();
 
 Q_SIGNALS:
     void requestSetAutoHideDCC(const bool visible) const;
@@ -67,6 +74,16 @@ public Q_SLOTS:
     void grubServerFinished();
     void onBackgroundChanged();
     void setBackground(const QString &path);
+
+public:
+    // Live mode, like BootWidget did with gxde-live-local.
+    Q_INVOKABLE bool liveSupported() const;
+    Q_INVOKABLE bool liveInstalled() const;
+    // Empty path removes the live entry.
+    Q_INVOKABLE void setLiveImage(const QString &path);
+
+Q_SIGNALS:
+    void liveFinished(bool installed);
 
 private Q_SLOTS:
     void onThemeDisabledChanged(bool value);

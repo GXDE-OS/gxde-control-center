@@ -63,7 +63,10 @@ public:
     void activate() Q_DECL_OVERRIDE;
     void deactivate() Q_DECL_OVERRIDE;
 
-    void refreshSoundEffect();
+    Q_INVOKABLE void refreshSoundEffect();
+    // For QML, which has no Port or SystemSoundEffect types.
+    Q_INVOKABLE void selectPort(QObject *port);
+    Q_INVOKABLE void setEffectEnabled(int effect, bool enable);
 
 public Q_SLOTS:
     void setFeedbackControlVisible(bool visible);

@@ -49,6 +49,7 @@ public:
     void moduleDeactive() Q_DECL_OVERRIDE;
     void reset() Q_DECL_OVERRIDE;
     ModuleWidget *moduleWidget() Q_DECL_OVERRIDE;
+    QVariantMap qmlObjects() override;
     void contentPopped(ContentWidget * const w) Q_DECL_OVERRIDE;
 
 public Q_SLOTS:

@@ -228,3 +228,9 @@ void FingerWorker::saveFinger()
         qDebug() << call.error();
     }
 }
+
+void dcc::accounts::FingerWorker::cleanEnrollFor(QObject *user)
+{
+    if (User *u = qobject_cast<User *>(user))
+        cleanEnroll(u);
+}

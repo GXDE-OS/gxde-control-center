@@ -56,6 +56,8 @@ public Q_SLOTS:
     void setTimezone(const QString& timezone);
     void removeUserTimeZone(const ZoneInfo &info);
     void addUserTimeZone(const QString &zone);
+    // For QML, which has no ZoneInfo type.
+    void removeUserTimeZoneByName(const QString &zone);
 #endif
 
 private Q_SLOTS:

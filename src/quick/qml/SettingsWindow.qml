@@ -32,6 +32,9 @@ ApplicationWindow {
     // Page to show once its module is loaded.
     property string pendingModule
     property string pendingPage
+    // Module asked for while it was still hidden. Bluetooth and Wacom stay
+    // hidden until their module finds a device.
+    property string hiddenModule
 
     width: 960
     height: 640
@@ -47,6 +50,7 @@ ApplicationWindow {
 
     function showModule(module, page) {
         moduleHost.load()
+        hiddenModule = moduleHost.hiddenModules.includes(module) && !moduleHost.isReady(module) ? module : ""
         settingsView.showModule(module, page)
     }
 
@@ -122,6 +126,12 @@ ApplicationWindow {
         target: root.moduleHost
 
         function onModuleReady(name) {
+            if (name === root.hiddenModule) {
+                root.hiddenModule = ""
+                if (!root.moduleHost.hiddenModules.includes(name))
+                    Qt.callLater(settingsView.showModule, name, "")
+            }
+
             if (name !== root.pendingModule)
                 return
 

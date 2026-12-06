@@ -53,8 +53,21 @@ public:
     void active();
     void deactive();
     void onGetList();
-    void refreshTheme();
-    void refreshFont();
+    Q_INVOKABLE void refreshTheme();
+    Q_INVOKABLE void refreshFont();
+
+    // For QML: models hand over QObjects and ids, not json.
+    Q_INVOKABLE void setDefaultTheme(QObject *themeModel, const QString &id);
+    Q_INVOKABLE void setDefaultFont(QObject *fontModel, const QString &id);
+    // Apps the old module started.
+    Q_INVOKABLE void startWallpaperChooser() const;
+    Q_INVOKABLE void startBlurSettings() const;
+    // Which pages to show, like PersonalizationWidget did.
+    Q_INVOKABLE bool blurAvailable() const;
+    Q_INVOKABLE bool gxwmAvailable() const;
+    Q_INVOKABLE bool gxdmAvailable() const;
+    Q_INVOKABLE bool gxlockAvailable() const;
+    Q_INVOKABLE bool modernLockAvailable() const;
 
 public Q_SLOTS:
     void setDefault(const QJsonObject &value);

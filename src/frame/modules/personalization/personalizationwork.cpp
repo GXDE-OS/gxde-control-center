@@ -38,6 +38,18 @@
 #include <QApplication>
 #include <QFont>
 #include <cmath>
+#include <QCoreApplication>
+#include <QDir>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QStandardPaths>
+#include "dapplication.h"
+#include "dwindowmanagerhelper.h"
+#include "wayland/gxdescreen.h"
+#include "module/gxdm/gxdmwidget.h"
+#include "module/gxlock/gxlockwidget.h"
+
+DTK_USE_NAMESPACE
 
 using namespace dcc;
 using namespace dcc::personalization;
@@ -661,4 +673,82 @@ T PersonalizationWork::toSliderValue(std::vector<T> list, T value)
     }
 
     return list.end() - list.begin();
+}
+
+void dcc::personalization::PersonalizationWork::setDefaultTheme(QObject *themeModel, const QString &id)
+{
+    ThemeModel *model = qobject_cast<ThemeModel *>(themeModel);
+    if (model && model->getList().contains(id))
+        setDefault(model->item(id));
+}
+
+void dcc::personalization::PersonalizationWork::setDefaultFont(QObject *fontModel, const QString &id)
+{
+    FontModel *model = qobject_cast<FontModel *>(fontModel);
+    if (!model)
+        return;
+    // Fonts without a type are not supported by the daemon.
+    const QJsonObject font = model->font(id);
+    if (!font["type"].toString().isEmpty())
+        setDefault(font);
+}
+
+void dcc::personalization::PersonalizationWork::startWallpaperChooser() const
+{
+    QProcess process;
+    process.setProgram(QStringLiteral("gxde-wallpaper-chooser"));
+    // Control Center uses LayerShellQt for its panel surface on Wayland.
+    // Do not leak that shell integration into a normal standalone window:
+    // otherwise the chooser and its titlebar menu can be created as layer
+    // surfaces and the compositor expands them to the whole output.
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
+    environment.insert(QStringLiteral("QT_QPA_PLATFORM"),
+                       QGuiApplication::platformName().contains(QStringLiteral("wayland"), Qt::CaseInsensitive)
+                           ? QStringLiteral("wayland")
+                           : QStringLiteral("dxcb;xcb;dwayland;wayland"));
+    process.setProcessEnvironment(environment);
+    if (!process.startDetached()) {
+        qWarning("Failed to start gxde-wallpaper-chooser");
+    }
+}
+
+void dcc::personalization::PersonalizationWork::startBlurSettings() const
+{
+    const QString executable = QDir(QCoreApplication::applicationDirPath())
+        .filePath(QStringLiteral("gxde-blur-settings"));
+    QProcess process;
+    process.setProgram(executable);
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
+    process.setProcessEnvironment(environment);
+    if (!process.startDetached()) {
+        qWarning("Failed to start %s", qPrintable(executable));
+    }
+}
+
+bool dcc::personalization::PersonalizationWork::blurAvailable() const
+{
+    return DApplication::isWayland() || DWindowManagerHelper::instance()->hasBlurWindow();
+}
+
+bool dcc::personalization::PersonalizationWork::gxwmAvailable() const
+{
+    return DApplication::isWayland() && GxdeScreen::isAvailable();
+}
+
+bool dcc::personalization::PersonalizationWork::gxdmAvailable() const
+{
+    return GxdmWidget::isAvailable();
+}
+
+bool dcc::personalization::PersonalizationWork::gxlockAvailable() const
+{
+    return GxlockWidget::isAvailable();
+}
+
+bool dcc::personalization::PersonalizationWork::modernLockAvailable() const
+{
+    // gxde-lock refuses a style whose binary is not installed.
+    return !QStandardPaths::findExecutable(QStringLiteral("gxde-lock-neo")).isEmpty();
 }

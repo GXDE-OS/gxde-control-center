@@ -35,10 +35,12 @@ namespace wacom
 class WacomModelBase : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int pressureValue READ pressureValue NOTIFY pressureValueChanged)
 public:
     explicit WacomModelBase(QObject *parent = 0);
     void setPressureValue(const int &value);
     inline bool getPressureValue() {return m_pressureValue;}
+    int pressureValue() const { return m_pressureValue; }
 
 Q_SIGNALS:
     void pressureValueChanged(const int &value);

@@ -47,3 +47,25 @@ void FontModel::setFontName(const QString &name)
         Q_EMIT defaultFontChanged(name);
     }
 }
+
+QVariantList FontModel::fonts() const
+{
+    QVariantList list;
+    for (const QJsonObject &font : m_list) {
+        list.append(QVariantMap {
+            { "id", font["Id"].toString() },
+            { "name", font["Name"].toString() },
+            { "search", font["Name"].toString() + ' ' + font["Id"].toString() + ' ' + font["Aliases"].toString() },
+        });
+    }
+    return list;
+}
+
+QJsonObject FontModel::font(const QString &id) const
+{
+    for (const QJsonObject &font : m_list) {
+        if (font["Id"].toString() == id)
+            return font;
+    }
+    return QJsonObject();
+}

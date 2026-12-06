@@ -40,6 +40,9 @@ class DisplayWorker;
 class Monitor : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString name READ nameValue NOTIFY geometryChanged)
+    Q_PROPERTY(double scale READ scale NOTIFY scaleChanged)
+    Q_PROPERTY(double brightness READ brightness NOTIFY brightnessChanged)
 
     friend class DisplayWorker;
 
@@ -56,6 +59,7 @@ public:
     inline double brightness() const { return m_brightness; }
     inline const QRect rect() const { return QRect(m_x, m_y, m_w, m_h); }
     inline const QString name() const { Q_ASSERT(!m_name.isEmpty()); return m_name; }
+    QString nameValue() const { return m_name; }
     inline const QString path() const { return m_path; }
     inline const Resolution currentMode() const { return m_currentMode; }
     inline const QList<quint16> rotateList() const { return m_rotateList; }

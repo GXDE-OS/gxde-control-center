@@ -137,24 +137,7 @@ void PersonalizationModule::showFontsWidget()
 
 void PersonalizationModule::showWallpaperChooser()
 {
-    QProcess process;
-    process.setProgram(QStringLiteral("gxde-wallpaper-chooser"));
-
-    // Control Center uses LayerShellQt for its panel surface on Wayland.
-    // Do not leak that shell integration into a normal standalone window:
-    // otherwise the chooser and its titlebar menu can be created as layer
-    // surfaces and the compositor expands them to the whole output.
-    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
-    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
-    environment.insert(QStringLiteral("QT_QPA_PLATFORM"),
-                       QGuiApplication::platformName().contains(QStringLiteral("wayland"), Qt::CaseInsensitive)
-                           ? QStringLiteral("wayland")
-                           : QStringLiteral("dxcb;xcb;dwayland;wayland"));
-    process.setProcessEnvironment(environment);
-
-    if (!process.startDetached()) {
-        qWarning("Failed to start gxde-wallpaper-chooser");
-    }
+    m_work->startWallpaperChooser();
 }
 
 void PersonalizationModule::showVideoWallpaperWidget()
@@ -194,17 +177,7 @@ void PersonalizationModule::showLockScreenWidget()
 
 void PersonalizationModule::showBlurSettingsWindow()
 {
-    const QString executable = QDir(QCoreApplication::applicationDirPath())
-        .filePath(QStringLiteral("gxde-blur-settings"));
-
-    QProcess process;
-    process.setProgram(executable);
-    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
-    environment.remove(QStringLiteral("QT_WAYLAND_SHELL_INTEGRATION"));
-    process.setProcessEnvironment(environment);
-    if (!process.startDetached()) {
-        qWarning("Failed to start %s", qPrintable(executable));
-    }
+    m_work->startBlurSettings();
 }
 
 void PersonalizationModule::showGreeterCursorThemes()
@@ -260,4 +233,12 @@ PersonalizationModule::~PersonalizationModule()
 void PersonalizationModule::contentPopped(ContentWidget *const w)
 {
     w->deleteLater();
+}
+
+QVariantMap PersonalizationModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_work) },
+    };
 }

@@ -20,6 +20,7 @@
 #include "controlcenteradaptor.h"
 #include "homewidgets.h"
 #include "modulehost.h"
+#include "themeiconprovider.h"
 #include "userinfo.h"
 
 #include <DDBusSender>
@@ -319,6 +320,7 @@ int main(int argc, char *argv[])
     HomeWidgets homeWidgets;
 
     QQmlApplicationEngine engine;
+    engine.addImageProvider("theme", new ThemeIconProvider);
     engine.setInitialProperties({
         { "controlCenter", QVariant::fromValue(&controlCenter) },
         { "moduleHost", QVariant::fromValue(&moduleHost) },

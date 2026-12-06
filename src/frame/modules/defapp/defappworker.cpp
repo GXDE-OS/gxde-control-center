@@ -329,3 +329,21 @@ const QStringList DefAppWorker::getTypeListByCategory(const DefaultAppsCategory 
     }
     return QStringList();
 }
+
+void dcc::defapp::DefAppWorker::setDefaultAppById(QObject *category, const QString &id, bool isUser)
+{
+    if (Category *c = qobject_cast<Category *>(category))
+        onSetDefaultApp(c->getName(), c->findApp(id, isUser));
+}
+
+void dcc::defapp::DefAppWorker::deleteUserAppById(QObject *category, const QString &id)
+{
+    if (Category *c = qobject_cast<Category *>(category))
+        onDelUserApp(c->getName(), c->findApp(id, true));
+}
+
+void dcc::defapp::DefAppWorker::createFileFromPath(const QString &mime, const QString &path)
+{
+    if (!path.isEmpty())
+        onCreateFile(mime, QFileInfo(path));
+}

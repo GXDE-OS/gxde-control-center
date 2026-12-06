@@ -359,3 +359,41 @@ void BluetoothWorker::setAdapterDiscovering(const QDBusObjectPath &path, bool en
 
 } // namespace bluetooth
 } // namespace dcc
+
+void dcc::bluetooth::BluetoothWorker::setPowered(QObject *adapter, bool powered)
+{
+    if (Adapter *a = qobject_cast<Adapter *>(adapter))
+        setAdapterPowered(a, powered);
+}
+
+void dcc::bluetooth::BluetoothWorker::setDiscovering(QObject *adapter, bool enable)
+{
+    if (Adapter *a = qobject_cast<Adapter *>(adapter))
+        setAdapterDiscovering(QDBusObjectPath(a->id()), enable);
+}
+
+void dcc::bluetooth::BluetoothWorker::setAdapterAlias(QObject *adapter, const QString &alias)
+{
+    if (Adapter *a = qobject_cast<Adapter *>(adapter))
+        setAlias(a, alias);
+}
+
+void dcc::bluetooth::BluetoothWorker::connectTo(QObject *device)
+{
+    if (Device *d = qobject_cast<Device *>(device))
+        connectDevice(d);
+}
+
+void dcc::bluetooth::BluetoothWorker::disconnectFrom(QObject *device)
+{
+    if (Device *d = qobject_cast<Device *>(device))
+        disconnectDevice(d);
+}
+
+void dcc::bluetooth::BluetoothWorker::ignore(QObject *adapter, QObject *device)
+{
+    Adapter *a = qobject_cast<Adapter *>(adapter);
+    Device *d = qobject_cast<Device *>(device);
+    if (a && d)
+        ignoreDevice(a, d);
+}

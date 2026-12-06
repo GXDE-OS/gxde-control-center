@@ -131,11 +131,43 @@ void SoundModel::setMicrophoneFeedback(double microphoneFeedback)
 }
 #endif
 
+QVariantList SoundModel::portList() const
+{
+    QVariantList list;
+    for (Port *port : m_ports)
+        list.append(QVariant::fromValue<QObject *>(port));
+    return list;
+}
+
+QVariantList SoundModel::effects() const
+{
+    static const QList<DDesktopServices::SystemSoundEffect> laptopOnly {
+        DDesktopServices::SystemSoundEffect::SSE_LowBattery,
+        DDesktopServices::SystemSoundEffect::SSE_PlugIn,
+        DDesktopServices::SystemSoundEffect::SSE_PlugOut,
+    };
+
+    QVariantList list;
+    for (const auto &it : m_soundEffectMap) {
+        if (!m_isLaptop && laptopOnly.contains(it.second))
+            continue;
+
+        list.append(QVariantMap {
+            { "name", it.first },
+            { "effect", int(it.second) },
+            { "enabled", m_soundEffectData.value(it.second) },
+            { "path", m_soundEffectPaths.value(it.second) },
+        });
+    }
+    return list;
+}
+
 void SoundModel::addPort(Port *port)
 {
     if (!containsPort(port)) {
         m_ports.append(port);
         Q_EMIT portAdded(port);
+        Q_EMIT portsChanged();
     }
 }
 
@@ -146,6 +178,7 @@ void SoundModel::removePort(const QString &portId, const uint &cardId)
         m_ports.removeOne(port);
         port->deleteLater();
         Q_EMIT portRemoved(portId, cardId);
+        Q_EMIT portsChanged();
     }
 }
 
@@ -219,6 +252,7 @@ void SoundModel::setEffectData(DDesktopServices::SystemSoundEffect effect, const
     m_soundEffectData[effect] = enable;
 
     Q_EMIT soundEffectDataChanged(effect, enable);
+    Q_EMIT effectsChanged();
 }
 
 bool SoundModel::queryEffectData(DDesktopServices::SystemSoundEffect effect)
@@ -238,6 +272,7 @@ void SoundModel::setEnableSoundEffect(bool enableSoundEffect)
 void SoundModel::updateSoundEffectPath(DDesktopServices::SystemSoundEffect effect, const QString &path)
 {
     m_soundEffectPaths[effect] = path;
+    Q_EMIT effectsChanged();
 }
 
 const QString SoundModel::soundEffectPathByType(DDesktopServices::SystemSoundEffect effect)
@@ -265,6 +300,7 @@ void SoundModel::setIsLaptop(bool isLaptop) {
     m_isLaptop = isLaptop;
 
     Q_EMIT isLaptopChanged(isLaptop);
+    Q_EMIT effectsChanged();
 }
 
 void Port::setId(const QString &id)

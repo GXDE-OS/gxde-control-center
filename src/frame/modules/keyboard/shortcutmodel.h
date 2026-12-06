@@ -72,6 +72,9 @@ typedef QList<ShortcutInfo> ShortcutInfoList;
 class ShortcutModel : public QObject
 {
     Q_OBJECT
+    // Goes up on every change, so QML can read the lists again.
+    Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
+
 public:
     explicit ShortcutModel(QObject *parent = 0);
     ~ShortcutModel();
@@ -95,12 +98,20 @@ public:
     void setCurrentInfo(ShortcutInfo *currentInfo);
 
     ShortcutInfo * getInfo(const QString &shortcut);
+    ShortcutInfo *findInfo(const QString &id, int type) const;
+
+    int revision() const { return m_revision; }
+    // For QML: [{id, type, name, accels, command}] of one InfoType.
+    Q_INVOKABLE QVariantList shortcuts(int type) const;
+    // The shortcut that already uses these keys, or an empty map.
+    Q_INVOKABLE QVariantMap conflictFor(const QString &shortcut);
 
 Q_SIGNALS:
     void listChanged(QList<ShortcutInfo *>, InfoType);
     void addCustomInfo(ShortcutInfo* info);
     void shortcutChanged(ShortcutInfo *info);
     void keyEvent(bool press, const QString &shortcut);
+    void revisionChanged();
 
 public Q_SLOTS:
     void onParseInfo(const QString& info);
@@ -115,6 +126,7 @@ private:
     QList<ShortcutInfo*> m_workspaceInfos;
     QList<ShortcutInfo*> m_customInfos;
     ShortcutInfo *m_currentInfo;
+    int m_revision = 0;
 };
 
 }

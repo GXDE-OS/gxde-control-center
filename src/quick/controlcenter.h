@@ -64,6 +64,11 @@ class ControlCenter : public QObject
     // opacity from the appearance settings.
     Q_PROPERTY(QColor backgroundColor READ backgroundColor NOTIFY backgroundColorChanged)
     Q_PROPERTY(int frameWidth READ frameWidth CONSTANT)
+    // Clear strip left of the panel for its shadow. The window is this
+    // much wider than the panel.
+    Q_PROPERTY(int shadowWidth READ shadowWidth NOTIFY shadowWidthChanged)
+    // How far the content sits right of its place while sliding on Wayland.
+    Q_PROPERTY(int slideOffset READ slideOffset NOTIFY slideOffsetChanged)
     Q_PROPERTY(int navigationWidth READ navigationWidth CONSTANT)
     // Page animation time, like FrameWidget. Half as long without a compositor.
     Q_PROPERTY(int pageAnimationDuration READ pageAnimationDuration NOTIFY pageAnimationDurationChanged)
@@ -81,8 +86,12 @@ public:
     void setSettingsWindow(QQuickWindow *window);
 
     bool shown() const;
+
+    int slideOffset() const { return m_waylandSlideOffset; }
     QColor backgroundColor() const;
     int frameWidth() const;
+    int shadowWidth() const;
+    int windowWidth() const;
     int navigationWidth() const;
     int pageAnimationDuration() const;
     bool pageOpacityAnimation() const;
@@ -114,8 +123,10 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void shownChanged();
+    void slideOffsetChanged();
     void backgroundColorChanged();
     void pageAnimationDurationChanged();
+    void shadowWidthChanged();
     void rectChanged(const QRect &rect);
     void destRectChanged(const QRect &rect);
 
@@ -150,6 +161,8 @@ private:
     void updateLayerShellMargins();
     void configureLayerShell();
     void applyBlur();
+    void updateWaylandBlur();
+    void updateInputMask();
     void onMouseButtonReleased(const QPoint &point, int flag);
     bool checkOnBoard(const QPoint &point) const;
     void onDelayKillerTimeout();

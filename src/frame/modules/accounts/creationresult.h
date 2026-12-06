@@ -34,7 +34,10 @@ namespace accounts {
 class CreationResult : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int type READ typeValue CONSTANT)
+    Q_PROPERTY(QString message READ message CONSTANT)
 public:
+    int typeValue() const { return m_type; }
     enum ResultType {
         UserNameError,
         PasswordError,

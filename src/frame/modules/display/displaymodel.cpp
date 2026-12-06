@@ -24,6 +24,7 @@
  */
 
 #include "displaymodel.h"
+#include "wayland/gxdescreen.h"
 
 using namespace dcc;
 using namespace dcc::display;
@@ -46,6 +47,9 @@ DisplayModel::DisplayModel(QObject *parent)
     , m_allowEnableMultiScaleRatio(false)
     , m_isMerged(false)
 {
+    connect(this, &DisplayModel::screenWidthChanged, this, &DisplayModel::resolutionTextChanged);
+    connect(this, &DisplayModel::screenHeightChanged, this, &DisplayModel::resolutionTextChanged);
+    connect(this, &DisplayModel::monitorListChanged, this, &DisplayModel::resolutionTextChanged);
 
 }
 
@@ -175,6 +179,8 @@ void DisplayModel::setConfigList(const QStringList &configList)
 void DisplayModel::monitorAdded(Monitor *mon)
 {
     m_monitors.append(mon);
+    connect(mon, &Monitor::currentModeChanged, this, &DisplayModel::resolutionTextChanged);
+    connect(mon, &Monitor::geometryChanged, this, &DisplayModel::resolutionTextChanged);
 
     Q_EMIT monitorListChanged();
 }
@@ -248,4 +254,42 @@ void DisplayModel::setIsMerge(bool isMerge) {
     if (m_isMerged == isMerge) return;
 
     m_isMerged = isMerge;
+}
+
+namespace dcc {
+namespace display {
+
+QVariantList DisplayModel::monitorObjects() const
+{
+    QVariantList list;
+    for (Monitor *mon : m_monitors)
+        list << QVariant::fromValue<QObject *>(mon);
+    return list;
+}
+
+// Same as DisplayWidget::onScreenSizeChanged().
+QString DisplayModel::resolutionText() const
+{
+    int width = m_screenWidth;
+    int height = m_screenHeight;
+    if (m_monitors.size() == 1) {
+        const Monitor *monitor = m_monitors.first();
+        bool found = false;
+        for (const GxdeScreen::Output &output : GxdeScreen::outputs()) {
+            if (output.name == monitor->name() && output.enabled) {
+                width = output.width;
+                height = output.height;
+                found = true;
+                break;
+            }
+        }
+        if (!found && monitor->w() > 0 && monitor->h() > 0) {
+            width = monitor->w();
+            height = monitor->h();
+        }
+    }
+    return QString("%1×%2").arg(width).arg(height);
+}
+
+}
 }

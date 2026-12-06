@@ -90,6 +90,23 @@ public Q_SLOTS:
     void addUser(const QString &userPath);
     void removeUser(const QString &userPath);
 
+public:
+    // For QML, which passes users as QObject.
+    Q_INVOKABLE void setAvatarFor(QObject *user, const QString &iconPath);
+    Q_INVOKABLE void addNewAvatarFor(QObject *user);
+    Q_INVOKABLE void deleteAvatarFor(QObject *user, const QString &iconPath);
+    Q_INVOKABLE void setFullnameFor(QObject *user, const QString &fullname);
+    Q_INVOKABLE void deleteAccountFor(QObject *user, bool deleteHome);
+    Q_INVOKABLE void setAutoLoginFor(QObject *user, bool autoLogin);
+    Q_INVOKABLE void setPasswordFor(QObject *user, const QString &oldpwd, const QString &passwd);
+    // A new user with a random avatar, for the create page.
+    Q_INVOKABLE QObject *newUser();
+    Q_INVOKABLE void createAccountFor(QObject *user, const QString &name,
+                                      const QString &password, const QString &repeatPassword);
+    Q_INVOKABLE void releaseUser(QObject *user);
+    // STRONG_PASSWORD in /etc/deepin/gxde-control-center.conf.
+    Q_INVOKABLE bool strongPasswordCheck() const;
+
 private Q_SLOTS:
     void updateUserOnlineStatus(const QList<QDBusObjectPath> paths);
 

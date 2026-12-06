@@ -36,6 +36,24 @@ namespace systeminfo{
 class SystemInfoModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString distroid READ distroid NOTIFY distroidChanged)
+    Q_PROPERTY(QString distrover READ distrover NOTIFY distroverChanged)
+    Q_PROPERTY(QString version READ version NOTIFY versionChanged)
+    Q_PROPERTY(QString type READ type NOTIFY typeChanged)
+    Q_PROPERTY(QString processor READ processor NOTIFY processorChanged)
+    Q_PROPERTY(QString memory READ memory NOTIFY memoryChanged)
+    Q_PROPERTY(QString disk READ disk NOTIFY diskChanged)
+    Q_PROPERTY(QString kernelVersion READ kernelVersion CONSTANT)
+    Q_PROPERTY(QString xdgSessionType READ xdgSessionType CONSTANT)
+#ifndef DCC_DISABLE_GRUB
+    Q_PROPERTY(bool bootDelay READ bootDelay NOTIFY bootDelayChanged)
+    Q_PROPERTY(bool themeEnabled READ themeEnabled NOTIFY themeEnabledChanged)
+    Q_PROPERTY(bool themeDisabled READ themeDisabled NOTIFY themeDisabledChanged)
+    Q_PROPERTY(bool updating READ updating NOTIFY updatingChanged)
+    Q_PROPERTY(QStringList entryLists READ entryLists NOTIFY entryListsChanged)
+    Q_PROPERTY(QString defaultEntry READ defaultEntry NOTIFY defaultEntryChanged)
+    Q_PROPERTY(QString backgroundPath READ backgroundPath NOTIFY backgroundPathChanged)
+#endif
 public:
     explicit SystemInfoModel(QObject *parent = 0);
 
@@ -72,6 +90,9 @@ public:
     bool updating() const { return m_updating; }
     QPixmap background() const;
     void setBackground(const QPixmap &background);
+    // File of the grub background, for QML.
+    QString backgroundPath() const { return m_backgroundPath; }
+    void setBackgroundPath(const QString &path);
 #endif
 
 Q_SIGNALS:
@@ -83,6 +104,7 @@ Q_SIGNALS:
     void defaultEntryChanged(const QString& entry);
     void updatingChanged(const bool &updating);
     void backgroundChanged(const QPixmap &pixmap);
+    void backgroundPathChanged(const QString &path);
 #endif
     void distroidChanged(const QString& distroid);
     void distroverChanged(const QString& distrover);
@@ -117,6 +139,7 @@ private:
     QStringList m_entryLists;
     QString m_defaultEntry;
     QPixmap m_background;
+    QString m_backgroundPath;
 #endif
 
     QString m_distroid;

@@ -51,6 +51,14 @@ public:
     explicit DisplayModule(FrameProxyInterface *frame, QObject *parent = 0);
     ~DisplayModule();
 
+    QVariantMap qmlObjects() override;
+    void prepareQml() override;
+    // For QML: the dialogs stay QWidget windows.
+    Q_INVOKABLE void openCustomSettings();
+    Q_INVOKABLE void openRotate();
+    // Set a mode of the first monitor, then ask to keep it.
+    Q_INVOKABLE void setResolution(int mode, int width, int height, int refresh);
+
 private Q_SLOTS:
     void showBrightnessPage();
     void showResolutionDetailPage();

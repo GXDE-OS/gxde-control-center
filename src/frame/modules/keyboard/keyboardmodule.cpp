@@ -305,3 +305,12 @@ KeyboardModule::~KeyboardModule()
 
 }
 }
+
+QVariantMap dcc::keyboard::KeyboardModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_model) },
+        { "worker", QVariant::fromValue<QObject *>(m_work) },
+        { "shortcutModel", QVariant::fromValue<QObject *>(m_shortcutModel) },
+    };
+}

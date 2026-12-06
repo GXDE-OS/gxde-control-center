@@ -46,6 +46,7 @@ public:
     void moduleDeactive();
     void reset();
     ModuleWidget *moduleWidget();
+    QVariantMap qmlObjects() override;
     const QString name() const;
     void contentPopped(ContentWidget * const w);
 

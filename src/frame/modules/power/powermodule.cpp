@@ -35,7 +35,9 @@ PowerModule::PowerModule(FrameProxyInterface *frame, QObject *parent)
     : QObject(parent),
       ModuleInterface(frame),
 
-      m_powerWidget(nullptr)
+      m_powerModel(nullptr),
+      m_powerWidget(nullptr),
+      m_powerWorker(nullptr)
 {
 
 }
@@ -96,6 +98,14 @@ ModuleWidget *PowerModule::moduleWidget()
     }
 
     return m_powerWidget;
+}
+
+QVariantMap PowerModule::qmlObjects()
+{
+    return {
+        { "model", QVariant::fromValue<QObject *>(m_powerModel) },
+        { "worker", QVariant::fromValue<QObject *>(m_powerWorker) },
+    };
 }
 
 const QString PowerModule::name() const

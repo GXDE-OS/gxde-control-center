@@ -35,6 +35,7 @@ namespace personalization
 class FontSizeModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int size READ getFontSize NOTIFY sizeChanged)
 public:
     explicit FontSizeModel(QObject *parent = 0);
     void setFontSize(const int size);

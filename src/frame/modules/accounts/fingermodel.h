@@ -38,7 +38,17 @@ namespace accounts {
 class FingerModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool valid READ isVaild NOTIFY vaildChanged)
+    Q_PROPERTY(int enrollStatus READ enrollStatusValue NOTIFY enrollStatusChanged)
+    // Bumped when thumbsList changes, for QML bindings.
+    Q_PROPERTY(int thumbsRevision READ thumbsRevision NOTIFY thumbsListChanged)
 public:
+    int enrollStatusValue() const { return m_enrollStatus; }
+    int thumbsRevision() const { return m_thumbsRevision; }
+    // Enrolled fingers of a user, or an empty list.
+    Q_INVOKABLE QStringList userThumbs(const QString &user) const;
+    // All finger names, in the order they are offered.
+    Q_INVOKABLE QStringList allThumbs() const { return thumbsLists; }
     explicit FingerModel(QObject *parent = nullptr);
 
     struct UserThumbs {
@@ -76,6 +86,7 @@ private:
     bool m_isVaild;
     EnrollStatus m_enrollStatus;
     QList<UserThumbs> m_thumbsList;
+    int m_thumbsRevision = 0;
 };
 }
 }

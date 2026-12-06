@@ -71,6 +71,7 @@ void FingerModel::addUserThumbs(const FingerModel::UserThumbs &thumbs)
 
     m_thumbsList << thumbs;
 
+    ++m_thumbsRevision;
     Q_EMIT thumbsListChanged(m_thumbsList);
 }
 
@@ -79,6 +80,7 @@ void FingerModel::cleanUserThumbs(const QString &user)
     for (int i(0); i != m_thumbsList.size(); ++i) {
         if (m_thumbsList[i].username == user) {
             m_thumbsList.removeAt(i);
+            ++m_thumbsRevision;
             Q_EMIT thumbsListChanged(m_thumbsList);
             return;
         }
@@ -88,4 +90,13 @@ void FingerModel::cleanUserThumbs(const QString &user)
 QList<FingerModel::UserThumbs> FingerModel::thumbsList() const
 {
     return m_thumbsList;
+}
+
+QStringList dcc::accounts::FingerModel::userThumbs(const QString &user) const
+{
+    for (const UserThumbs &thumbs : m_thumbsList) {
+        if (thumbs.username == user)
+            return thumbs.userThumbs;
+    }
+    return QStringList();
 }

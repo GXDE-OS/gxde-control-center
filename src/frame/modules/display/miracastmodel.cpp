@@ -34,6 +34,8 @@ using namespace dcc::display;
 MiracastModel::MiracastModel(QObject *parent)
     : QObject(parent)
 {
+    connect(this, &MiracastModel::linkAdded, this, &MiracastModel::linksChanged);
+    connect(this, &MiracastModel::linkRemoved, this, &MiracastModel::linksChanged);
 
 }
 
@@ -194,4 +196,12 @@ LinkInfo &MiracastModel::linkByPath(const QDBusObjectPath &path)
             return *it;
 
     Q_UNREACHABLE();
+}
+
+QStringList dcc::display::MiracastModel::linkPaths() const
+{
+    QStringList list;
+    for (const LinkInfo &link : m_links)
+        list << link.m_dbusPath.path();
+    return list;
 }

@@ -58,6 +58,7 @@ public:
     void reset();
 
     ModuleWidget *moduleWidget();
+    QVariantMap qmlObjects() override;
 
     const QString name() const;
 

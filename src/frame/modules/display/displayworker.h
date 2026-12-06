@@ -72,6 +72,24 @@ public:
     bool setMonitorResolutionBySize(Monitor* mon, int mode, int width,
         int height, int refresh);
 
+    // For QML: monitors come as QObject.
+    Q_INVOKABLE void setBrightnessFor(QObject *monitor, double brightness);
+    Q_INVOKABLE void setScalingFor(QObject *monitor, double scaling);
+    // Modes of the first monitor: [{mode, width, height, refresh,
+    // preferred, current}], like ResolutionDetailPage.
+    Q_INVOKABLE QVariantList resolutionOptions() const;
+    // Auto brightness from com.deepin.daemon.Power. Off when the
+    // service is missing.
+    Q_INVOKABLE bool hasAmbientLightSensor() const;
+    Q_INVOKABLE bool ambientLightEnabled() const;
+    Q_INVOKABLE void setAmbientLightEnabled(bool enabled);
+    // VNC through x11vnc, like VNCRemote.
+    Q_INVOKABLE bool vncAvailable() const;
+    Q_INVOKABLE bool vncEnabled() const;
+    Q_INVOKABLE void setVncEnabled(bool enabled);
+    Q_INVOKABLE bool setVncPassword(const QString &password, const QString &repeat);
+    Q_INVOKABLE void removeVncPassword();
+
 public Q_SLOTS:
     void saveChanges();
     void discardChanges();

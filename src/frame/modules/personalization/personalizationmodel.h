@@ -43,8 +43,24 @@ class FontSizeModel;
 class PersonalizationModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QObject *windowModel READ windowModelObject CONSTANT)
+    Q_PROPERTY(QObject *iconModel READ iconModelObject CONSTANT)
+    Q_PROPERTY(QObject *mouseModel READ mouseModelObject CONSTANT)
+    Q_PROPERTY(QObject *standFontModel READ standFontModelObject CONSTANT)
+    Q_PROPERTY(QObject *monoFontModel READ monoFontModelObject CONSTANT)
+    Q_PROPERTY(QObject *fontSizeModel READ fontSizeModelObject CONSTANT)
+    Q_PROPERTY(bool is3DWm READ is3DWm NOTIFY wmChanged)
+    Q_PROPERTY(int opacityLevel READ opacityLevel NOTIFY onOpacityChanged)
     friend class MouseWorker;
 public:
+    QObject *windowModelObject() const;
+    QObject *iconModelObject() const;
+    QObject *mouseModelObject() const;
+    QObject *standFontModelObject() const;
+    QObject *monoFontModelObject() const;
+    QObject *fontSizeModelObject() const;
+    int opacityLevel() const { return m_opacity.first; }
+
     explicit PersonalizationModel(QObject *parent = 0);
     ~PersonalizationModel();
     inline ThemeModel    *getWindowModel()    const {return m_windowModel;}
@@ -63,20 +79,23 @@ public:
     void setDockUseMacMode(bool option);
     static void setWindowRadius(const int radius);
     bool is3DWm() const;
-    bool isOpenTopPanel() const;
-    bool isOpenTopPanelGlobalMenu() const;
-    bool isOpenBottomPanel() const;
-    bool isInstallTopPanel() const;
-    bool isInstallBottomPanel() const;
-    bool isInstallVideoWallpaper() const;
-    bool isInstallWallpaperChooser() const;
-    bool isInstall20Launcher() const;
-    bool isWayland() const;
-    bool isUse20Launcher() const;
-    bool isHideDDEDock() const;
-    bool isSizeMode() const;
-    bool isDockUseMacMode() const;
+    Q_INVOKABLE bool isOpenTopPanel() const;
+    Q_INVOKABLE bool isOpenTopPanelGlobalMenu() const;
+    Q_INVOKABLE bool isOpenBottomPanel() const;
+    Q_INVOKABLE bool isInstallTopPanel() const;
+    Q_INVOKABLE bool isInstallBottomPanel() const;
+    Q_INVOKABLE bool isInstallVideoWallpaper() const;
+    Q_INVOKABLE bool isInstallWallpaperChooser() const;
+    Q_INVOKABLE bool isInstall20Launcher() const;
+    Q_INVOKABLE bool isWayland() const;
+    Q_INVOKABLE bool isUse20Launcher() const;
+    Q_INVOKABLE bool isHideDDEDock() const;
+    Q_INVOKABLE bool isSizeMode() const;
+    Q_INVOKABLE bool isDockUseMacMode() const;
     static int windowRadius();
+    // Non-static versions for QML.
+    Q_INVOKABLE int radius() const { return windowRadius(); }
+    Q_INVOKABLE void setRadius(int radius) { setWindowRadius(radius); }
 
     inline std::pair<int, double> opacity() const { return m_opacity; }
     void setOpacity(std::pair<int, double> opacity);

@@ -41,6 +41,13 @@ namespace sound {
 class Port : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString id READ id NOTIFY idChanged)
+    Q_PROPERTY(QString name READ name NOTIFY nameChanged)
+    Q_PROPERTY(QString cardName READ cardName NOTIFY cardNameChanged)
+    Q_PROPERTY(bool isActive READ isActive NOTIFY isActiveChanged)
+    Q_PROPERTY(uint cardId READ cardId NOTIFY cardIdChanged)
+    // 1 is output, 2 is input.
+    Q_PROPERTY(int direction READ direction NOTIFY directionChanged)
 public:
     enum Direction {
         Out = 1,
@@ -88,6 +95,18 @@ private:
 class SoundModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool speakerOn READ speakerOn NOTIFY speakerOnChanged)
+    Q_PROPERTY(bool microphoneOn READ microphoneOn NOTIFY microphoneOnChanged)
+    Q_PROPERTY(double speakerBalance READ speakerBalance NOTIFY speakerBalanceChanged)
+    Q_PROPERTY(double microphoneVolume READ microphoneVolume NOTIFY microphoneVolumeChanged)
+    Q_PROPERTY(double speakerVolume READ speakerVolume NOTIFY speakerVolumeChanged)
+    Q_PROPERTY(bool enableSoundEffect READ enableSoundEffect NOTIFY enableSoundEffectChanged)
+    Q_PROPERTY(bool isLaptop READ isLaptop NOTIFY isLaptopChanged)
+    Q_PROPERTY(QVariantList portList READ portList NOTIFY portsChanged)
+    Q_PROPERTY(QVariantList effects READ effects NOTIFY effectsChanged)
+#ifndef DCC_DISABLE_FEEDBACK
+    Q_PROPERTY(double microphoneFeedback READ microphoneFeedback NOTIFY microphoneFeedbackChanged)
+#endif
 public:
     explicit SoundModel(QObject *parent = 0);
     ~SoundModel();
@@ -114,6 +133,11 @@ public:
     bool containsPort(const Port *port);
     Port *findPort(const QString &portId, const uint &cardId) const;
     QList<Port *> ports() const;
+    // Ports as QObjects, for QML.
+    QVariantList portList() const;
+    // Sound effects for QML: name, effect, enabled and path. Effects that
+    // need a laptop are left out on other computers.
+    QVariantList effects() const;
 
     inline double speakerVolume() const { return m_speakerVolume; }
     void setSpeakerVolume(double speakerVolume);
@@ -165,6 +189,8 @@ Q_SIGNALS:
     void soundEffectDataChanged(DDesktopServices::SystemSoundEffect effect, const bool enable);
     void enableSoundEffectChanged(bool enableSoundEffect);
     void isLaptopChanged(bool isLaptop);
+    void portsChanged();
+    void effectsChanged();
 
 private:
     bool m_speakerOn;

@@ -237,6 +237,17 @@ void SoundWorker::setSinkVolume(double volume)
     }
 }
 
+void SoundWorker::selectPort(QObject *port)
+{
+    if (Port *p = qobject_cast<Port *>(port))
+        setPort(p);
+}
+
+void SoundWorker::setEffectEnabled(int effect, bool enable)
+{
+    setEffectEnable(DDesktopServices::SystemSoundEffect(effect), enable);
+}
+
 void SoundWorker::setPort(const Port *port)
 {
     m_audioInter->SetPort(port->cardId(), port->id(), int(port->direction()));

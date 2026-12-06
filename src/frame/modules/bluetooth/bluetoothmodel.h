@@ -36,8 +36,12 @@ namespace bluetooth {
 class BluetoothModel : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QVariantList adapterList READ adapterList NOTIFY adpaterListChanged)
 public:
     explicit BluetoothModel(QObject *parent = 0);
+
+    // Adapters for QML.
+    QVariantList adapterList() const;
 
     QMap<QString, const Adapter *> adapters() const;
     const Adapter *adapterById(const QString &id);

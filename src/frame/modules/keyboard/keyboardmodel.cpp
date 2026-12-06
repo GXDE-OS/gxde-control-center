@@ -34,6 +34,7 @@ KeyboardModel::KeyboardModel(QObject *parent)
     , m_numLock(true)
     , m_repeatInterval(1)
     , m_repeatDelay(1)
+    , m_kbSwitch(0)
 {
 }
 
@@ -166,6 +167,7 @@ void KeyboardModel::setNumLock(bool numLock)
 void KeyboardModel::cleanUserLayout()
 {
     m_userLayout.clear();
+    Q_EMIT userLayoutsChanged();
 }
 
 QString KeyboardModel::curLang() const
@@ -188,7 +190,24 @@ void KeyboardModel::addUserLayout(const QString &id, const QString &value)
     if (!m_userLayout.contains(id)) {
         m_userLayout.insert(id, value);
         Q_EMIT userLayoutChanged(id, value);
+        Q_EMIT userLayoutsChanged();
     }
+}
+
+QVariantList KeyboardModel::userLayoutList() const
+{
+    QVariantList list;
+    for (auto it = m_userLayout.cbegin(); it != m_userLayout.cend(); ++it)
+        list << QVariantMap { { "id", it.key() }, { "name", it.value() } };
+    return list;
+}
+
+QVariantList KeyboardModel::langList() const
+{
+    QVariantList list;
+    for (const MetaData &md : m_langList)
+        list << QVariantMap { { "key", md.key() }, { "text", md.text() } };
+    return list;
 }
 
 QList<MetaData> KeyboardModel::langLists() const

@@ -26,6 +26,9 @@
 #include "miracastworker.h"
 #include "miracastmodel.h"
 
+#include <QGuiApplication>
+#include <QScreen>
+
 using namespace dcc;
 using namespace dcc::display;
 
@@ -136,4 +139,24 @@ void MiracastWorker::onPowerOff()
     // shutdown all link
     for (LinkInfo link : m_miracastModel->links())
         m_miracastInter->Enable(link.m_dbusPath, false);
+}
+
+void dcc::display::MiracastWorker::setLinkEnabledFor(const QString &path, bool enable)
+{
+    setLinkEnable(QDBusObjectPath(path), enable);
+}
+
+void dcc::display::MiracastWorker::setLinkScanningFor(const QString &path, bool scanning)
+{
+    setLinkScannning(QDBusObjectPath(path), scanning);
+}
+
+void dcc::display::MiracastWorker::connectSinkTo(const QString &path)
+{
+    connectSink(QDBusObjectPath(path), QGuiApplication::primaryScreen()->availableGeometry());
+}
+
+void dcc::display::MiracastWorker::disconnectSinkFrom(const QString &path)
+{
+    disconnectSink(QDBusObjectPath(path));
 }

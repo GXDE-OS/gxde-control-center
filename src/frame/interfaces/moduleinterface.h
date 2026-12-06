@@ -98,6 +98,15 @@ public:
     ///
     virtual void contentPopped(ContentWidget * const w) = 0;
 
+    // Objects the QML pages bind to, by name, like "model" and "worker".
+    // Empty for modules that only have widgets.
+    virtual QVariantMap qmlObjects() { return {}; }
+
+    // Called on the main thread after initialize() when the QML pages are
+    // used instead of moduleWidget(). Do the setup moduleWidget() does that
+    // is not about widgets, like hiding the module.
+    virtual void prepareQml() {}
+
 protected:
     FrameProxyInterface *m_frameProxy = nullptr;
 };
