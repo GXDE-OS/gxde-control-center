@@ -3950,6 +3950,11 @@ Power by x11vnc</source>
         <source>WLAN</source>
         <translation>無線局域網</translation>
     </message>
+    <message>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="72"/>
+        <source>Saved Networks</source>
+        <translation>已儲存的網絡</translation>
+    </message>
 </context>
 <context>
     <name>dcc::network::WirelessSection</name>

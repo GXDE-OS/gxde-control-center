@@ -30,6 +30,7 @@
 #include "widgets/switchwidget.h"
 #include "widgets/translucentframe.h"
 #include "widgets/tipsitem.h"
+#include "widgets/nextpagewidget.h"
 #include "connectionwirelesseditpage.h"
 
 #include <networkmodel.h>
@@ -39,6 +40,7 @@
 #include <QPushButton>
 #include <DDBusSender>
 #include <QJsonDocument>
+#include <QCollator>
 
 using namespace dcc::widgets;
 using namespace dcc::network;
@@ -49,6 +51,8 @@ WirelessPage::WirelessPage(WirelessDevice *dev, QWidget *parent)
       m_device(dev),
       m_listGroup(new SettingsGroup),
       m_tipsGroup(new SettingsGroup),
+      m_savedGroup(new SettingsGroup),
+      m_savedBtn(new NextPageWidget),
       m_connectHideSSID(new AccessPointWidget(this)),
       m_closeHotspotBtn(new QPushButton),
       m_currentClickApw(nullptr),
@@ -72,11 +76,16 @@ WirelessPage::WirelessPage(WirelessDevice *dev, QWidget *parent)
     m_tipsGroup->appendItem(tips);
     m_listGroup->appendItem(m_connectHideSSID);
 
+    m_savedBtn->setTitle(tr("Saved Networks"));
+    m_savedGroup->appendItem(m_savedBtn);
+
     QVBoxLayout *mainLayout = new QVBoxLayout;
     mainLayout->setSpacing(0);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->addSpacing(10);
     mainLayout->addWidget(m_listGroup);
+    mainLayout->addSpacing(10);
+    mainLayout->addWidget(m_savedGroup);
     mainLayout->addWidget(m_tipsGroup);
     mainLayout->addSpacing(10);
     mainLayout->addWidget(m_closeHotspotBtn);
@@ -97,6 +106,8 @@ WirelessPage::WirelessPage(WirelessDevice *dev, QWidget *parent)
     connect(m_indicatorDelayTimer, &QTimer::timeout, this, &WirelessPage::refreshLoadingIndicator);
     connect(m_connectHideSSID, &AccessPointWidget::requestEdit, this, &WirelessPage::showConnectHidePage);
     connect(m_closeHotspotBtn, &QPushButton::clicked, this, &WirelessPage::onCloseHotspotClicked);
+    connect(m_savedBtn, &NextPageWidget::clicked, this, &WirelessPage::showSavedNetworksPage);
+    connect(m_device, &WirelessDevice::connectionsChanged, this, &WirelessPage::refreshSavedNetworks);
     connect(m_device, &WirelessDevice::apAdded, this, &WirelessPage::onAPAdded);
     connect(m_device, &WirelessDevice::apInfoChanged, this, &WirelessPage::onAPChanged);
     connect(m_device, &WirelessDevice::apRemoved, this, &WirelessPage::onAPRemoved);
@@ -107,6 +118,7 @@ WirelessPage::WirelessPage(WirelessDevice *dev, QWidget *parent)
     connect(m_device, &WirelessDevice::activeConnectionsChanged, m_indicatorDelayTimer, static_cast<void (QTimer::*) ()>(&QTimer::start));
 
     // init data
+    refreshSavedNetworks();
     const QJsonArray mApList = m_device->apList();
     if (!mApList.isEmpty()) {
         for (auto ap : mApList) {
@@ -346,4 +358,77 @@ QString WirelessPage::connectionUuid(const QString &ssid)
     }
 
     return uuid;
+}
+
+void WirelessPage::showSavedNetworksPage()
+{
+    SettingsGroup *group = new SettingsGroup;
+
+    QVBoxLayout *layout = new QVBoxLayout;
+    layout->setSpacing(0);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addSpacing(10);
+    layout->addWidget(group);
+    layout->addSpacing(10);
+    layout->addStretch();
+
+    QWidget *content = new TranslucentFrame;
+    content->setLayout(layout);
+
+    m_savedPage = new ContentWidget;
+    m_savedPage->setTitle(tr("Saved Networks"));
+    m_savedPage->setContent(content);
+    m_savedListGroup = group;
+
+    refreshSavedNetworks();
+    Q_EMIT requestNextPage(m_savedPage);
+}
+
+// Fill the saved network row and, when it is open, the saved network page.
+void WirelessPage::refreshSavedNetworks()
+{
+    QList<QJsonObject> connections = m_device->connections();
+
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(connections.begin(), connections.end(), [&](const QJsonObject &a, const QJsonObject &b) {
+        return collator.compare(a.value("Id").toString(), b.value("Id").toString()) < 0;
+    });
+
+    m_savedBtn->setValue(QString::number(connections.size()));
+    m_savedGroup->setVisible(!connections.isEmpty());
+
+    if (!m_savedListGroup)
+        return;
+
+    // clear() only takes the rows out, so delete them too.
+    const QList<NextPageWidget *> oldItems = m_savedListGroup->findChildren<NextPageWidget *>();
+    m_savedListGroup->clear();
+    for (NextPageWidget *item : oldItems)
+        item->deleteLater();
+
+    for (const QJsonObject &conn : connections) {
+        const QString uuid = conn.value("Uuid").toString();
+        if (uuid.isEmpty())
+            continue;
+
+        NextPageWidget *item = new NextPageWidget;
+        item->setTitle(conn.value("Id").toString());
+        connect(item, &NextPageWidget::clicked, this, [this, uuid] { editSavedNetwork(uuid); });
+        m_savedListGroup->appendItem(item);
+    }
+}
+
+void WirelessPage::editSavedNetwork(const QString &uuid)
+{
+    m_editingUuid = uuid;
+
+    m_apEditPage = new ConnectionWirelessEditPage(m_device->path(), uuid);
+    m_apEditPage->initSettingsWidget();
+
+    connect(m_apEditPage, &ConnectionEditPage::requestNextPage, this, &WirelessPage::requestNextPage);
+    connect(m_apEditPage, &ConnectionEditPage::requestFrameAutoHide, this, &WirelessPage::requestFrameKeepAutoHide);
+
+    Q_EMIT requestNextPage(m_apEditPage);
 }

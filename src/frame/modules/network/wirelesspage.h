@@ -47,6 +47,7 @@ namespace dcc {
 namespace widgets {
 class SettingsGroup;
 class SwitchWidget;
+class NextPageWidget;
 }
 
 namespace network {
@@ -90,6 +91,9 @@ private Q_SLOTS:
     void onDeviceRemoved();
     void onActivateApFailed(const QString &apPath, const QString &uuid);
     void refreshLoadingIndicator();
+    void showSavedNetworksPage();
+    void refreshSavedNetworks();
+    void editSavedNetwork(const QString &uuid);
 
 private:
     void updateActiveAp();
@@ -101,6 +105,11 @@ private:
 
     dcc::widgets::SettingsGroup *m_listGroup;
     dcc::widgets::SettingsGroup *m_tipsGroup;
+    // Saved networks, also the ones out of range, so they can be edited.
+    dcc::widgets::SettingsGroup *m_savedGroup;
+    dcc::widgets::NextPageWidget *m_savedBtn;
+    QPointer<ContentWidget> m_savedPage;
+    QPointer<dcc::widgets::SettingsGroup> m_savedListGroup;
     AccessPointWidget *m_connectHideSSID;
     QPushButton *m_closeHotspotBtn;
     AccessPointWidget *m_currentClickApw;
