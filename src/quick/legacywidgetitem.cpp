@@ -384,22 +384,30 @@ void LegacyWidgetItem::wheelEvent(QWheelEvent *event)
         return;
     }
 
-    // Send to the widget under the mouse. QApplication passes it up to the
-    // parents and keeps the accepted state. Through QWidgetWindow we lose it.
+    // Send to the widget under the mouse, then to its parents until one
+    // takes it. QApplication only does this for real input events, not for
+    // ones we send, so the ContentWidget scroll area would never get it.
     const QPointF pos = event->position();
     QWidget *target = m_widget->childAt(pos.toPoint());
     if (!target)
         target = m_widget;
 
-    const QPointF local = target->mapFrom(m_widget, pos);
-    QWheelEvent copy(local, event->globalPosition(), event->pixelDelta(), event->angleDelta(),
-                     event->buttons(), event->modifiers(), event->phase(), event->inverted(),
-                     event->source(), event->pointingDevice());
-    copy.setTimestamp(event->timestamp());
-    QCoreApplication::sendEvent(target, &copy);
+    bool accepted = false;
+    for (QWidget *w = target; w; w = w->parentWidget()) {
+        const QPointF local = w->mapFrom(m_widget, pos);
+        QWheelEvent copy(local, event->globalPosition(), event->pixelDelta(), event->angleDelta(),
+                         event->buttons(), event->modifiers(), event->phase(), event->inverted(),
+                         event->source(), event->pointingDevice());
+        copy.setTimestamp(event->timestamp());
+        QCoreApplication::sendEvent(w, &copy);
+
+        accepted = copy.isAccepted();
+        if (accepted || w == m_widget || w->testAttribute(Qt::WA_NoMousePropagation))
+            break;
+    }
 
     // Give unused wheel events back to the Flickable.
-    event->setAccepted(copy.isAccepted());
+    event->setAccepted(accepted);
 }
 
 void LegacyWidgetItem::keyPressEvent(QKeyEvent *event)

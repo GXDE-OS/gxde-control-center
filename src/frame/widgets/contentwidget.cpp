@@ -225,6 +225,17 @@ void ContentWidget::stopScroll()
 
 void ContentWidget::wheelEvent(QWheelEvent *e)
 {
+    // A touchpad sends small pixel steps with scroll phases. Move the page
+    // with the fingers. The animation below is for mouse wheel steps.
+    if (e->phase() != Qt::NoScrollPhase && !e->pixelDelta().isNull()) {
+        m_scrollAni->stop();
+        m_wheelAni->stop();
+        QScrollBar *bar = m_contentArea->verticalScrollBar();
+        bar->setValue(bar->value() - e->pixelDelta().y());
+        Q_EMIT wheelValueChanged();
+        return;
+    }
+
     int offset = - e->angleDelta().y();
 
     if (m_wheelAni->state() == QPropertyAnimation::Running) {
