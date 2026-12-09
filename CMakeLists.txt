@@ -52,26 +52,11 @@ add_subdirectory("src/helpers/blur-settings")
 file(GLOB QM_FILES "translations/*.qm")
 install(FILES ${QM_FILES} DESTINATION share/gxde-control-center/translations)
 
-# The menu entry toggles the side panel over D-Bus, as before. The QML
-# frontend opens its standalone window when run with no options, so D-Bus
-# must start it with --daemon, or a window would open on every start.
-set(DESKTOP_FILE gxde-control-center.desktop)
-if (DCC_QML_FRONTEND)
-    set(file com.deepin.dde.ControlCenter.service)
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
-    file(READ ${file} content)
-    string(REGEX REPLACE "\nExec=[^\n]*" "\nExec=/usr/bin/gxde-control-center --daemon" content "${content}")
-    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/${file} "${content}")
-    set(SERVICE_FILE ${CMAKE_CURRENT_BINARY_DIR}/${file})
-else()
-    set(SERVICE_FILE com.deepin.dde.ControlCenter.service)
-endif()
-
 #desktop
-install(FILES ${DESKTOP_FILE} DESTINATION share/applications)
+install(FILES gxde-control-center.desktop DESTINATION share/applications)
 
 #service
-install(FILES ${SERVICE_FILE} DESTINATION share/dbus-1/services)
+install(FILES com.deepin.dde.ControlCenter.service DESTINATION share/dbus-1/services)
 
 #datebases
 install(FILES data/timezone.db DESTINATION share/gxde-control-center)

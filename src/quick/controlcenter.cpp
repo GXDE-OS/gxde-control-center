@@ -424,45 +424,6 @@ void ControlCenter::showSettingsPage(const QString &module, const QString &page,
         show();
 }
 
-void ControlCenter::setSettingsWindow(QQuickWindow *window)
-{
-    m_settingsWindow = window;
-
-    // Same as hiding the panel: start the timer that frees or exits.
-    connect(window, &QWindow::visibleChanged, this, [this](bool visible) {
-        if (!visible && !m_shown)
-            m_delayKillerTimer->start();
-    });
-}
-
-void ControlCenter::showWindowHome()
-{
-    showWindow(QString(), QString());
-}
-
-void ControlCenter::showWindow(const QString &module, const QString &page)
-{
-    if (!m_settingsWindow)
-        return;
-
-    // Same as the fork: the panel goes away when the window opens.
-    if (m_shown) {
-        backToHome();
-        hideImmediately();
-    }
-
-    Q_EMIT windowPageRequested(module, page);
-
-    m_settingsWindow->show();
-    m_settingsWindow->raise();
-    m_settingsWindow->requestActivate();
-    // The window draws its own GXTitleBar, so the compositor must not draw
-    // one. Like blur, this belongs to the surface, which only exists once
-    // show() returns: set it after every show. On X11 the window manager
-    // frame stays.
-    bernese::window_effects::SetNoTitleBar(m_settingsWindow, true);
-}
-
 void ControlCenter::backToHome()
 {
     Q_EMIT homeRequested();
@@ -730,8 +691,7 @@ void ControlCenter::onDelayKillerTimeout()
 {
     const QGSettings gsettings("com.deepin.dde.control-center", "/com/deepin/dde/control-center/");
     if (gsettings.keys().contains("autoExit") && gsettings.get("auto-exit").toBool()) {
-        if ((m_window && m_window->isVisible())
-            || (m_settingsWindow && m_settingsWindow->isVisible())) {
+        if (m_window && m_window->isVisible()) {
             m_delayKillerTimer->start();
             return;
         }

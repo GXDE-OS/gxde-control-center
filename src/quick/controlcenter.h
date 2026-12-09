@@ -82,8 +82,6 @@ public:
     ~ControlCenter() override;
 
     void setWindow(QQuickWindow *window);
-    // The standalone window, from shenmo's GXDE CC Ultimate.
-    void setSettingsWindow(QQuickWindow *window);
 
     bool shown() const;
 
@@ -117,9 +115,6 @@ public Q_SLOTS:
     // Screenshots take the focus for a moment. Do not hide on that.
     void startScreenCaptureGuard();
     void openManual();
-    // Show the standalone window on its home page, or on a module page.
-    void showWindowHome();
-    void showWindow(const QString &module, const QString &page);
 
 Q_SIGNALS:
     void shownChanged();
@@ -144,8 +139,6 @@ Q_SIGNALS:
     // The panel was hidden for a while; free the modules. QML ignores it
     // when a module page is open.
     void releaseRequested();
-    // The window QML shows this module and page. An empty module means home.
-    void windowPageRequested(const QString &module, const QString &page);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -170,7 +163,6 @@ private:
     void updateBackgroundColor();
 
     QPointer<QQuickWindow> m_window;
-    QPointer<QQuickWindow> m_settingsWindow;
 
     com::deepin::daemon::Display *m_displayInter;
     com::deepin::dde::Launcher *m_launcherInter;

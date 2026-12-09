@@ -42,8 +42,6 @@ qt_add_qml_module(${BIN_NAME}
         qml/NavigationBar.qml
         qml/NavigationGrid.qml
         qml/PageStack.qml
-        qml/SettingsWindow.qml
-        qml/WindowModulePage.qml
         qml/ModulePages.js
         ${PAGE_FILES}
     SOURCES

@@ -53,9 +53,6 @@ public Q_SLOTS:
     void ShowHome();
     void ShowModule(const QString &module);
     void ShowPage(const QString &module, const QString &page);
-    // New in GXDE CC Ultimate: the standalone window.
-    void ShowWindow();
-    void ShowWindowPage(const QString &module, const QString &page);
     void SetAutoHide(const bool autoHide);
     void Toggle();
     void ToggleInLeft();

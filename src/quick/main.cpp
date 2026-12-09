@@ -250,8 +250,7 @@ int main(int argc, char *argv[])
     QCommandLineOption showOption(QStringList() << "s" << "show", "show control center side panel(hide for default).");
     QCommandLineOption toggleOption(QStringList() << "t" << "toggle", "toggle control center side panel visible.");
     QCommandLineOption sidebarOption("sidebar", "show control center side panel.");
-    QCommandLineOption windowOption("window", "show control center standalone window (default).");
-    QCommandLineOption daemonOption("daemon", "run as resident service without showing UI.");
+    QCommandLineOption daemonOption("daemon", "run as resident service without showing UI (default).");
     QCommandLineOption moduleOption("m", "the module' id of which to be shown.", "module");
     QCommandLineOption pageOption("p", "specified module page", "page");
 
@@ -264,18 +263,15 @@ int main(int argc, char *argv[])
     parser.addOption(moduleOption);
     parser.addOption(pageOption);
     parser.addOption(sidebarOption);
-    parser.addOption(windowOption);
     parser.addOption(daemonOption);
     parser.process(app);
 
-    // Same options as GXDE CC Ultimate: the window opens with no options,
-    // the old -s and -t still mean the panel.
+    // Same as the old frontend: with no options it starts hidden. --daemon
+    // does the same and is kept for the D-Bus service file.
     const bool daemonRequested = parser.isSet(daemonOption);
     const bool sideRequested = parser.isSet(showOption)
                                || parser.isSet(toggleOption)
                                || parser.isSet(sidebarOption);
-    const bool windowRequested = parser.isSet(windowOption)
-                                 || (!daemonRequested && !sideRequested);
 
     const QString reqModule = parser.value(moduleOption);
     const QString reqPage = parser.value(pageOption);
@@ -295,16 +291,11 @@ int main(int argc, char *argv[])
         if (daemonRequested)
             return 0;
 
-        if (windowRequested) {
-            if (reqModule.isEmpty())
-                callRunningInstance("ShowWindow");
-            else
-                callRunningInstance("ShowWindowPage", { reqModule, reqPage });
-        } else if (parser.isSet(toggleOption)) {
+        if (parser.isSet(toggleOption)) {
             callRunningInstance("Toggle");
         } else if (!reqModule.isEmpty()) {
             callRunningInstance("ShowPage", { reqModule, reqPage });
-        } else {
+        } else if (sideRequested) {
             callRunningInstance("Show");
         }
 
@@ -314,8 +305,6 @@ int main(int argc, char *argv[])
     }
 
     ModuleHost moduleHost;
-    // The window has its own modules, like each SettingsSurface in the fork.
-    ModuleHost windowModuleHost;
     UserInfo userInfo;
     HomeWidgets homeWidgets;
 
@@ -338,37 +327,19 @@ int main(int argc, char *argv[])
         return -1;
     controlCenter.setWindow(window);
 
-    engine.setInitialProperties({
-        { "controlCenter", QVariant::fromValue(&controlCenter) },
-        { "moduleHost", QVariant::fromValue(&windowModuleHost) },
-    });
-    engine.loadFromModule("org.gxde.controlcenter", "SettingsWindow");
-
-    QQuickWindow *settingsWindow = engine.rootObjects().size() < 2
-                                       ? nullptr
-                                       : qobject_cast<QQuickWindow *>(engine.rootObjects().at(1));
-    if (!settingsWindow)
-        return -1;
-    controlCenter.setSettingsWindow(settingsWindow);
-
-    if (windowRequested) {
-        QTimer::singleShot(1, &controlCenter, [&] {
-            controlCenter.showWindow(reqModule, reqPage);
-        });
-    } else if (sideRequested) {
+    if (sideRequested)
         QTimer::singleShot(1, &controlCenter, &ControlCenter::startup);
 
-        if (!reqModule.isEmpty()) {
-            QTimer::singleShot(10, &controlCenter, [&] {
-                controlCenter.showSettingsPage(reqModule, reqPage);
-            });
-        }
+    // Opening a page also shows the panel.
+    if (!reqModule.isEmpty()) {
+        QTimer::singleShot(10, &controlCenter, [&] {
+            controlCenter.showSettingsPage(reqModule, reqPage);
+        });
     }
 
     const int ret = app.exec();
 
     // Delete module widgets before the QML scene.
     moduleHost.unload();
-    windowModuleHost.unload();
     return ret;
 }

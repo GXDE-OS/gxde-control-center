@@ -98,16 +98,6 @@ void ControlCenterAdaptor::ShowPage(const QString &module, const QString &page)
     controlCenter()->showSettingsPage(module, page);
 }
 
-void ControlCenterAdaptor::ShowWindow()
-{
-    controlCenter()->showWindowHome();
-}
-
-void ControlCenterAdaptor::ShowWindowPage(const QString &module, const QString &page)
-{
-    controlCenter()->showWindow(module, page);
-}
-
 void ControlCenterAdaptor::SetAutoHide(const bool autoHide)
 {
     controlCenter()->setDebugAutoHide(autoHide);
