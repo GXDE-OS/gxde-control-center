@@ -46,8 +46,9 @@ public:
     bool allInputValid() Q_DECL_OVERRIDE;
     void saveSettings() Q_DECL_OVERRIDE;
 
-    inline bool ssidIsEditable() const { return m_apSsid->isEnabled(); }
-    inline void setSsidEditable(const bool editable) { m_apSsid->setEnabled(editable); }
+    // Read-only instead of disabled, so the text keeps its normal color.
+    inline bool ssidIsEditable() const { return !m_apSsid->textEdit()->isReadOnly(); }
+    inline void setSsidEditable(const bool editable) { m_apSsid->textEdit()->setReadOnly(!editable); }
     inline const QString ssid() const { return m_apSsid->text(); }
     inline void setSsid(const QString &ssid) { m_apSsid->setText(ssid); }
 
