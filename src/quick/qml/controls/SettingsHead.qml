@@ -10,24 +10,28 @@ SettingsItem {
     property bool editing: false
     property bool editEnabled: true
 
-    implicitHeight: 24
+    implicitHeight: Math.max(24, Math.max(titleLabel.implicitHeight, editLabel.implicitHeight) + 4)
 
     Label {
         id: titleLabel
 
         x: 20
-        height: parent.height
-        verticalAlignment: Text.AlignVCenter
+        width: (editLabel.visible ? editLabel.x - 10 : parent.width - 20) - x
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
         font.weight: Font.DemiBold
     }
 
     Label {
+        id: editLabel
+
         anchors.right: parent.right
         anchors.rightMargin: 10
-        height: parent.height
-        verticalAlignment: Text.AlignVCenter
+        width: Math.min(implicitWidth, parent.width * 0.4)
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.Wrap
         visible: item.editEnabled
         text: item.editing ? qsTranslate("SettingsHead", "Cancel") : qsTranslate("SettingsHead", "Edit")
         color: DccStyle.link

@@ -10,16 +10,15 @@ SettingsItem {
     property alias value: valueLabel.text
     property bool selectable: false
 
-    implicitHeight: Math.max(DccStyle.itemHeight, valueLabel.implicitHeight + 16)
+    implicitHeight: Math.max(DccStyle.itemHeight, Math.max(titleLabel.implicitHeight, valueLabel.implicitHeight) + 16)
 
     Label {
         id: titleLabel
 
         x: 20
         width: Math.min(implicitWidth, parent.width * 0.4)
-        height: parent.height
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }

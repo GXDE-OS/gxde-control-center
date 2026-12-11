@@ -78,6 +78,8 @@ target_link_libraries(${BIN_NAME} PRIVATE
 install(TARGETS ${BIN_NAME} DESTINATION bin)
 
 if (BUILD_TESTING)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/tests/quick ${PROJECT_BINARY_DIR}/tests/quick)
+
     add_test(NAME no-qt-private-api
         COMMAND ${CMAKE_COMMAND}
             -DBINARY=$<TARGET_FILE:${BIN_NAME}>

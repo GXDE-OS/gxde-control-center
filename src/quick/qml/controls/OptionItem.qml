@@ -13,7 +13,7 @@ SettingsItem {
     default property alias content: extra.data
     // Items in the title row in place of the title, like setTitleWidget().
     property alias rowContent: rowArea.data
-    property int rowHeight: DccStyle.itemHeight
+    property int rowHeight: Math.max(DccStyle.itemHeight, titleLabel.implicitHeight + 16)
 
     signal clicked()
 
@@ -34,9 +34,8 @@ SettingsItem {
 
         x: icon.visible ? icon.x + icon.width + 8 : 20
         width: parent.width - x - 46
-        height: item.rowHeight
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        y: (item.rowHeight - height) / 2
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }

@@ -33,18 +33,20 @@ SubPage {
                 OptionItem {
                     required property QtObject modelData
 
-                    rowHeight: 64
+                    rowHeight: Math.max(64, labels.implicitHeight + 16)
                     selected: modelData.isActive
                     onClicked: page.worker.selectPort(modelData)
 
                     rowContent: Column {
+                        id: labels
+
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
 
                         Label {
                             width: parent.width
                             text: modelData.name
-                            elide: Text.ElideRight
+                            wrapMode: Text.Wrap
                             color: DccStyle.text
                             font.pixelSize: DccStyle.normalSize
                         }
@@ -52,7 +54,7 @@ SubPage {
                         Label {
                             width: parent.width
                             text: modelData.cardName
-                            elide: Text.ElideRight
+                            wrapMode: Text.Wrap
                             color: DccStyle.text
                             font.pixelSize: DccStyle.normalSize
                         }

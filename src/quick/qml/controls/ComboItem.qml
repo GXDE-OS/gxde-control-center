@@ -16,14 +16,15 @@ SettingsItem {
 
     signal activated(int index)
 
+    implicitHeight: Math.max(DccStyle.itemHeight, titleLabel.implicitHeight + 16, combo.implicitHeight)
+
     Label {
         id: titleLabel
 
         x: 20
         width: parent.width / 2 - 30
-        height: parent.height
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }

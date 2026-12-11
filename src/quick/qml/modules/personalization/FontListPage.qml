@@ -61,12 +61,15 @@ SubPage {
             head: index === 0
             tail: index === list.count - 1
             hoverHighlight: true
+            implicitHeight: Math.max(DccStyle.itemHeight, nameLabel.implicitHeight + 16)
 
             Label {
+                id: nameLabel
+
                 x: 20
                 width: parent.width - 58
                 anchors.verticalCenter: parent.verticalCenter
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
                 text: row.modelData.name
                 color: DccStyle.text
                 font.family: row.modelData.id

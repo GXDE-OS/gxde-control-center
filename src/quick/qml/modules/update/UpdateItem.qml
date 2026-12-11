@@ -36,16 +36,21 @@ SettingsItem {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
 
-        Row {
+        Flow {
+            width: parent.width
             spacing: 4
 
             Label {
+                width: Math.min(implicitWidth, parent.width)
+                wrapMode: Text.Wrap
                 text: item.modelData.name
                 color: DccStyle.text
                 font.pixelSize: DccStyle.smallSize
             }
 
             Label {
+                width: Math.min(implicitWidth, parent.width)
+                wrapMode: Text.Wrap
                 text: item.modelData.version
                 color: DccStyle.tips
                 font.pixelSize: DccStyle.smallSize

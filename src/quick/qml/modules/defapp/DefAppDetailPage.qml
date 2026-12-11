@@ -54,6 +54,7 @@ SubPage {
                     readonly property bool isDefault: modelData.id === group.modelData.defaultId
 
                     hoverHighlight: true
+                    implicitHeight: Math.max(DccStyle.itemHeight, nameLabel.implicitHeight + 16)
 
                     Image {
                         id: icon
@@ -67,10 +68,12 @@ SubPage {
                     }
 
                     Label {
+                        id: nameLabel
+
                         x: icon.x + icon.width + 14
                         width: parent.width - x - 40
                         anchors.verticalCenter: parent.verticalCenter
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                         text: row.modelData.name + " (" + row.modelData.exec + ")"
                         color: DccStyle.text
@@ -108,8 +111,14 @@ SubPage {
 
             // Add a desktop file, like DefCategoryAddWidget.
             SettingsItem {
+                implicitHeight: Math.max(DccStyle.itemHeight, addLabel.implicitHeight + 16)
+
                 Label {
+                    id: addLabel
+
                     x: 41
+                    width: parent.width - x - 10
+                    wrapMode: Text.Wrap
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTranslate("dcc::defapp::DefCategoryAddWidget", "Add")
                     color: addTap.pressed ? DccStyle.link : DccStyle.text

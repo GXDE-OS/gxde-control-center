@@ -23,18 +23,17 @@ SettingsItem {
     signal editingFinished()
     signal textEdited()
 
-    implicitHeight: DccStyle.itemHeight
+    implicitHeight: Math.max(DccStyle.itemHeight, titleLabel.visible ? titleLabel.implicitHeight + 16 : 0, field.implicitHeight)
     error: alert !== ""
 
     Label {
         id: titleLabel
 
         x: 20
-        width: item.titleWidth
-        height: parent.height
+        width: Math.min(item.titleWidth, (parent.width - 40 - item.fieldRightMargin) / 2)
+        anchors.verticalCenter: parent.verticalCenter
         visible: text !== ""
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }

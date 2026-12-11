@@ -32,12 +32,14 @@ SettingsItem {
         details = "%1, %2".arg(day).arg(compare)
     }
 
-    implicitHeight: 60
+    implicitHeight: Math.max(60, column.implicitHeight + 16)
 
     onZoneChanged: update()
     Component.onCompleted: update()
 
     Column {
+        id: column
+
         x: 20
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 100
@@ -46,7 +48,7 @@ SettingsItem {
         Label {
             width: parent.width
             text: item.zone.city
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             color: DccStyle.text
             font.pixelSize: DccStyle.normalSize
         }
@@ -54,7 +56,7 @@ SettingsItem {
         Label {
             width: parent.width
             text: item.details
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             color: DccStyle.tips
             font.pixelSize: DccStyle.smallSize
         }

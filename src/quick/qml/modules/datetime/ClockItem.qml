@@ -31,6 +31,9 @@ SettingsItem {
 
         y: 220
         anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - 40
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
         text: item.dateText
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
