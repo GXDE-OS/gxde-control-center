@@ -15,7 +15,7 @@ SettingsItem {
     signal clicked()
 
     hoverHighlight: true
-    implicitHeight: 70
+    implicitHeight: Math.max(70, column.implicitHeight + 16, icon.height + 16)
 
     Image {
         id: icon
@@ -25,6 +25,8 @@ SettingsItem {
     }
 
     Column {
+        id: column
+
         x: icon.x + icon.width + 15
         width: parent.width - x - 46
         anchors.verticalCenter: parent.verticalCenter
@@ -34,7 +36,7 @@ SettingsItem {
             id: titleLabel
 
             width: parent.width
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             color: DccStyle.text
             font.pixelSize: DccStyle.normalSize
         }

@@ -101,13 +101,15 @@ SubPage {
                 required property var modelData
 
                 hoverHighlight: true
+                implicitHeight: Math.max(DccStyle.itemHeight, Math.max(nameLabel.implicitHeight, statusLabel.implicitHeight) + 16)
 
                 Label {
+                    id: nameLabel
+
                     x: 20
-                    width: parent.width - 120
-                    height: parent.height
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
+                    width: parent.width - x - Math.max(100, statusLabel.width + 20)
+                    anchors.verticalCenter: parent.verticalCenter
+                    wrapMode: Text.Wrap
                     text: sinkItem.modelData.name
                     color: DccStyle.text
                     font.pixelSize: DccStyle.normalSize
@@ -116,10 +118,13 @@ SubPage {
                 // Connected, or a disconnect button on hover, like
                 // ConnectWidget.
                 Label {
+                    id: statusLabel
+
                     anchors.right: parent.right
                     anchors.rightMargin: 10
-                    height: parent.height
-                    verticalAlignment: Text.AlignVCenter
+                    width: Math.min(implicitWidth, parent.width * 0.4)
+                    anchors.verticalCenter: parent.verticalCenter
+                    wrapMode: Text.Wrap
                     visible: sinkItem.modelData.connected && !sinkItem.hovered
                     text: qsTranslate("dcc::widgets::ConnectWidget", "Connected")
                     color: DccStyle.tips

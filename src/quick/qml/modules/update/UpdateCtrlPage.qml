@@ -107,9 +107,12 @@ SubPage {
         visible: page.showCheck
 
         SettingsItem {
-            implicitHeight: 100
+            implicitHeight: Math.max(100, checkColumn.implicitHeight + 20)
 
             Column {
+                id: checkColumn
+
+                width: parent.width - 40
                 anchors.centerIn: parent
                 spacing: 10
 
@@ -124,6 +127,9 @@ SubPage {
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignHCenter
                     color: DccStyle.text
                     font.pixelSize: DccStyle.normalSize
                     text: {
@@ -212,7 +218,7 @@ SubPage {
         id: progressBar
 
         width: parent.width
-        height: 36
+        height: Math.max(36, progressLabel.implicitHeight + 16)
         visible: page.showProgress
         enabled: !(page.waitDownload && page.model.lowBattery)
         radius: DccStyle.radius
@@ -229,10 +235,12 @@ SubPage {
         }
 
         Label {
+            id: progressLabel
+
             anchors.centerIn: parent
             width: parent.width - 20
             horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             opacity: progressBar.enabled ? 1 : 0.4
             color: "white"
             font.pixelSize: DccStyle.normalSize
@@ -285,9 +293,11 @@ SubPage {
 
         // Count and size, like SummaryItem.
         SettingsItem {
-            implicitHeight: 36 * 3
+            implicitHeight: Math.max(36 * 3, summaryColumn.implicitHeight + 20)
 
             Column {
+                id: summaryColumn
+
                 anchors.centerIn: parent
                 width: parent.width - 40
                 spacing: 4
@@ -311,6 +321,7 @@ SubPage {
                     width: parent.width
                     visible: page.model.downloadSize > 0
                     horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
                     color: DccStyle.tips
                     font.pixelSize: DccStyle.smallSize
                     text: page.tr("Download size: %1").arg(page.formatSize(page.model.downloadSize))

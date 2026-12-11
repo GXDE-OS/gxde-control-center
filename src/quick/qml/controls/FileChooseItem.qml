@@ -17,13 +17,15 @@ SettingsItem {
 
     signal chosen(string path)
 
+    implicitHeight: Math.max(DccStyle.itemHeight, Math.max(titleLabel.implicitHeight, pathLabel.implicitHeight) + 16)
+
     Label {
         id: titleLabel
 
         x: 20
-        width: 140
+        width: Math.min(140, parent.width * 0.4)
         anchors.verticalCenter: parent.verticalCenter
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }
@@ -36,7 +38,7 @@ SettingsItem {
         anchors.right: button.left
         anchors.rightMargin: 5
         anchors.verticalCenter: parent.verticalCenter
-        elide: Text.ElideMiddle
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }

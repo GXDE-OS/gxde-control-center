@@ -32,6 +32,8 @@ SettingsItem {
         spacing: 4
 
         Label {
+            width: parent.width
+            wrapMode: Text.Wrap
             text: qsTranslate("dcc::mouse::DouTestWidget", "Double-click Test")
             color: DccStyle.text
             font.pixelSize: DccStyle.normalSize

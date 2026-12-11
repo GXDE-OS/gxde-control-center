@@ -70,6 +70,7 @@ SubPage {
                 required property var modelData
 
                 title: qsTranslate("SoundEffectPage", modelData.name)
+                trailingWidth: 34
                 checked: modelData.enabled
                 onToggled: checked => page.worker.setEffectEnabled(modelData.effect, checked)
                 onClicked: page.play(modelData)

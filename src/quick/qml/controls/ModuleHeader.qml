@@ -10,7 +10,7 @@ Item {
     property alias title: titleLabel.text
 
     width: parent ? parent.width : 0
-    height: Math.max(36, titleLabel.implicitHeight)
+    height: Math.max(36, titleLabel.implicitHeight + 8)
 
     Image {
         id: icon
@@ -29,7 +29,7 @@ Item {
         x: icon.x + icon.width + 5
         width: parent.width - x
         anchors.verticalCenter: parent.verticalCenter
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.largeSize
     }

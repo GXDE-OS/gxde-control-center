@@ -21,6 +21,8 @@ SettingsItem {
     }
 
     hoverHighlight: true
+    implicitHeight: Math.max(DccStyle.itemHeight, nameLabel.implicitHeight + 16,
+                             statusLabel.visible ? statusLabel.implicitHeight + 16 : 0, right.implicitHeight)
 
     TapHandler {
         onTapped: {
@@ -41,10 +43,12 @@ SettingsItem {
     }
 
     Label {
+        id: nameLabel
+
         x: 20
         width: parent.width - x - right.width - 20
         anchors.verticalCenter: parent.verticalCenter
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
         text: item.device.name
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
@@ -59,7 +63,11 @@ SettingsItem {
         spacing: 4
 
         Label {
+            id: statusLabel
+
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, item.width * 0.4)
+            wrapMode: Text.Wrap
             visible: item.device.paired && !item.loading
             text: item.device.state === 2 ? item.tr("Connected") : item.tr("Not connected")
             color: DccStyle.text

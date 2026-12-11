@@ -12,6 +12,8 @@ SettingsItem {
     property bool checked
     // Optional small text under the title.
     property string tips
+    // Additional content beside the switch, such as a sound preview icon.
+    property real trailingWidth: 0
 
     signal toggled(bool checked)
     // Click on the row, not on the switch.
@@ -29,7 +31,7 @@ SettingsItem {
         id: column
 
         x: 20
-        width: parent.width - x - switchButton.width - 20
+        width: parent.width - x - switchButton.width - 20 - item.trailingWidth
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 

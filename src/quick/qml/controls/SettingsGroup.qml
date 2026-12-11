@@ -39,22 +39,25 @@ Column {
     onPositioningComplete: updateEnds()
 
     SettingsItem {
-        height: 24
+        implicitHeight: Math.max(24, titleLabel.implicitHeight + 4)
         visible: group.title !== ""
 
         Label {
+            id: titleLabel
+
             x: 20
-            width: parent.width - 40
-            height: parent.height
-            verticalAlignment: Text.AlignVCenter
+            width: parent.width - 40 - (spinner.visible ? spinner.width : 0)
+            anchors.verticalCenter: parent.verticalCenter
             text: group.title
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
             color: DccStyle.text
             font.pixelSize: DccStyle.normalSize
             font.weight: Font.DemiBold
         }
 
         BusyIndicator {
+            id: spinner
+
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter

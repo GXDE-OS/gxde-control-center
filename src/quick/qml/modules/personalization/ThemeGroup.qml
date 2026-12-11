@@ -22,12 +22,16 @@ SettingsGroup {
             required property var modelData
 
             hoverHighlight: true
-            implicitHeight: 10 + 20 + 6 + 70 + 10
+            implicitHeight: preview.y + preview.height + 10
 
             Label {
+                id: nameLabel
+
                 x: 20
                 y: 10
-                height: 20
+                width: parent.width - 66
+                height: Math.max(20, implicitHeight)
+                wrapMode: Text.Wrap
                 verticalAlignment: Text.AlignVCenter
                 text: row.modelData.id === "deepin"
                       ? "deepin (" + qsTranslate("dcc::personalization::Theme", "Default") + ")"
@@ -47,9 +51,11 @@ SettingsGroup {
 
             // Preview with round corners, like ThemeItemPic.
             Rectangle {
+                id: preview
+
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 36
-                width: 320
+                y: nameLabel.y + nameLabel.height + 6
+                width: Math.min(320, parent.width - 40)
                 height: 70
                 radius: 5
                 color: "transparent"

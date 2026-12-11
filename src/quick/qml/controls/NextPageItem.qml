@@ -18,6 +18,7 @@ SettingsItem {
     signal clicked()
 
     hoverHighlight: true
+    implicitHeight: Math.max(DccStyle.itemHeight, Math.max(titleLabel.implicitHeight, valueLabel.implicitHeight) + 16)
 
     Item {
         id: leadingArea
@@ -41,10 +42,10 @@ SettingsItem {
 
         x: item.leadingWidth > 0 ? 20 + item.leadingWidth + 10
                                  : icon.visible ? icon.x + icon.width + 8 : 20
-        width: Math.min(implicitWidth, parent.width - x - valueLabel.implicitWidth - 50)
-        height: parent.height
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        // Reserve space for both labels, even when the value is very long.
+        width: Math.min(implicitWidth, (parent.width - x - 50) * (valueLabel.text !== "" ? 0.5 : 1))
+        anchors.verticalCenter: parent.verticalCenter
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }
@@ -56,10 +57,9 @@ SettingsItem {
         anchors.rightMargin: 5
         anchors.left: titleLabel.right
         anchors.leftMargin: 10
-        height: parent.height
+        anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignRight
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        wrapMode: Text.Wrap
         color: DccStyle.tips
         font.pixelSize: DccStyle.smallSize
     }

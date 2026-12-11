@@ -46,6 +46,8 @@ SubPage {
     SettingsGroup {
         // Name, which can be edited, and the power switch, like TitleEdit.
         SettingsItem {
+            implicitHeight: Math.max(DccStyle.itemHeight, nameLabel.visible ? nameLabel.implicitHeight + 16 : nameEdit.implicitHeight)
+
             Label {
                 id: nameLabel
 
@@ -53,7 +55,7 @@ SubPage {
                 width: Math.min(implicitWidth, parent.width - 120)
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !nameEdit.visible
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
                 text: page.adapter ? page.adapter.name : ""
                 color: DccStyle.text
                 font.pixelSize: DccStyle.normalSize

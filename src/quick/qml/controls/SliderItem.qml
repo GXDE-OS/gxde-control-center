@@ -38,8 +38,8 @@ SettingsItem {
 
         x: 20
         y: 10
-        width: parent.width - 40 - valueLabel.implicitWidth
-        elide: Text.ElideRight
+        width: parent.width - 40 - (valueLabel.text !== "" ? valueLabel.width + 10 : 0)
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }
@@ -50,6 +50,9 @@ SettingsItem {
         anchors.right: parent.right
         anchors.rightMargin: 20
         y: 10
+        width: Math.min(implicitWidth, parent.width * 0.4)
+        horizontalAlignment: Text.AlignRight
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }
@@ -58,8 +61,8 @@ SettingsItem {
         id: content
 
         x: 20
-        // Groove 42 px from the top, like the old item.
-        y: 42 - slider.grooveY
+        // Keep the usual groove position, but move it below wrapped titles.
+        y: Math.max(42 - slider.grooveY, titleLabel.y + Math.max(titleLabel.height, valueLabel.height) + 4)
         width: parent.width - 40
         // Marks hang 11 px under the groove and are 7 px long, like DTK2.
         readonly property real tickTop: slider.grooveY + 2 + 9
@@ -134,7 +137,7 @@ SettingsItem {
             x: slider.x
             y: content.tickTop + 19
             width: slider.width
-            height: DccStyle.smallSize + 4
+            height: Math.max(DccStyle.smallSize + 4, childrenRect.height)
             visible: item.annotations.length > 0
 
             Repeater {
@@ -146,11 +149,17 @@ SettingsItem {
 
                     readonly property real center: slider.handleInset
                         + (annotationRow.width - 2 * slider.handleInset) * index / Math.max(1, item.annotations.length - 1)
-                    // Centered under its mark. The end labels may use the
-                    // row padding, but stay inside the row.
-                    x: Math.max(-annotationRow.x - content.x + 4,
-                                Math.min(center - implicitWidth / 2,
-                                         item.width - content.x - annotationRow.x - 4 - implicitWidth))
+                    // Each label owns the space up to the neighboring marks'
+                    // midpoints. End labels may also use the row padding.
+                    readonly property real halfStep: (annotationRow.width - 2 * slider.handleInset)
+                        / Math.max(1, item.annotations.length - 1) / 2
+                    readonly property real leftEdge: index === 0 ? -annotationRow.x - content.x + 4 : center - halfStep
+                    readonly property real rightEdge: index === item.annotations.length - 1
+                        ? item.width - content.x - annotationRow.x - 4 : center + halfStep
+                    width: Math.min(implicitWidth, rightEdge - leftEdge - 4)
+                    x: Math.max(leftEdge, Math.min(center - width / 2, rightEdge - width))
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: DccStyle.tips
                     font.pixelSize: DccStyle.smallSize

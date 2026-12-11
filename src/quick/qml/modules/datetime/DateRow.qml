@@ -13,6 +13,8 @@ SettingsItem {
 
     signal edited(int value)
 
+    implicitHeight: Math.max(DccStyle.itemHeight, unitLabel.implicitHeight + 16)
+
     function set(v) {
         v = Math.max(from, Math.min(to, v))
         if (v !== value)
@@ -55,6 +57,8 @@ SettingsItem {
         anchors.right: add.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, parent.width * 0.4)
+        wrapMode: Text.Wrap
         color: DccStyle.text
         font.pixelSize: DccStyle.normalSize
     }
