@@ -27,29 +27,121 @@
 
 #include <QHBoxLayout>
 #include <QMouseEvent>
+#include <QPainter>
+#include <QStyle>
+#include <QTextLayout>
+#include <QtMath>
 
 DWIDGET_USE_NAMESPACE
 
 namespace dcc {
 namespace widgets {
 
+namespace {
+// QLabel's WordWrap cannot split an SSID without spaces or hyphens. Use
+// the same cached layout for measurement and painting, including such names.
+class WrappedTitleLabel final : public NormalLabel
+{
+public:
+    WrappedTitleLabel()
+    {
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        setWordWrap(true);
+        setTextFormat(Qt::PlainText);
+        m_layout.setCacheEnabled(true);
+    }
+
+    int heightForWidth(int width) const override
+    {
+        const auto margins = contentsMargins();
+        layoutText(width - margins.left() - margins.right() - 2 * margin());
+        return qCeil(m_layout.boundingRect().height()) + margins.top() + margins.bottom() + 2 * margin();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *event) override
+    {
+        QFrame::paintEvent(event);
+        const QRect rect = contentsRect().adjusted(margin(), margin(), -margin(), -margin());
+        layoutText(rect.width());
+        const qreal height = m_layout.boundingRect().height();
+        qreal y = rect.top();
+        if (alignment() & Qt::AlignVCenter)
+            y += (rect.height() - height) / 2;
+        else if (alignment() & Qt::AlignBottom)
+            y += rect.height() - height;
+
+        QPainter painter(this);
+        painter.setPen(palette().color(foregroundRole()));
+        painter.setClipRect(rect);
+        m_layout.draw(&painter, QPointF(rect.left(), y));
+    }
+
+private:
+    void layoutText(int width) const
+    {
+        width = qMax(1, width);
+        const auto horizontalAlignment = QStyle::visualAlignment(layoutDirection(), alignment()) & Qt::AlignHorizontal_Mask;
+        if (m_width == width && m_text == text() && m_layout.font() == font()
+            && m_layout.textOption().alignment() == horizontalAlignment
+            && m_layout.textOption().textDirection() == layoutDirection())
+            return;
+
+        m_width = width;
+        if (m_text != text()) {
+            m_text = text();
+            // QTextLayout lays out one paragraph; line separators retain
+            // explicit newlines without changing the label's public text.
+            if (m_text.contains(QLatin1Char('\n'))) {
+                QString displayText = m_text;
+                displayText.replace(QLatin1Char('\n'), QChar::LineSeparator);
+                m_layout.setText(displayText);
+            } else {
+                m_layout.setText(m_text);
+            }
+        }
+        m_layout.setFont(font());
+        QTextOption option;
+        option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+        option.setAlignment(horizontalAlignment);
+        option.setTextDirection(layoutDirection());
+        m_layout.setTextOption(option);
+        m_layout.beginLayout();
+        qreal y = 0;
+        for (QTextLine line = m_layout.createLine(); line.isValid(); line = m_layout.createLine()) {
+            line.setLineWidth(width);
+            line.setPosition(QPointF(0, y));
+            y += line.height();
+        }
+        m_layout.endLayout();
+    }
+
+    mutable QTextLayout m_layout;
+    mutable QString m_text;
+    mutable int m_width = -1;
+};
+}
+
 NextPageWidget::NextPageWidget(QFrame *parent)
     : SettingsItem(parent),
-      m_title(new NormalLabel),
+      m_title(new WrappedTitleLabel),
       m_value(new TipsLabel),
       m_nextPageBtn(new dcc::widgets::NextButton)
 {
+    m_value->setWordWrap(true);
+    m_value->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+
     QHBoxLayout *mainLayout = new QHBoxLayout;
     mainLayout->setSpacing(0);
-    mainLayout->setContentsMargins(0, 0, 0, 0);
-    mainLayout->setContentsMargins(20, 0, 10, 0);
-    mainLayout->addWidget(m_title);
-    mainLayout->addStretch();
+    mainLayout->setContentsMargins(20, 8, 10, 8);
+    mainLayout->addWidget(m_title, 1);
+    mainLayout->addSpacing(10);
     mainLayout->addWidget(m_value);
     mainLayout->addSpacing(5);
     mainLayout->addWidget(m_nextPageBtn);
 
-    setFixedHeight(36);
+    setMinimumHeight(36);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setLayout(mainLayout);
     setObjectName("NextPageWidget");
 

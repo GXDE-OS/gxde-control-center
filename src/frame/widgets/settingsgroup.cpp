@@ -55,6 +55,8 @@ SettingsGroup::SettingsGroup(QFrame *parent) :
     connect(m_updateHeadTailTimer, &QTimer::timeout, this, &SettingsGroup::updateHeadTail, Qt::QueuedConnection);
 
     setLayout(m_layout);
+    // Width changes and text/font updates can change wrapped row heights.
+    installEventFilter(this);
 }
 
 SettingsGroup::SettingsGroup(const QString &title, QFrame *parent)
@@ -171,14 +173,12 @@ SettingsItem *SettingsGroup::getItem(int index)
 
 bool SettingsGroup::eventFilter(QObject *, QEvent *event)
 {
-//    if (event->type() == QEvent::Resize || event->type() == QEvent::Show || event->type() == QEvent::Hide)
-//        m_updateHeightTimer->start();
-
     switch (event->type())
     {
     case QEvent::Show:
     case QEvent::Hide:          m_updateHeadTailTimer->start();     // not break
 
+    case QEvent::LayoutRequest:
     case QEvent::Resize:        m_updateHeightTimer->start();       break;
     default:;
     }
@@ -218,7 +218,9 @@ void SettingsGroup::updateHeight()
 {
     Q_ASSERT(sender() == m_updateHeightTimer);
 
-    setFixedHeight(m_layout->sizeHint().height());
+    setFixedHeight(m_layout->hasHeightForWidth()
+                       ? m_layout->totalHeightForWidth(width())
+                       : m_layout->sizeHint().height());
 }
 
 }

@@ -1110,6 +1110,10 @@ if (NOT DCC_QML_FRONTEND)
     target_link_libraries(${BIN_NAME} PRIVATE dcc-common)
 endif()
 
+if (BUILD_TESTING)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/tests/widgets ${PROJECT_BINARY_DIR}/tests/widgets)
+endif()
+
 if (DCC_QML_FRONTEND)
     # src/quick builds and installs the binary.
     return()
