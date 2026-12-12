@@ -412,12 +412,12 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="174"/>
         <source>Take a screenshot of the most top window</source>
-        <translation type="unfinished"></translation>
+        <translation>截取最上層視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="175"/>
         <source>Take a screenshot after a few seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>延時截圖</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="176"/>
@@ -432,7 +432,7 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="178"/>
         <source>quake terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>下拉終端</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="179"/>
@@ -442,7 +442,7 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="180"/>
         <source>copy fullscreen to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>複製全螢幕內容到剪切板</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="181"/>
@@ -462,17 +462,17 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="184"/>
         <source>mute</source>
-        <translation type="unfinished"></translation>
+        <translation>靜音</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="185"/>
         <source>shutdown dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>關機對話框</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="186"/>
         <source>suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>掛起</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="187"/>
@@ -522,52 +522,217 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="196"/>
         <source>show multitaskView</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示多工視圖</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="197"/>
         <source>trigger switch windows</source>
-        <translation type="unfinished"></translation>
+        <translation>觸發視窗切換</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="198"/>
         <source>switch up windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向上切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="199"/>
         <source>switch down windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向下切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="200"/>
         <source>switch left windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向左切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="201"/>
         <source>switch right windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向右切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="202"/>
         <source>stop switch windows</source>
-        <translation type="unfinished"></translation>
+        <translation>停止切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="203"/>
         <source>show Siderbar</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示側邊欄</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="204"/>
         <source>simulate right key</source>
-        <translation type="unfinished"></translation>
+        <translation>模擬滑鼠右鍵</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="205"/>
         <source>global search</source>
         <translation>全局搜索</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="206"/>
+        <source>switch to left workspace</source>
+        <translation>切換到左側工作區</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="207"/>
+        <source>switch to right workspace</source>
+        <translation>切換到右側工作區</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="208"/>
+        <source>switch to workspace 0</source>
+        <translation>切換到工作區 0</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="209"/>
+        <source>switch to workspace 1</source>
+        <translation>切換到工作區 1</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="210"/>
+        <source>switch to workspace 2</source>
+        <translation>切換到工作區 2</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="211"/>
+        <source>switch to workspace 3</source>
+        <translation>切換到工作區 3</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="212"/>
+        <source>show desktop</source>
+        <translation>顯示桌面</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="213"/>
+        <source>toggle show desktop</source>
+        <translation>切換顯示桌面</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="214"/>
+        <source>restore desktop</source>
+        <translation>還原桌面</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="215"/>
+        <source>minimize all views</source>
+        <translation>最小化所有視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="216"/>
+        <source>restore all views</source>
+        <translation>還原所有視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="217"/>
+        <source>toggle present windows (all desktops)</source>
+        <translation>切換視窗概覽（所有桌面）</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="218"/>
+        <source>toggle multitasking view</source>
+        <translation>切換多工視圖</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="219"/>
+        <source>toggle show active window only</source>
+        <translation>切換僅顯示目前視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="220"/>
+        <source>switch windows</source>
+        <translation>切換視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="221"/>
+        <source>traverse all maximized views</source>
+        <translation>遍歷所有最大化視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="222"/>
+        <source>window minimized</source>
+        <translation>最小化視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="223"/>
+        <source>window maximized</source>
+        <translation>最大化視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="224"/>
+        <source>window closed</source>
+        <translation>關閉視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="225"/>
+        <source>window menu</source>
+        <translation>視窗選單</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="226"/>
+        <source>window capture</source>
+        <translation>視窗截圖</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="227"/>
+        <source>window tiled to right half screen</source>
+        <translation>視窗並排到螢幕右半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="228"/>
+        <source>window tiled to left half screen</source>
+        <translation>視窗並排到螢幕左半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="229"/>
+        <source>window tiled to bottom half screen</source>
+        <translation>視窗並排到螢幕下半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="230"/>
+        <source>window tiled to top half screen</source>
+        <translation>視窗並排到螢幕上半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="231"/>
+        <source>window tile right</source>
+        <translation>視窗向右並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="232"/>
+        <source>window tile left</source>
+        <translation>視窗向左並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="233"/>
+        <source>window tile down</source>
+        <translation>視窗向下並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="234"/>
+        <source>window tile up</source>
+        <translation>視窗向上並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="235"/>
+        <source>window send to next output</source>
+        <translation>將視窗移至下一個顯示器</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="236"/>
+        <source>window send to prev output</source>
+        <translation>將視窗移至上一個顯示器</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="237"/>
+        <source>window send to next output and maximize</source>
+        <translation>將視窗移至下一個顯示器並最大化</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="238"/>
+        <source>window send to prev output and maximize</source>
+        <translation>將視窗移至上一個顯示器並最大化</translation>
     </message>
 </context>
 <context>
