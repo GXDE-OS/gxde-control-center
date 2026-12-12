@@ -1,12 +1,16 @@
-gxde-control-center (6.1.21) UNRELEASED; urgency=medium
+gxde-control-center (6.1.22) UNRELEASED; urgency=medium
 
+  [ shenmo ]
   * 修复设置项长文本换行后高度不足被截断的问题，设置项高度随内容自适应
   * 新增已保存 Wi-Fi 网络页面，支持编辑已保存的无线网络
   * 修复已保存网络名称与 SSID 未使用正常文字颜色的问题
   * 修复触摸板无法滚动旧版控件页面的问题
   * 移除独立的设置窗口，统一由侧边栏承载
 
- -- shenmo <shenmo@spark-app.store>  Fri, 11 Dec 2026 21:26:24 +0800
+  [ gfdgd_xi ]
+  * feat: 添加 flake wm 快捷键中文描述
+
+ -- gfdgd_xi <3025613752@qq.com>  Sat, 12 Dec 2026 22:18:06 +0800
 
 gxde-control-center (6.1.20) UNRELEASED; urgency=medium
 
