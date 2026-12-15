@@ -193,7 +193,7 @@ int main(int argc, char *argv[])
 
     // load gxde-network-utils translator
     QTranslator translator;
-    translator.load("/usr/share/gxde-network-utils/translations/gxde-network-utils_" + QLocale::system().name());
+    translator.load("/usr/share/gxde-network-utils-qt6/translations/gxde-network-utils_" + QLocale::system().name());
     app.installTranslator(&translator);
 
     app.setTheme("semidark");

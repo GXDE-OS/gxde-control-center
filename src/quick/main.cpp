@@ -180,7 +180,7 @@ void loadTranslators()
     installTranslator("qtbase", { QLibraryInfo::path(QLibraryInfo::TranslationsPath) });
     installTranslator("dtkwidget2", dtkDirs);
     installTranslator(qApp->applicationName(), appDirs);
-    installTranslator("gxde-network-utils", { "/usr/share/gxde-network-utils/translations" });
+    installTranslator("gxde-network-utils", { "/usr/share/gxde-network-utils-qt6/translations" });
 }
 
 bool checkWaylandReallyWorks()
