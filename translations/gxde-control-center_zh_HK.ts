@@ -183,8 +183,9 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>SearchInput</name>
     <message>
+        <location filename="../src/frame/widgets/searchinput.cpp" line="42"/>
         <source>Search</source>
-        <translation type="vanished">搜尋</translation>
+        <translation>搜尋</translation>
     </message>
 </context>
 <context>
@@ -203,12 +204,14 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>SettingsHead</name>
     <message>
+        <location filename="../src/frame/widgets/settingshead.cpp" line="51"/>
         <source>Edit</source>
-        <translation type="vanished">更改</translation>
+        <translation>更改</translation>
     </message>
     <message>
+        <location filename="../src/frame/widgets/settingshead.cpp" line="55"/>
         <source>Cancel</source>
-        <translation type="vanished">取消</translation>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -412,12 +415,12 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="174"/>
         <source>Take a screenshot of the most top window</source>
-        <translation type="unfinished"></translation>
+        <translation>截取最上層視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="175"/>
         <source>Take a screenshot after a few seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>延時截圖</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="176"/>
@@ -427,12 +430,12 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="177"/>
         <source>switch display mode</source>
-        <translation type="unfinished"></translation>
+        <translation>切換顯示模式</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="178"/>
         <source>quake terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>下拉終端</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="179"/>
@@ -442,7 +445,7 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="180"/>
         <source>copy fullscreen to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>複製全螢幕內容到剪切板</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="181"/>
@@ -467,12 +470,12 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="185"/>
         <source>shutdown dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>關機對話框</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="186"/>
         <source>suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>掛起</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="187"/>
@@ -487,12 +490,12 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="189"/>
         <source>previous</source>
-        <translation type="unfinished"></translation>
+        <translation>上一首</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="190"/>
         <source>next</source>
-        <translation type="unfinished"></translation>
+        <translation>下一首</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="191"/>
@@ -527,47 +530,212 @@ If no operation, the display will be restored after %1s.</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="197"/>
         <source>trigger switch windows</source>
-        <translation type="unfinished"></translation>
+        <translation>觸發視窗切換</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="198"/>
         <source>switch up windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向上切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="199"/>
         <source>switch down windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向下切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="200"/>
         <source>switch left windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向左切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="201"/>
         <source>switch right windows</source>
-        <translation type="unfinished"></translation>
+        <translation>向右切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="202"/>
         <source>stop switch windows</source>
-        <translation type="unfinished"></translation>
+        <translation>停止切換視窗</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="203"/>
         <source>show Siderbar</source>
-        <translation type="unfinished"></translation>
+        <translation>顯示側邊欄</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="204"/>
         <source>simulate right key</source>
-        <translation type="unfinished"></translation>
+        <translation>模擬滑鼠右鍵</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="205"/>
         <source>global search</source>
         <translation>全局搜索</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="206"/>
+        <source>switch to left workspace</source>
+        <translation>切換到左側工作區</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="207"/>
+        <source>switch to right workspace</source>
+        <translation>切換到右側工作區</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="208"/>
+        <source>switch to workspace 0</source>
+        <translation>切換到工作區 0</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="209"/>
+        <source>switch to workspace 1</source>
+        <translation>切換到工作區 1</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="210"/>
+        <source>switch to workspace 2</source>
+        <translation>切換到工作區 2</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="211"/>
+        <source>switch to workspace 3</source>
+        <translation>切換到工作區 3</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="212"/>
+        <source>show desktop</source>
+        <translation>顯示桌面</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="213"/>
+        <source>toggle show desktop</source>
+        <translation>切換顯示桌面</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="214"/>
+        <source>restore desktop</source>
+        <translation>還原桌面</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="215"/>
+        <source>minimize all views</source>
+        <translation>最小化所有視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="216"/>
+        <source>restore all views</source>
+        <translation>還原所有視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="217"/>
+        <source>toggle present windows (all desktops)</source>
+        <translation>切換視窗概覽（所有桌面）</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="218"/>
+        <source>toggle multitasking view</source>
+        <translation>切換多工視圖</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="219"/>
+        <source>toggle show active window only</source>
+        <translation>切換僅顯示目前視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="220"/>
+        <source>switch windows</source>
+        <translation>切換視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="221"/>
+        <source>traverse all maximized views</source>
+        <translation>遍歷所有最大化視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="222"/>
+        <source>window minimized</source>
+        <translation>最小化視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="223"/>
+        <source>window maximized</source>
+        <translation>最大化視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="224"/>
+        <source>window closed</source>
+        <translation>關閉視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="225"/>
+        <source>window menu</source>
+        <translation>視窗選單</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="226"/>
+        <source>window capture</source>
+        <translation>視窗截圖</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="227"/>
+        <source>window tiled to right half screen</source>
+        <translation>視窗並排到螢幕右半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="228"/>
+        <source>window tiled to left half screen</source>
+        <translation>視窗並排到螢幕左半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="229"/>
+        <source>window tiled to bottom half screen</source>
+        <translation>視窗並排到螢幕下半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="230"/>
+        <source>window tiled to top half screen</source>
+        <translation>視窗並排到螢幕上半部</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="231"/>
+        <source>window tile right</source>
+        <translation>視窗向右並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="232"/>
+        <source>window tile left</source>
+        <translation>視窗向左並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="233"/>
+        <source>window tile down</source>
+        <translation>視窗向下並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="234"/>
+        <source>window tile up</source>
+        <translation>視窗向上並排</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="235"/>
+        <source>window send to next output</source>
+        <translation>將視窗移至下一個顯示器</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="236"/>
+        <source>window send to prev output</source>
+        <translation>將視窗移至上一個顯示器</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="237"/>
+        <source>window send to next output and maximize</source>
+        <translation>將視窗移至下一個顯示器並最大化</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/keyboard/keyboardwork.cpp" line="238"/>
+        <source>window send to prev output and maximize</source>
+        <translation>將視窗移至上一個顯示器並最大化</translation>
     </message>
 </context>
 <context>
@@ -1793,7 +1961,7 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwidget.cpp" line="109"/>
         <source></source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwidget.cpp" line="116"/>
@@ -3931,27 +4099,28 @@ Power by x11vnc</source>
 <context>
     <name>dcc::network::WirelessPage</name>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="64"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="68"/>
         <source>Connect to hidden network</source>
         <translation>連接隱藏網絡</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="67"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="71"/>
         <source>Close Hotspot</source>
         <translation>關閉熱點</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="70"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="74"/>
         <source>Please disable hotspot sharing first if you want to connect to a wireless network</source>
         <translation>請先關閉熱點共享，才能連接無線網絡</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="93"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="102"/>
         <source>WLAN</source>
         <translation>無線局域網</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="72"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="79"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="379"/>
         <source>Saved Networks</source>
         <translation>已儲存的網絡</translation>
     </message>
@@ -4184,12 +4353,12 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="95"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>縮放</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="96"/>
         <source>Magic lamp</source>
-        <translation type="unfinished"></translation>
+        <translation>魔燈</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="97"/>
@@ -4224,17 +4393,17 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="108"/>
         <source>Minimize animation</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化動畫</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="114"/>
         <source>Window effects</source>
-        <translation type="unfinished"></translation>
+        <translation>視窗效果</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="116"/>
         <source>Blur settings</source>
-        <translation type="unfinished"></translation>
+        <translation>模糊設定</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="119"/>
@@ -4317,7 +4486,7 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="101"/>
         <source>Use deepin 20 style launcher</source>
-        <translation>使用 Deepin 20 风格的启动器</translation>
+        <translation>使用 Deepin 20 風格的啟動器</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="103"/>
@@ -4347,7 +4516,7 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="110"/>
         <source>Wallpaper and Screensaver</source>
-        <translation type="unfinished"></translation>
+        <translation>桌布與螢幕保護程式</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="111"/>
@@ -4659,7 +4828,7 @@ Power by fantascene-dynamic-wallpaper</source>
     <message>
         <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="84"/>
         <source>Disable Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>停用主題</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="87"/>
@@ -4892,7 +5061,7 @@ Power by fantascene-dynamic-wallpaper</source>
     <message>
         <location filename="../src/frame/modules/update/updatectrlwidget.cpp" line="209"/>
         <source>Download and install updates</source>
-        <translation type="unfinished"></translation>
+        <translation>下載與安裝更新</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/update/updatectrlwidget.cpp" line="218"/>

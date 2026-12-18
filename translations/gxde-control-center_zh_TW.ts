@@ -183,8 +183,9 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>SearchInput</name>
     <message>
+        <location filename="../src/frame/widgets/searchinput.cpp" line="42"/>
         <source>Search</source>
-        <translation type="vanished">搜尋</translation>
+        <translation>搜尋</translation>
     </message>
 </context>
 <context>
@@ -203,12 +204,14 @@ If no operation, the display will be restored after %1s.</source>
 <context>
     <name>SettingsHead</name>
     <message>
+        <location filename="../src/frame/widgets/settingshead.cpp" line="51"/>
         <source>Edit</source>
-        <translation type="vanished">編輯</translation>
+        <translation>編輯</translation>
     </message>
     <message>
+        <location filename="../src/frame/widgets/settingshead.cpp" line="55"/>
         <source>Cancel</source>
-        <translation type="vanished">取消</translation>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -1958,7 +1961,7 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwidget.cpp" line="109"/>
         <source></source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../src/frame/modules/keyboard/keyboardwidget.cpp" line="116"/>
@@ -4096,27 +4099,28 @@ Power by x11vnc</source>
 <context>
     <name>dcc::network::WirelessPage</name>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="64"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="68"/>
         <source>Connect to hidden network</source>
         <translation>連線到隱藏網路</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="67"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="71"/>
         <source>Close Hotspot</source>
         <translation>關閉熱點</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="70"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="74"/>
         <source>Please disable hotspot sharing first if you want to connect to a wireless network</source>
         <translation>若要連線至無線網路，請先關閉無線熱點分享功能。</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="93"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="102"/>
         <source>WLAN</source>
         <translation>無線</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="72"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="79"/>
+        <location filename="../src/frame/modules/network/wirelesspage.cpp" line="379"/>
         <source>Saved Networks</source>
         <translation>已儲存的網路</translation>
     </message>
@@ -4349,12 +4353,12 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="95"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation>縮放</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="96"/>
         <source>Magic lamp</source>
-        <translation type="unfinished"></translation>
+        <translation>魔燈</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="97"/>
@@ -4389,17 +4393,17 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="108"/>
         <source>Minimize animation</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化動畫</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="114"/>
         <source>Window effects</source>
-        <translation type="unfinished"></translation>
+        <translation>視窗效果</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="116"/>
         <source>Blur settings</source>
-        <translation type="unfinished"></translation>
+        <translation>模糊設定</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/module/gxwm/gxwmwidget.cpp" line="119"/>
@@ -4482,7 +4486,7 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="101"/>
         <source>Use deepin 20 style launcher</source>
-        <translation>使用 Deepin 20 风格的启动器</translation>
+        <translation>使用 Deepin 20 風格的啟動器</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="103"/>
@@ -4512,7 +4516,7 @@ Power by x11vnc</source>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="110"/>
         <source>Wallpaper and Screensaver</source>
-        <translation type="unfinished"></translation>
+        <translation>桌布與螢幕保護程式</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/personalization/personalizationwidget.cpp" line="111"/>
@@ -4820,7 +4824,7 @@ Power by fantascene-dynamic-wallpaper</source>
     <message>
         <location filename="../src/frame/modules/systeminfo/bootwidget.cpp" line="84"/>
         <source>Disable Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>停用主題</translation>
     </message>
     <message>
         <source>Theme</source>
