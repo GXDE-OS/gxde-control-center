@@ -256,6 +256,10 @@ void MouseWorker::onMouseFinderEnabledChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
         GxdeInput::setMouseFinderEnabled(state);
+        bool applied = state;
+        if (GxdeInput::getMouseFinderEnabled(&applied)) {
+            setMouseFinderEnabled(applied);
+        }
         return;
     }
 }
@@ -270,7 +274,12 @@ void MouseWorker::onDefaultReset()
 void MouseWorker::onLeftHandStateChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setLeftHanded(GxdeInput::mouseDevices() + GxdeInput::touchpadDevices(), state);
+        const QStringList devices = GxdeInput::mouseDevices() + GxdeInput::touchpadDevices();
+        GxdeInput::setLeftHanded(devices, state);
+        bool applied = state;
+        if (GxdeInput::getLeftHanded(devices, &applied)) {
+            setLeftHandState(applied);
+        }
         return;
     }
     m_dbusMouse->setLeftHanded(state);
@@ -281,7 +290,12 @@ void MouseWorker::onLeftHandStateChanged(const bool state)
 void MouseWorker::onMouseNaturalScrollStateChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setNaturalScroll(GxdeInput::mouseDevices(), state);
+        const QStringList devices = GxdeInput::mouseDevices();
+        GxdeInput::setNaturalScroll(devices, state);
+        bool applied = state;
+        if (GxdeInput::getNaturalScroll(devices, &applied)) {
+            setMouseNaturalScrollState(applied);
+        }
         return;
     }
     m_dbusMouse->setNaturalScroll(state);
@@ -290,7 +304,12 @@ void MouseWorker::onMouseNaturalScrollStateChanged(const bool state)
 void MouseWorker::onTouchNaturalScrollStateChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setNaturalScroll(GxdeInput::touchpadDevices(), state);
+        const QStringList devices = GxdeInput::touchpadDevices();
+        GxdeInput::setNaturalScroll(devices, state);
+        bool applied = state;
+        if (GxdeInput::getNaturalScroll(devices, &applied)) {
+            setTouchNaturalScrollState(applied);
+        }
         return;
     }
     m_dbusTouchPad->setNaturalScroll(state);
@@ -299,7 +318,12 @@ void MouseWorker::onTouchNaturalScrollStateChanged(const bool state)
 void MouseWorker::onDisTypingChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setDisableWhileTyping(GxdeInput::touchpadDevices(), state);
+        const QStringList devices = GxdeInput::touchpadDevices();
+        GxdeInput::setDisableWhileTyping(devices, state);
+        bool applied = state;
+        if (GxdeInput::getDisableWhileTyping(devices, &applied)) {
+            setDisTyping(applied);
+        }
         return;
     }
     m_dbusTouchPad->setDisableIfTyping(state);
@@ -309,7 +333,13 @@ void MouseWorker::onDisTouchPadChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
         // 2 = LIBINPUT_CONFIG_SEND_EVENTS_DISABLED_ON_EXTERNAL_MOUSE
-        GxdeInput::setTouchpadSendEvents(GxdeInput::touchpadDevices(), state ? 2 : 0);
+        const QStringList devices = GxdeInput::touchpadDevices();
+        const quint32 mode = state ? 2 : 0;
+        GxdeInput::setTouchpadSendEvents(devices, mode);
+        quint32 applied = mode;
+        if (GxdeInput::getTouchpadSendEvents(devices, &applied)) {
+            setDisTouchPad(applied == 2);
+        }
         return;
     }
     m_dbusMouse->setDisableTpad(state);
@@ -318,7 +348,12 @@ void MouseWorker::onDisTouchPadChanged(const bool state)
 void MouseWorker::onTapClick(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setTapToClick(GxdeInput::touchpadDevices(), state);
+        const QStringList devices = GxdeInput::touchpadDevices();
+        GxdeInput::setTapToClick(devices, state);
+        bool applied = state;
+        if (GxdeInput::getTapToClick(devices, &applied)) {
+            setTapClick(applied);
+        }
         return;
     }
     m_dbusTouchPad->setTapClick(state);
@@ -328,8 +363,12 @@ void MouseWorker::onDouClickChanged(const int &value)
 {
     const int time = converToDouble(value);
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setDoubleClickTime(GxdeInput::mouseDevices() + GxdeInput::touchpadDevices(),
-                                      static_cast<quint32>(time));
+        const QStringList devices = GxdeInput::mouseDevices() + GxdeInput::touchpadDevices();
+        GxdeInput::setDoubleClickTime(devices, static_cast<quint32>(time));
+        quint32 applied = static_cast<quint32>(time);
+        if (GxdeInput::getDoubleClickTime(devices, &applied)) {
+            setDouClick(static_cast<int>(applied));
+        }
         return;
     }
     m_dbusMouse->setDoubleClick(time);
@@ -340,7 +379,13 @@ void MouseWorker::onMouseMotionAccelerationChanged(const int &value)
 {
     const double factor = converToMotionAcceleration(value);
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setPointerSpeed(GxdeInput::mouseDevices(), wlcomSpeedFromFactor(factor));
+        const QStringList devices = GxdeInput::mouseDevices();
+        const double speed = wlcomSpeedFromFactor(factor);
+        GxdeInput::setPointerSpeed(devices, speed);
+        double applied = speed;
+        if (GxdeInput::getPointerSpeed(devices, &applied)) {
+            setMouseMotionAcceleration(factorFromWlcomSpeed(applied));
+        }
         return;
     }
     m_dbusMouse->setMotionAcceleration(factor);
@@ -349,7 +394,12 @@ void MouseWorker::onMouseMotionAccelerationChanged(const int &value)
 void MouseWorker::onAccelProfileChanged(const bool state)
 {
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setAccelProfileAdaptive(GxdeInput::mouseDevices(), state);
+        const QStringList devices = GxdeInput::mouseDevices();
+        GxdeInput::setAccelProfileAdaptive(devices, state);
+        bool applied = state;
+        if (GxdeInput::getAccelProfileAdaptive(devices, &applied)) {
+            setAccelProfile(applied);
+        }
         return;
     }
     m_dbusMouse->setAdaptiveAccelProfile(state);
@@ -359,7 +409,13 @@ void MouseWorker::onTouchpadMotionAccelerationChanged(const int &value)
 {
     const double factor = converToMotionAcceleration(value);
     if (Dtk::Widget::DApplication::isWayland()) {
-        GxdeInput::setPointerSpeed(GxdeInput::touchpadDevices(), wlcomSpeedFromFactor(factor));
+        const QStringList devices = GxdeInput::touchpadDevices();
+        const double speed = wlcomSpeedFromFactor(factor);
+        GxdeInput::setPointerSpeed(devices, speed);
+        double applied = speed;
+        if (GxdeInput::getPointerSpeed(devices, &applied)) {
+            setTouchpadMotionAcceleration(factorFromWlcomSpeed(applied));
+        }
         return;
     }
     m_dbusTouchPad->setMotionAcceleration(factor);
