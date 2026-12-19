@@ -1,3 +1,11 @@
+gxde-control-center (6.1.25) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 修复 Wayland 下鼠标/触控板设置（自然滚动、点按、指针速度等）修改后
+    开关/滑块状态不更新、无法改回的问题
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 20 Dec 2026 02:13:00 +0800
+
 gxde-control-center (6.1.24) UNRELEASED; urgency=medium
 
   [ shenmo ]
