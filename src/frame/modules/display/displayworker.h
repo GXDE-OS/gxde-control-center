@@ -87,8 +87,10 @@ public:
     Q_INVOKABLE bool hasAmbientLightSensor() const;
     Q_INVOKABLE bool ambientLightEnabled() const;
     Q_INVOKABLE void setAmbientLightEnabled(bool enabled);
-    // VNC through x11vnc, like VNCRemote.
+    // VNC through x11vnc on X11 and wayvnc on Wayland, like VNCRemote.
     Q_INVOKABLE bool vncAvailable() const;
+    Q_INVOKABLE QString vncBackendName() const;
+    Q_INVOKABLE QString vncUserName() const;
     Q_INVOKABLE bool vncEnabled() const;
     Q_INVOKABLE void setVncEnabled(bool enabled);
     Q_INVOKABLE bool setVncPassword(const QString &password, const QString &repeat);

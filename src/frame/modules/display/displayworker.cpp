@@ -1305,6 +1305,16 @@ bool DisplayWorker::vncAvailable() const
     return vnc::available();
 }
 
+QString DisplayWorker::vncBackendName() const
+{
+    return vnc::backendName();
+}
+
+QString DisplayWorker::vncUserName() const
+{
+    return vnc::userName();
+}
+
 bool DisplayWorker::vncEnabled() const
 {
     return vnc::enabled();

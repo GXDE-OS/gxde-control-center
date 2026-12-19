@@ -1738,13 +1738,20 @@ If no operation, the display will be restored after %1s.</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/display/vncremote.cpp" line="70"/>
-        <source>You can use IP address and VNC View to connect.
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="118"/>
+        <source>Wayland VNC user name: %1</source>
+        <translation>Wayland VNC 远程用户名：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/display/vncremote.cpp" line="169"/>
+        <source>You can use a VNC viewer to connect via IP address.
 Port: 5900
-Power by x11vnc</source>
-        <translation>你可以使用VNC连接工具连接系统。
+X11 sessions use x11vnc; Wayland sessions use wayvnc.
+X11 and Wayland VNC settings are separate and are not interchangeable.</source>
+        <translation>可通过 IP 地址使用 VNC 客户端连接。
 端口：5900
-基于 x11vnc 实现</translation>
+X11 会话使用 x11vnc，Wayland 会话使用 wayvnc。
+X11 与 Wayland 的 VNC 设置相互独立，不可通用。</translation>
     </message>
     <message>
         <location filename="../src/frame/modules/display/vncremote.cpp" line="120"/>

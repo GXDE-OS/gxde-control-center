@@ -21,10 +21,13 @@ namespace display
 {
 class DisplayModel;
 
-// x11vnc control, used by VNCRemote and the QML page.
+// VNC control, used by VNCRemote and the QML page.
+// x11vnc is used on X11 sessions, wayvnc on Wayland sessions.
 namespace vnc {
-// Not on Wayland, and only with x11vnc installed.
 bool available();
+QString backendName();
+QString userName();
+bool prepareWayvncCredentials(const QString &password);
 bool enabled();
 void setEnabled(bool enabled);
 bool setPassword(const QString &password, const QString &repeat);
@@ -59,7 +62,7 @@ private:
     void LoadSetting();
     void SetVNCPassword();
     void SetVNCEnabled();
-    void RestartX11VNC();
+    void RestartVNC();
     void RemovePassword();
 
 

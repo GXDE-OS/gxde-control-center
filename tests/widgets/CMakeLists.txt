@@ -31,3 +31,14 @@ target_include_directories(widget-setting-items-test PRIVATE
 target_link_libraries(widget-setting-items-test PRIVATE Qt6::Widgets Qt6::Test Dtk6::Core ${Dtk2widget_LIBRARIES})
 add_test(NAME widget-setting-items-geometry COMMAND widget-setting-items-test)
 set_tests_properties(widget-setting-items-geometry PROPERTIES TIMEOUT 15)
+
+# This target needs the dcc-common object library from the main build.
+# The standalone widgets-test build (CMAKE_SOURCE_DIR == this directory)
+# intentionally keeps the lightweight, dependency-free geometry test only.
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    add_executable(vnc-credentials-test tst_vnccredentials.cpp)
+    set_target_properties(vnc-credentials-test PROPERTIES CXX_STANDARD 17 AUTOMOC ON)
+    target_link_libraries(vnc-credentials-test PRIVATE dcc-common Qt6::Test)
+    add_test(NAME vnc-wayvnc-credentials COMMAND vnc-credentials-test)
+    set_tests_properties(vnc-wayvnc-credentials PROPERTIES TIMEOUT 30)
+endif()

@@ -29,6 +29,7 @@
 #include "displaycontrolpage.h"
 #include "displaymodel.h"
 #include "displayworker.h"
+#include "vncremote.h"
 #include "wayland/gxdescreen.h"
 #include "widgets/editablenextpagewidget.h"
 #include "widgets/nextpagewidget.h"
@@ -108,9 +109,8 @@ DisplayWidget::DisplayWidget()
 
 
 
-    // 如果是 Wayland 或未安装 x11vnc 则需要禁用部分组件
-    if(DApplication::isWayland() ||
-       !QFile::exists("/usr/bin/x11vnc")) {
+    // 当前会话没有可用的 VNC 后端时隐藏入口
+    if (!vnc::available()) {
         vncRemoteGrp->setHidden(true);
     }
 

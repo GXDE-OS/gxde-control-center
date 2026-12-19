@@ -69,6 +69,7 @@ Depends: ${shlibs:Depends},
 Recommends: 
  netselect,
  x11vnc,
+ wayvnc,
  gxde-live-local,
  fantascene-dynamic-wallpaper | fantascene-gxde,
  deepin-deepinid-client,
