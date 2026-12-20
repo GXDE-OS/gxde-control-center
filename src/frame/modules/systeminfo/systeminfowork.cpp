@@ -134,17 +134,13 @@ void SystemInfoWork::activate()
     // m_model->setMemory(m_systemInfoInter->memoryCap());
     // m_model->setDisk(m_systemInfoInter->diskCap());
 
-    // 仅显示系统代号（含中文名），如 Lizhi（荔枝）；
-    // 取不到代号时回退为原有的版本信息，避免该项为空。
-    QString version = systemCodename();
-    if (version.isEmpty()) {
-        if (DSysInfo::isDeepin()) {
-            version = QString("%1 %2").arg(DSysInfo::deepinVersion())
-                                      .arg(DSysInfo::deepinTypeDisplayName());
-        } else {
-            version = QString("%1 %2").arg(DSysInfo::productTypeString())
-                                      .arg(DSysInfo::productVersion());
-        }
+    QString version;
+    if (DSysInfo::isDeepin()) {
+        version = QString("%1 %2").arg(DSysInfo::deepinVersion())
+                                  .arg(DSysInfo::deepinTypeDisplayName());
+    } else {
+        version = QString("%1 %2").arg(DSysInfo::productTypeString())
+                                  .arg(DSysInfo::productVersion());
     }
 
     m_model->setVersion(version);
