@@ -50,12 +50,16 @@ namespace systeminfo{
 static const int ItemWidth = 334;
 static const int ItemHeight = 177;
 
-// 读取系统代号：/etc/deepin-version 中 [Addition] 分组的 Milestone。
-// 若同时存在 Milestone[zh_CN] 条目，则以 "代号（中文名）" 形式返回，
-// 例如 Lizhi（荔枝）；否则只返回代号本身。
+// 读取适合显示在发行版版本字段中的系统代号。
+// GXDE 的 deepin-version 文件以 Milestone 标识发行版，此处应显示
+// 25.5.1 这样的发行版本号，而不是内部代号（如 ZhuangZhuang）。
 static QString systemCodename()
 {
     DDesktopEntry entry("/etc/deepin-version");
+    const QString productVersion = DSysInfo::productVersion();
+    if (!productVersion.isEmpty())
+        return productVersion;
+
     if (!entry.contains("Milestone", "Addition"))
         return QString();
 

@@ -1,3 +1,10 @@
+gxde-control-center (6.1.27) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 在系统信息中优先显示 GXDE 产品版本，避免把内部发行代号显示为版本号
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 20 Dec 2026 23:45:00 +0800
+
 gxde-control-center (6.1.26) UNRELEASED; urgency=medium
 
   [ shenmo ]
