@@ -67,13 +67,13 @@ Depends: ${shlibs:Depends},
  wireplumber,
  libspa-0.2-bluetooth,
 Recommends: 
- netselect,
- x11vnc,
- wayvnc,
- gxde-live-local,
- fantascene-dynamic-wallpaper | fantascene-gxde,
- deepin-deepinid-client,
-Suggests: redshift
+  netselect,
+  wayvnc,
+  gxde-live-local,
+  fantascene-dynamic-wallpaper | fantascene-gxde,
+  deepin-deepinid-client,
+Suggests: redshift,
+  x11vnc
 Conflicts:
  dde-control-center-plugin-weather,
  dde-control-center-plugin-notify,
