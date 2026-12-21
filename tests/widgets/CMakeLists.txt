@@ -36,6 +36,12 @@ set_tests_properties(widget-setting-items-geometry PROPERTIES TIMEOUT 15)
 # The standalone widgets-test build (CMAKE_SOURCE_DIR == this directory)
 # intentionally keeps the lightweight, dependency-free geometry test only.
 if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    add_executable(display-rotation-test tst_displayrotation.cpp)
+    set_target_properties(display-rotation-test PROPERTIES CXX_STANDARD 17 AUTOMOC ON)
+    target_link_libraries(display-rotation-test PRIVATE dcc-common Qt6::Test)
+    add_test(NAME display-rotation COMMAND display-rotation-test)
+    set_tests_properties(display-rotation PROPERTIES TIMEOUT 30)
+
     add_executable(vnc-credentials-test tst_vnccredentials.cpp)
     set_target_properties(vnc-credentials-test PROPERTIES CXX_STANDARD 17 AUTOMOC ON)
     target_link_libraries(vnc-credentials-test PRIVATE dcc-common Qt6::Test)

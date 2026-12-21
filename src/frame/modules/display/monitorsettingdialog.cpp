@@ -26,6 +26,7 @@
 #include "monitorsettingdialog.h"
 #include "monitorcontrolwidget.h"
 #include "displaymodel.h"
+#include "screenoverlay.h"
 #include "frame.h"
 #include "settingslistwidget.h"
 #include "wayland/gxdescreen.h"
@@ -98,7 +99,8 @@ void MonitorSettingDialog::mouseMoveEvent(QMouseEvent *e)
 
 void MonitorSettingDialog::init()
 {
-    setWindowFlags(windowFlags() | Qt::X11BypassWindowManagerHint);
+    if (!Wayland::isWaylandSession())
+        setWindowFlags(windowFlags() | Qt::X11BypassWindowManagerHint);
 
     DThemeManager::instance()->setTheme(this, "light");
 
@@ -221,7 +223,14 @@ void MonitorSettingDialog::initPrimary()
     connect(m_model, &DisplayModel::primaryScreenChanged, this, &MonitorSettingDialog::onPrimaryChanged);
     connect(m_model, &DisplayModel::screenHeightChanged, this, &MonitorSettingDialog::updateScreensRelation, Qt::QueuedConnection);
     connect(m_model, &DisplayModel::screenWidthChanged, this, &MonitorSettingDialog::updateScreensRelation, Qt::QueuedConnection);
-    connect(m_model, &DisplayModel::displayModeChanged, this, &MonitorSettingDialog::reject);
+    // On GXDE merge and split change the live mode inside this dialog.
+    connect(m_model, &DisplayModel::displayModeChanged, this, [this] {
+        if (!Wayland::isWaylandSession())
+            reject();
+        else
+            updateScreensRelation();
+    });
+    connect(m_model, &DisplayModel::monitorListChanged, this, &QDialog::reject);
     connect(cancelBtn, &QPushButton::clicked, this, &MonitorSettingDialog::reject);
     connect(applySaveBtn, &DSuggestButton::clicked, this, &MonitorSettingDialog::requestApplySave);
     connect(applySaveBtn, &DSuggestButton::clicked, this, &MonitorSettingDialog::accept);
@@ -269,20 +278,19 @@ void MonitorSettingDialog::reloadOtherScreensDialog()
     // load other non-primary dialogs
     for (auto mon : m_model->monitorList())
     {
-        if (mon == m_monitor)
+        if (mon == m_monitor || !mon->enabled())
             continue;
 
-        // A layer-shell surface must be independent for each output. Giving
-        // the secondary dialog this dialog as its transient parent can make
-        // the compositor place both surfaces on the primary output.
-        MonitorSettingDialog *dialog = new MonitorSettingDialog(mon);
+        // Qt blocks unrelated top-level windows while the primary runs exec().
+        // The layer-shell output is selected explicitly, not via the parent.
+        auto *dialog = new MonitorSettingDialog(mon, this);
 
         connect(dialog, &MonitorSettingDialog::requestSetPrimary, this, &MonitorSettingDialog::requestSetPrimary);
         connect(dialog, &MonitorSettingDialog::requestSetMonitorResolution, this, &MonitorSettingDialog::requestSetMonitorResolution);
 #ifndef DCC_DISABLE_ROTATE
         connect(dialog, &MonitorSettingDialog::requestMonitorRotate, this, &MonitorSettingDialog::requestMonitorRotate);
 #endif
-        dialog->show();
+        dialog->setVisible(!m_model->monitorsIsIntersect());
         m_otherDialogs.append(dialog);
     }
 }
@@ -307,7 +315,7 @@ void MonitorSettingDialog::onPrimaryChanged()
     Q_ASSERT(m_primary);
 
     // update current index
-    const QString primaryName = m_model->primary();
+    const QString primaryName = m_model->primaryName();
     for (int i(0); i != m_model->monitorList().size(); ++i)
     {
         if (m_model->monitorList()[i]->name() == primaryName)
@@ -327,7 +335,9 @@ void MonitorSettingDialog::onPrimaryChanged()
     }
 
     reloadMonitorObject(primary);
+    onMonitorRectChanged();
     reloadOtherScreensDialog();
+    updateScreensRelation();
 }
 
 void MonitorSettingDialog::onMonitorRectChanged()
@@ -347,14 +357,7 @@ void MonitorSettingDialog::onMonitorRectChanged()
 }
 
 QScreen* MonitorSettingDialog::monitorScreen() const {
-    if (m_monitor) {
-        for (QScreen* screen : qApp->screens()) {
-            if (screen->name() == m_monitor->name()) {
-                return screen;
-            }
-        }
-    }
-    return qApp->primaryScreen();
+    return screenForMonitor(m_monitor);
 }
 
 QRect MonitorSettingDialog::popupArea() const {
@@ -386,6 +389,16 @@ void MonitorSettingDialog::configureLayerShell() {
     const QRect screenRect = screen->geometry();
     const QPoint globalTopLeft = area.center() - rect().center();
 
+    if (this->screen() != screen) {
+        // wl_output is fixed for the lifetime of a layer surface.
+        QWindow *nativeWindow = windowHandle();
+        const bool visible = nativeWindow && nativeWindow->isVisible();
+        if (visible)
+            nativeWindow->destroy();
+        setScreen(screen);
+        if (visible)
+            nativeWindow->show();
+    }
     if (!m_layerShellWindow) {
         // QT_WAYLAND_SHELL_INTEGRATION creates the layer surface together
         // with the native window. Put the widget inside the target screen
@@ -400,9 +413,7 @@ void MonitorSettingDialog::configureLayerShell() {
         return;
     }
 
-    if (!m_layerShellWindow) {
-        m_layerShellWindow = LayerShellQt::Window::get(window);
-    }
+    m_layerShellWindow = LayerShellQt::Window::get(window);
 
     if (!m_layerShellWindow) {
         return;
@@ -517,11 +528,12 @@ MonitorSettingDialog::commonModes() const {
     if (!m_model || m_model->monitorList().isEmpty())
         return {};
 
-    QList<ResolutionOption> result =
-        availableModes(m_model->monitorList().first());
-    for (int index = 1; index < m_model->monitorList().size(); ++index) {
-        const QList<ResolutionOption> modes =
-            availableModes(m_model->monitorList().at(index));
+    Monitor *primary = m_model->primaryMonitor();
+    QList<ResolutionOption> result = availableModes(primary);
+    for (auto *monitor : m_model->monitorList()) {
+        if (monitor == primary || !monitor->enabled())
+            continue;
+        const QList<ResolutionOption> modes = availableModes(monitor);
         for (auto it = result.begin(); it != result.end();) {
             const auto match = std::find_if(
                 modes.cbegin(), modes.cend(),
@@ -575,6 +587,8 @@ void MonitorSettingDialog::onMonitorResolutionSelected(const int index)
         const ResolutionOption selected = m_modeOptions.at(index);
 
         for (Monitor* mon : m_model->monitorList()) {
+            if (!mon->enabled())
+                continue;
             const QList<ResolutionOption> modes = availableModes(mon);
             const auto match = std::find_if(
                 modes.cbegin(), modes.cend(),

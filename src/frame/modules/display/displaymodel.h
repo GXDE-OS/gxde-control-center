@@ -70,7 +70,7 @@ public:
     inline int displayMode() const { return m_mode; }
     inline double uiScale() const { return m_uiScale; }
     inline double minimumBrightnessScale() const { return m_minimumBrightnessScale; }
-    inline const QString primary() const { Q_ASSERT(!m_primary.isEmpty()); return m_primary; }
+    inline const QString primary() const { return m_primary; }
     inline const QString config() const { return m_currentConfig; }
     inline const QStringList configList() const { return m_configList; }
     inline const QList<Monitor *> monitorList() const { return m_monitors; }
@@ -132,18 +132,18 @@ private Q_SLOTS:
     void monitorRemoved(Monitor *mon);
 
 private:
-    int m_screenHeight;
-    int m_screenWidth;
-    int m_screenRate;
-    int m_mode;
+    int m_screenHeight = 0;
+    int m_screenWidth = 0;
+    int m_screenRate = 0;
+    int m_mode = -1;
     double m_uiScale;
-    double m_minimumBrightnessScale;
+    double m_minimumBrightnessScale = 0;
     QString m_primary;
     QString m_currentConfig;
     QStringList m_configList;
     QList<Monitor *> m_monitors;
-    bool m_isNightMode;
-    bool m_redshiftIsValid;
+    bool m_isNightMode = false;
+    bool m_redshiftIsValid = false;
     bool m_redshiftSetting;
     bool m_allowEnableMultiScaleRatio;
     bool m_isMerged;

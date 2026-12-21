@@ -60,11 +60,10 @@ private:
     void ensureWidgetPerfect(MonitorProxyWidget *pw);
     void reloadViewPortSize();
     void applySettings();
-    bool isScreenPerfect() const;
     double screenScale() const;
-    const QPoint bestMoveOffset(MonitorProxyWidget *pw0, MonitorProxyWidget *pw1) const;
 
 private:
+    QPoint m_origin;
     int m_viewPortWidth;
     int m_viewPortHeight;
     DisplayModel *m_model;

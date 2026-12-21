@@ -103,6 +103,7 @@ void MonitorProxyWidget::mousePressEvent(QMouseEvent *e)
     m_lastPos = e->globalPos();
 
     m_underMouseMove = true;
+    m_dragged = false;
 
     Q_EMIT requestMonitorPress(m_monitor);
 
@@ -114,13 +115,15 @@ void MonitorProxyWidget::mouseMoveEvent(QMouseEvent *e)
     if (!(e->buttons() & Qt::LeftButton))
         return;
 
+    m_dragged = true;
     move(pos() + e->globalPos() - m_lastPos);
     m_lastPos = e->globalPos();
 }
 
 void MonitorProxyWidget::mouseReleaseEvent(QMouseEvent *e)
 {
-    Q_EMIT requestApplyMove(this);
+    if (m_dragged)
+        Q_EMIT requestApplyMove(this);
 
     m_underMouseMove = false;
 

@@ -26,7 +26,6 @@
 #include "monitorsground.h"
 #include "monitorproxywidget.h"
 #include "displaymodel.h"
-#include "monitorproxywidget.h"
 #include "monitor.h"
 
 #include <QPainter>
@@ -95,24 +94,8 @@ void MonitorsGround::resetMonitorsView()
     for (auto pw : m_monitors.keys())
         adjust(pw);
 
-    Monitor* firstMonitor = m_monitors.values().first();
-    for (auto it = m_monitors.cbegin(); it != m_monitors.cend(); ++it) {
-        if (firstMonitor->rect() == it.value()->rect()) {
-            m_model->setIsMerge(true);
-            continue;
-        }
+    m_model->setIsMerge(m_model->monitorsIsIntersect());
 
-        m_model->setIsMerge(false);
-    }
-
-    if (m_model->isMerge()) {
-        return;
-    }
-
-    // recheck settings
-    if (!isScreenPerfect()) {
-        monitorMoved(m_monitors.firstKey());
-    }
 }
 
 void MonitorsGround::monitorMoved(MonitorProxyWidget *pw)
@@ -123,8 +106,8 @@ void MonitorsGround::monitorMoved(MonitorProxyWidget *pw)
     const int offsetX = VIEW_WIDTH / 2 - (m_viewPortWidth * scale) / 2 + MARGIN_W;
     const int offsetY = VIEW_HEIGHT / 2 - (m_viewPortHeight * scale) / 2 + MARGIN_H;
 
-    pw->setMovedX((pw->pos().x() - offsetX) / scale);
-    pw->setMovedY((pw->pos().y() - offsetY) / scale);
+    pw->setMovedX(m_origin.x() + qRound((pw->pos().x() - offsetX) / scale));
+    pw->setMovedY(m_origin.y() + qRound((pw->pos().y() - offsetY) / scale));
 
     // ensure screens is 贴合但不相交
     ensureWidgetPerfect(pw);
@@ -158,8 +141,8 @@ void MonitorsGround::adjust(MonitorProxyWidget *pw)
 
     const int w = scale * pw->w();
     const int h = scale * pw->h();
-    const int x = scale * pw->x();
-    const int y = scale * pw->y();
+    const int x = scale * (pw->x() - m_origin.x());
+    const int y = scale * (pw->y() - m_origin.y());
 
     pw->setGeometry(x + offsetX, y + offsetY, w, h);
     pw->update();
@@ -169,67 +152,56 @@ void MonitorsGround::ensureWidgetPerfect(MonitorProxyWidget *pw)
 {
     qDebug() << Q_FUNC_INFO << pw->name();
 
-    // TODO: only support 2 screens
-    if (m_monitors.size() != 2)
-        return;
-
-    MonitorProxyWidget *other = nullptr;
-    for (auto w : m_monitors.keys())
-    {
-        if (w != pw)
-        {
-            other = w;
-            break;
+    // Snap to the nearest free edge, considering every other output.
+    const QPoint requested(pw->x(), pw->y());
+    QPoint best = requested;
+    int distance = INT_MAX;
+    for (auto it = m_monitors.cbegin(); it != m_monitors.cend(); ++it) {
+        auto *other = it.key();
+        if (other == pw)
+            continue;
+        const int x = qBound(other->x() - pw->w() + 1, pw->x(), other->x() + other->w() - 1);
+        const int y = qBound(other->y() - pw->h() + 1, pw->y(), other->y() + other->h() - 1);
+        for (const QPoint &candidate : {QPoint(other->x() - pw->w(), y), QPoint(other->x() + other->w(), y),
+                                       QPoint(x, other->y() - pw->h()), QPoint(x, other->y() + other->h())}) {
+            const int delta = (candidate - requested).manhattanLength();
+            if (delta >= distance)
+                continue;
+            const QRect moved(candidate, QSize(pw->w(), pw->h()));
+            bool clear = true;
+            for (auto check = m_monitors.cbegin(); check != m_monitors.cend(); ++check) {
+                const auto *screen = check.key();
+                if (screen != pw && moved.intersects(QRect(screen->x(), screen->y(), screen->w(), screen->h()))) {
+                    clear = false;
+                    break;
+                }
+            }
+            if (clear) {
+                distance = delta;
+                best = candidate;
+            }
         }
     }
-    Q_ASSERT(other);
-
-    const QPoint bestOffset = bestMoveOffset(pw, other);
-    const int x = pw->x() - bestOffset.x();
-    const int y = pw->y() - bestOffset.y();
-
-    pw->setMovedX(x);
-    pw->setMovedY(y);
+    pw->setMovedX(best.x());
+    pw->setMovedY(best.y());
 }
 
 void MonitorsGround::reloadViewPortSize()
 {
-    int w = 0;
-    for (auto pw : m_monitors.keys())
-        w = std::max(w, pw->x() + pw->w());
-
-    int h = 0;
-    for (auto pw : m_monitors.keys())
-        h = std::max(h, pw->y() + pw->h());
-
-    m_viewPortWidth = w;
-    m_viewPortHeight = h;
+    QRect bounds;
+    for (auto it = m_monitors.cbegin(); it != m_monitors.cend(); ++it) {
+        const auto *pw = it.key();
+        bounds |= QRect(pw->x(), pw->y(), pw->w(), pw->h());
+    }
+    m_origin = bounds.topLeft();
+    m_viewPortWidth = bounds.width();
+    m_viewPortHeight = bounds.height();
 }
 
 void MonitorsGround::applySettings()
 {
     for (auto it(m_monitors.cbegin()); it != m_monitors.cend(); ++it)
         Q_EMIT requestApplySettings(it.value(), it.key()->x(), it.key()->y());
-}
-
-bool MonitorsGround::isScreenPerfect() const
-{
-    // only support 2 screens
-    if (m_monitors.size() != 2)
-        return true;
-
-    MonitorProxyWidget *p0 = m_monitors.firstKey();
-    MonitorProxyWidget *p1 = m_monitors.lastKey();
-
-    const QRect r0(p0->x(), p0->y(), p0->w(), p0->h());
-    const QRect r1(p1->x(), p1->y(), p1->w(), p1->h());
-
-    if (r0 == r1)
-        return true;
-    if (r0.intersects(r1))
-        return false;
-
-    return bestMoveOffset(p0, p1).isNull();
 }
 
 double MonitorsGround::screenScale() const
@@ -241,47 +213,4 @@ double MonitorsGround::screenScale() const
     const double scaleH = VIEW_HEIGHT / m_viewPortHeight;
 
     return std::min(scaleW, scaleH);
-}
-
-const QPoint MonitorsGround::bestMoveOffset(MonitorProxyWidget *pw0, MonitorProxyWidget *pw1) const
-{
-    const QPoint selfTopLeft = QPoint(pw0->x(), pw0->y());
-    QList<QPoint> selfPoints;
-    selfPoints.append(selfTopLeft);
-    selfPoints.append(QPoint(pw0->x() + pw0->w(), pw0->y()));
-    selfPoints.append(QPoint(pw0->x(), pw0->y() + pw0->h()));
-    selfPoints.append(QPoint(pw0->x() + pw0->w(), pw0->y() + pw0->h()));
-
-    const QPoint otherTopLeft = QPoint(pw1->x(), pw1->y());
-    const QRect r1(pw1->x(), pw1->y(), pw1->w(), pw1->h());
-    QList<QPoint> otherPoints;
-    otherPoints.append(otherTopLeft);
-    otherPoints.append(QPoint(pw1->x() + pw1->w(), pw1->y()));
-    otherPoints.append(QPoint(pw1->x(), pw1->y() + pw1->h()));
-    otherPoints.append(QPoint(pw1->x() + pw1->w(), pw1->y() + pw1->h()));
-
-    // TODO: check screen rect contains another screen and size not equal
-    QPoint bestOffset;
-    int min = INT_MAX;
-    for (auto p1 : selfPoints)
-    {
-        for (auto p2 : otherPoints)
-        {
-            const int m = (p2 - p1).manhattanLength();
-            if (m >= min)
-                continue;
-
-            const QPoint offset = p1 - p2;
-
-            // test intersect
-            const QRect r0(pw0->x() - offset.x(), pw0->y() - offset.y(), pw0->w(), pw0->h());
-            if (r0.intersects(r1))
-                continue;
-
-            min = m;
-            bestOffset = offset;
-        }
-    }
-
-    return bestOffset;
 }

@@ -104,27 +104,27 @@
     <name>NightColorPage</name>
     <message>
         <source>Night Mode</source>
-        <translation type="vanished">夜间模式</translation>
+        <translation>夜间模式</translation>
     </message>
     <message>
         <source>Color Temperature</source>
-        <translation type="vanished">色温</translation>
+        <translation>色温</translation>
     </message>
     <message>
         <source>Warm</source>
-        <translation type="vanished">暖</translation>
+        <translation>暖</translation>
     </message>
     <message>
         <source>Cool</source>
-        <translation type="vanished">冷</translation>
+        <translation>冷</translation>
     </message>
     <message>
         <source>Night Color Temperature</source>
-        <translation type="vanished">夜间色温</translation>
+        <translation>夜间色温</translation>
     </message>
     <message>
         <source>Night mode is on: all monitors use the night color temperature</source>
-        <translation type="vanished">夜间模式已开启，所有显示器使用夜间色温</translation>
+        <translation>夜间模式已开启，所有显示器均使用夜间色温。</translation>
     </message>
 </context>
 <context>

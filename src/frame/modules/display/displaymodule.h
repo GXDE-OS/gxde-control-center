@@ -57,7 +57,7 @@ public:
     // For QML: the dialogs stay QWidget windows.
     Q_INVOKABLE void openCustomSettings();
     Q_INVOKABLE void openRotate();
-    // Set a mode of the first monitor, then ask to keep it.
+    // Set a mode of the active primary monitor, then ask to keep it.
     Q_INVOKABLE void setResolution(int mode, int width, int height, int refresh);
 
 private Q_SLOTS:
@@ -68,7 +68,7 @@ private Q_SLOTS:
     void showRecognize();
     void showVNCRemotePage();
 #ifndef DCC_DISABLE_ROTATE
-    void showRotate(Monitor *mon = nullptr);
+    void showRotate(Monitor *mon, bool nested = false);
 #endif
 
 #ifndef DCC_DISABLE_MIRACAST

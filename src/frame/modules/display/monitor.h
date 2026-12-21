@@ -50,6 +50,7 @@ class Monitor : public QObject
 public:
     explicit Monitor(QObject *parent = 0);
 
+    bool enabled() const { return m_enabled; }
     inline int x() const { return m_x; }
     inline int y() const { return m_y; }
     inline int w() const { return m_w; }
@@ -96,19 +97,20 @@ private Q_SLOTS:
     void setModeList(const ResolutionList &modeList);
 
 private:
-    int m_x;
-    int m_y;
-    int m_w;
-    int m_h;
+    bool m_enabled = true;
+    int m_x = 0;
+    int m_y = 0;
+    int m_w = 0;
+    int m_h = 0;
     double m_scale;
-    quint16 m_rotate;
+    quint16 m_rotate = 1;
     double m_brightness;
     int m_colorTemperature = 6500;
     QString m_name;
     QString m_path;
     QString m_primary;
     Resolution m_currentMode;
-    QList<quint16> m_rotateList;
+    QList<quint16> m_rotateList{1, 2, 4, 8};
     QList<Resolution> m_modeList;
 };
 

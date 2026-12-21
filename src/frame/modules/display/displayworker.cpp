@@ -277,7 +277,8 @@ void DisplayWorker::mergeScreens()
 
     // TODO: make asynchronous
     const QList<Resolution> commonModes = m_displayInter.ListOutputsCommonModes();
-    Q_ASSERT(!commonModes.isEmpty());
+    if (commonModes.isEmpty() || !m_model->primaryMonitor())
+        return;
 
     const auto mode = commonModes.first();
     const auto rotate = m_model->primaryMonitor()->rotate();
@@ -316,7 +317,8 @@ void DisplayWorker::splitScreens()
     }
 
     const auto mList = m_model->monitorList();
-    Q_ASSERT(mList.size() == 2);
+    if (mList.size() < 2 || !m_model->primaryMonitor())
+        return;
 
     auto *primary = m_model->primaryMonitor();
     Q_ASSERT(m_monitors.contains(primary));
@@ -489,46 +491,42 @@ void DisplayWorker::onCreateConfigFinshed(QDBusPendingCallWatcher *w)
 #ifndef DCC_DISABLE_ROTATE
 void DisplayWorker::setMonitorRotate(Monitor *mon, const quint16 rotate)
 {
-    const int angle = GxdeScreen::rotationToAngle(rotate);
-    const bool gxdeRotated =
-        angle >= 0 && (GxdeScreen::setRotation(mon->name(), angle) ||
-                       (mon == m_model->primaryMonitor() && GxdeScreen::setRotation(angle)));
-    if (gxdeRotated) {
-        mon->setRotate(rotate);
+    if (!mon || !m_model->monitorList().contains(mon))
         return;
+    if (m_isGxde) {
+        const int angle = GxdeScreen::rotationToAngle(rotate);
+        if (angle < 0)
+            return;
+        // Queue previews and rollback on the same connection, in order.
+        // Never fall through to XWayland or rotate an unrelated primary.
+        auto message = QDBusMessage::createMethodCall(GxdeScreen::Service, GxdeScreen::Path,
+            GxdeScreen::Interface, QStringLiteral("SetScreenRotation"));
+        message << mon->name() << angle;
+        auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+            if (watcher->isError())
+                qWarning() << "(Display) Rotation failed:" << watcher->error();
+            watcher->deleteLater();
+            m_gxdeRefreshTimer->start();
+        });
+    } else if (auto *inter = m_monitors.value(mon)) {
+        inter->SetRotation(rotate);
+        m_displayInter.ApplyChanges();
     }
-
-    // Monitors only the compositor knows have no startdde object.
-    MonitorInter *inter = m_monitors.value(mon);
-    if (!inter)
-        return;
-
-    inter->SetRotation(rotate).waitForFinished();
-    m_displayInter.ApplyChanges();
 }
 
 void DisplayWorker::setMonitorRotateAll(const quint16 rotate)
 {
-    const int angle = GxdeScreen::rotationToAngle(rotate);
-    bool allRotated = angle >= 0 && !m_model->monitorList().isEmpty();
-    if (allRotated) {
-        for (Monitor *monitor : m_model->monitorList())
-            allRotated = GxdeScreen::setRotation(monitor->name(), angle) && allRotated;
+    for (auto *monitor : m_model->monitorList()) {
+        if (!monitor->enabled())
+            continue;
+        if (m_isGxde)
+            setMonitorRotate(monitor, rotate);
+        else if (auto *inter = m_monitors.value(monitor))
+            inter->SetRotation(rotate);
     }
-    if (allRotated) {
-        for (Monitor *monitor : m_model->monitorList())
-            monitor->setRotate(rotate);
-        return;
-    }
-    if (angle >= 0 && GxdeScreen::setRotation(angle)) {
-        if (Monitor *primary = m_model->primaryMonitor())
-            primary->setRotate(rotate);
-    }
-
-    for (auto *mi : m_monitors)
-        mi->SetRotation(rotate).waitForFinished();
-
-    m_displayInter.ApplyChanges();
+    if (!m_isGxde)
+        m_displayInter.ApplyChanges();
 }
 #endif
 
@@ -782,15 +780,18 @@ void DisplayWorker::monitorAdded(const QString &path)
     MonitorInter *inter = new MonitorInter(DisplayInterface, path, QDBusConnection::sessionBus(), this);
     Monitor *mon = new Monitor(this);
 
-    connect(inter, &MonitorInter::XChanged, mon, &Monitor::setX);
-    connect(inter, &MonitorInter::YChanged, mon, &Monitor::setY);
-    connect(inter, &MonitorInter::WidthChanged, mon, &Monitor::setW);
-    connect(inter, &MonitorInter::HeightChanged, mon, &Monitor::setH);
-    connect(inter, &MonitorInter::RotationChanged, mon, &Monitor::setRotate);
+    if (!m_isGxde) {
+        connect(inter, &MonitorInter::XChanged, mon, &Monitor::setX);
+        connect(inter, &MonitorInter::YChanged, mon, &Monitor::setY);
+        connect(inter, &MonitorInter::WidthChanged, mon, &Monitor::setW);
+        connect(inter, &MonitorInter::HeightChanged, mon, &Monitor::setH);
+        connect(inter, &MonitorInter::RotationChanged, mon, &Monitor::setRotate);
+        connect(inter, &MonitorInter::RotationsChanged, mon, &Monitor::setRotateList);
+        connect(inter, &MonitorInter::EnabledChanged, mon, [mon](bool enabled) { mon->m_enabled = enabled; });
+    }
     connect(inter, &MonitorInter::NameChanged, mon, &Monitor::setName);
     connect(inter, &MonitorInter::CurrentModeChanged, mon, &Monitor::setCurrentMode);
     connect(inter, &MonitorInter::ModesChanged, mon, &Monitor::setModeList);
-    connect(inter, &MonitorInter::RotationsChanged, mon, &Monitor::setRotateList);
     // On GXDE refreshGxdeState() sets it from the compositor.
     if (!m_isGxde)
         connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), mon, &Monitor::setPrimary);
@@ -835,6 +836,11 @@ void DisplayWorker::monitorAdded(const QString &path)
         }
     }
 
+    if (!m_isGxde) {
+        mon->m_enabled = inter->enabled();
+        mon->setRotate(inter->rotation());
+        mon->setRotateList(inter->rotations());
+    }
     inter->setSync(false);
 
     mon->setPath(path);
@@ -842,10 +848,8 @@ void DisplayWorker::monitorAdded(const QString &path)
     mon->setY(inter->y());
     mon->setW(inter->width());
     mon->setH(inter->height());
-    mon->setRotate(inter->rotation());
     mon->setCurrentMode(inter->currentMode());
     mon->setModeList(inter->modes());
-    mon->setRotateList(inter->rotations());
     mon->setPrimary(m_displayInter.primary());
 
     if (!m_model->brightnessMap().isEmpty()) {
@@ -931,38 +935,31 @@ void DisplayWorker::refreshGxdeState()
 
     BrightnessMap brightness;
     QString primary;
-    int minX = 0;
-    int minY = 0;
-    int maxX = 0;
-    int maxY = 0;
+    QRect desktop;
+    QPoint firstOrigin;
     int enabledCount = 0;
     bool merged = true;
 
     for (const GxdeScreen::Output &output : outputs) {
-        if (output.primary)
+        if (output.enabled && output.primary)
             primary = output.name;
         brightness.insert(output.name, output.brightness / 100.0);
+        const double scale = output.scale > 0.0 ? output.scale : 1.0;
+        const bool rotated = output.transform % 2 != 0;
+        const int logicalWidth = qRound((rotated ? output.height : output.width) / scale);
+        const int logicalHeight = qRound((rotated ? output.width : output.height) / scale);
         if (output.enabled) {
-            ++enabledCount;
-            merged = merged && output.x == 0 && output.y == 0;
-            const double scale = output.scale > 0.0 ? output.scale : 1.0;
-            const int logicalWidth = qRound(output.width / scale);
-            const int logicalHeight = qRound(output.height / scale);
-            minX = qMin(minX, output.x);
-            minY = qMin(minY, output.y);
-            maxX = qMax(maxX, output.x + logicalWidth);
-            maxY = qMax(maxY, output.y + logicalHeight);
+            const QRect rect(output.x, output.y, logicalWidth, logicalHeight);
+            if (++enabledCount == 1)
+                firstOrigin = rect.topLeft();
+            merged = merged && rect.topLeft() == firstOrigin;
+            desktop |= rect;
         }
 
         for (Monitor *monitor : m_model->monitorList()) {
             if (monitor->name() != output.name)
                 continue;
-            const double scale = output.scale > 0.0 ? output.scale : 1.0;
-            const bool rotated = output.transform % 2 != 0;
-            const int logicalWidth = qRound(
-                (rotated ? output.height : output.width) / scale);
-            const int logicalHeight = qRound(
-                (rotated ? output.width : output.height) / scale);
+            monitor->m_enabled = output.enabled;
             monitor->setX(output.x);
             monitor->setY(output.y);
             monitor->setW(logicalWidth);
@@ -1010,8 +1007,8 @@ void DisplayWorker::refreshGxdeState()
     }
 
     m_model->setBrightnessMap(brightness);
-    m_model->setScreenWidth(maxX - minX);
-    m_model->setScreenHeight(maxY - minY);
+    m_model->setScreenWidth(desktop.width());
+    m_model->setScreenHeight(desktop.height());
     m_model->setIsMerge(enabledCount > 1 && merged);
     m_model->setDisplayMode(enabledCount <= 1 ? SINGLE_MODE
                                              : (merged ? MERGE_MODE : EXTEND_MODE));
@@ -1057,12 +1054,12 @@ void DisplayWorker::restore() {
         return;
     }
 
+    discardChanges();
     const std::pair<int, QString> lastConfig { m_model->lastConfig() };
 
     switch (lastConfig.first)
     {
         case CUSTOM_MODE: {
-            discardChanges();
             switchMode(lastConfig.first, lastConfig.second);
             saveChanges();
             break;
@@ -1192,10 +1189,9 @@ void DisplayWorker::setScalingFor(QObject *monitor, double scaling)
 
 QVariantList DisplayWorker::resolutionOptions() const
 {
-    if (m_model->monitorList().isEmpty())
+    const Monitor *mon = m_model->primaryMonitor();
+    if (!mon)
         return {};
-
-    const Monitor *mon = m_model->monitorList().first();
     const QList<GxdeScreen::Mode> gxdeModes = GxdeScreen::outputModes(mon->name());
     const ResolutionList legacyModes = mon->modeList();
 

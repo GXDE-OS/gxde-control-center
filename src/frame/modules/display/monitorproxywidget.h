@@ -70,6 +70,7 @@ private:
     QPoint m_lastPos;
 
     bool m_underMouseMove;
+    bool m_dragged = false;
 };
 
 } // namespace display
