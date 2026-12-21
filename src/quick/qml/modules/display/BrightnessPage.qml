@@ -18,19 +18,12 @@ SubPage {
     // all monitors while it is on.
     readonly property bool monitorColor: worker.colorTemperatureAvailable()
     // Marks every 500 K from 1000 K to 6500 K, warm on the left.
-    readonly property var warmCool: [nightTr("Warm"), "", "", "", "", "", "", "", "", "", "", nightTr("Cool")]
+    readonly property var warmCool: [qsTranslate("NightColorPage", "Warm"), "", "", "", "", "",
+                                     "", "", "", "", "", qsTranslate("NightColorPage", "Cool")]
     readonly property bool hasSensor: worker.hasAmbientLightSensor()
     property bool autoBrightness: worker.ambientLightEnabled()
 
-    function tr(text) {
-        return qsTranslate("dcc::display::BrightnessPage", text)
-    }
-
-    function nightTr(text) {
-        return qsTranslate("NightColorPage", text)
-    }
-
-    title: tr("Brightness")
+    title: qsTranslate("dcc::display::BrightnessPage", "Brightness")
 
     // The monitors changed: the sliders are stale.
     Connections {
@@ -59,14 +52,14 @@ SubPage {
         visible: page.wmNightColor
 
         SwitchItem {
-            title: page.nightTr("Night Mode")
+            title: qsTranslate("NightColorPage", "Night Mode")
             checked: page.wmNightColor && page.nightColor.enabled
             onToggled: checked => page.nightColor.setEnabled(checked)
         }
 
         // Can be set before night mode is on.
         SliderItem {
-            title: page.nightTr("Night Color Temperature")
+            title: qsTranslate("NightColorPage", "Night Color Temperature")
             valueText: "%1K".arg(sliderValue)
             type: "normal"
             from: page.wmNightColor ? page.nightColor.minTemperature : 1000
@@ -80,7 +73,7 @@ SubPage {
 
     TipsLabel {
         visible: page.nightOn && page.monitorColor
-        text: page.nightTr("Night mode is on: all monitors use the night color temperature")
+        text: qsTranslate("NightColorPage", "Night mode is on: all monitors use the night color temperature")
     }
 
     SettingsGroup {
@@ -88,7 +81,7 @@ SubPage {
 
         SwitchItem {
             enabled: !page.model.redshiftSetting
-            title: page.tr("Night Shift")
+            title: qsTranslate("dcc::display::BrightnessPage", "Night Shift")
             checked: page.model.isNightMode
             onToggled: checked => page.worker.setNightMode(checked)
         }
@@ -96,14 +89,14 @@ SubPage {
 
     TipsLabel {
         visible: page.model.redshiftIsValid && !page.wmNightColor
-        text: page.tr("The screen tone will be auto adjusted by help of figuring out your location to protect eyes")
+        text: qsTranslate("dcc::display::BrightnessPage", "The screen tone will be auto adjusted by help of figuring out your location to protect eyes")
     }
 
     SettingsGroup {
         visible: page.hasSensor
 
         SwitchItem {
-            title: page.tr("Auto Brightness")
+            title: qsTranslate("dcc::display::BrightnessPage", "Auto Brightness")
             checked: page.autoBrightness
             onToggled: checked => {
                 page.worker.setAmbientLightEnabled(checked)
@@ -164,7 +157,7 @@ SubPage {
             SliderItem {
                 visible: page.monitorColor
                 enabled: !page.nightOn
-                title: page.nightTr("Color Temperature")
+                title: qsTranslate("NightColorPage", "Color Temperature")
                 valueText: "%1K".arg(sliderValue)
                 type: "normal"
                 from: 1000
