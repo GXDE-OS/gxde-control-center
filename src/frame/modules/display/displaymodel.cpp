@@ -74,25 +74,31 @@ const QList<Resolution> DisplayModel::monitorsSameModeList() const
 
 Monitor *DisplayModel::primaryMonitor() const
 {
-    for (auto mon : m_monitors)
+    Monitor *first = nullptr;
+    for (auto *mon : m_monitors) {
+        if (!mon->enabled())
+            continue;
         if (mon->name() == m_primary)
             return mon;
-
-    return nullptr;
+        if (!first)
+            first = mon;
+    }
+    return first;
 }
 
 bool DisplayModel::monitorsIsIntersect() const
 {
-    if (m_monitors.size() < 2)
-        return false;
-
-    const QRect reference = m_monitors.first()->rect();
-    for (int index = 1; index < m_monitors.size(); ++index) {
-        if (!reference.intersects(m_monitors.at(index)->rect())) {
+    const Monitor *first = nullptr;
+    int active = 0;
+    for (auto *mon : m_monitors) {
+        if (!mon->enabled())
+            continue;
+        if (mon->rect().isEmpty() || (first && first->rect().topLeft() != mon->rect().topLeft()))
             return false;
-        }
+        first = mon;
+        ++active;
     }
-    return true;
+    return active > 1;
 }
 
 void DisplayModel::setScreenRate(const int r)

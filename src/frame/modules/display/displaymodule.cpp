@@ -29,6 +29,7 @@
 #include "resolutiondetailpage.h"
 #include "monitorsettingdialog.h"
 #include "rotatedialog.h"
+#include "screenoverlay.h"
 #include "recognizedialog.h"
 #include "displaymodel.h"
 #include "displayworker.h"
@@ -48,24 +49,10 @@
 
 #include <QApplication>
 #include <QScreen>
+#include <QtConcurrentRun>
 
 using namespace dcc;
 using namespace dcc::display;
-
-namespace {
-
-QScreen* screenForMonitor(Monitor* monitor) {
-    if (monitor) {
-        for (QScreen* screen : qApp->screens()) {
-            if (screen->name() == monitor->name()) {
-                return screen;
-            }
-        }
-    }
-    return qApp->primaryScreen();
-}
-
-}  // namespace
 
 DisplayModule::DisplayModule(FrameProxyInterface *frame, QObject *parent)
     : QObject(parent),
@@ -211,7 +198,7 @@ ModuleWidget *DisplayModule::moduleWidget()
     connect(m_displayWidget, &DisplayWidget::requestMiracastConfigPage, this, &DisplayModule::showMiracastPage);
 #endif
 #ifndef DCC_DISABLE_ROTATE
-    connect(m_displayWidget, &DisplayWidget::requestRotate, [=] { showRotate(m_displayModel->primaryMonitor()); });
+    connect(m_displayWidget, &DisplayWidget::requestRotate, [=] { showRotate(m_displayModel->monitorsIsIntersect() ? nullptr : m_displayModel->primaryMonitor()); });
 #endif
     connect(m_displayWidget, &DisplayWidget::requestUiScaleChanged, m_displayWorker, &DisplayWorker::setUiScale);
 
@@ -238,7 +225,8 @@ void DisplayModule::showCustomSettings()
 
     // open all monitors
     for (auto mon : m_displayModel->monitorList())
-        m_displayWorker->setMonitorEnable(mon, true);
+        if (!mon->enabled())
+            m_displayWorker->setMonitorEnable(mon, true);
 
     MonitorSettingDialog dialog(m_displayModel);
 
@@ -252,7 +240,8 @@ void DisplayModule::showCustomSettings()
     connect(&dialog, &MonitorSettingDialog::requestSetMonitorResolution, this, &DisplayModule::onCustomPageRequestSetResolution);
     connect(&dialog, &MonitorSettingDialog::requestRecognize, this, &DisplayModule::showRecognize);
 #ifndef DCC_DISABLE_ROTATE
-    connect(&dialog, &MonitorSettingDialog::requestMonitorRotate, this, &DisplayModule::showRotate);
+    connect(&dialog, &MonitorSettingDialog::requestMonitorRotate, this,
+            [this](Monitor *monitor) { showRotate(monitor, true); });
 #endif
     connect(&dialog, &MonitorSettingDialog::requestApplySave, m_displayWorker, &DisplayWorker::saveChanges);
 
@@ -269,27 +258,18 @@ void DisplayModule::showRecognize()
     dialog.exec();
 }
 #ifndef DCC_DISABLE_ROTATE
-void DisplayModule::showRotate(Monitor *mon)
+void DisplayModule::showRotate(Monitor *mon, bool nested)
 {
-    RotateDialog *dialog = nullptr;
-    if (mon)
-        dialog = new RotateDialog(mon);
-    else
-        dialog = new RotateDialog(m_displayModel);
-
-    connect(dialog, &RotateDialog::requestRotate, m_displayWorker, &DisplayWorker::setMonitorRotate);
-    connect(dialog, &RotateDialog::requestRotateAll, m_displayWorker, &DisplayWorker::setMonitorRotateAll);
-
-    int retCode = dialog->exec();
-    dialog->deleteLater();
-
-    if (retCode == QDialog::DialogCode::Accepted) {
-        // if monitor list size > 1 means the config file will be saved by MonitorSettingDialog
-        if (m_displayModel->monitorList().size() == 1)
-            m_displayWorker->saveChanges();
-    } else {
-        m_displayWorker->restore();
-    }
+    if (!m_displayModel->primaryMonitor())
+        return;
+    std::unique_ptr<RotateDialog> dialog(mon ? new RotateDialog(mon) : new RotateDialog(m_displayModel));
+    // Query the live orientation without blocking the GUI on the compositor.
+    if (m_displayWorker->usesGxdeOutputs())
+        dialog->captureGxdeSnapshot(QtConcurrent::run(&GxdeScreen::outputs));
+    connect(dialog.get(), &RotateDialog::requestRotate, m_displayWorker, &DisplayWorker::setMonitorRotate);
+    connect(dialog.get(), &RotateDialog::requestRotateAll, m_displayWorker, &DisplayWorker::setMonitorRotateAll);
+    if (dialog->exec() == QDialog::Accepted && !nested)
+        m_displayWorker->saveChanges();
 }
 #endif
 
@@ -411,14 +391,14 @@ void DisplayModule::openCustomSettings()
 void DisplayModule::openRotate()
 {
 #ifndef DCC_DISABLE_ROTATE
-    showRotate(m_displayModel->primaryMonitor());
+    showRotate(m_displayModel->monitorsIsIntersect() ? nullptr : m_displayModel->primaryMonitor());
 #endif
 }
 
 void DisplayModule::setResolution(int mode, int width, int height, int refresh)
 {
-    if (m_displayModel->monitorList().isEmpty())
+    if (!m_displayModel->primaryMonitor())
         return;
-    onDetailPageRequestSetResolution(m_displayModel->monitorList().first(),
+    onDetailPageRequestSetResolution(m_displayModel->primaryMonitor(),
                                      mode, width, height, refresh);
 }

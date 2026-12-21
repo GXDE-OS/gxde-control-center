@@ -23,63 +23,56 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef ROTATEDIALOG_H
-#define ROTATEDIALOG_H
+#pragma once
 
-#include <QDialog>
+#include "screenoverlay.h"
+#include "wayland/gxdescreen.h"
+#include <QFuture>
+#include <QPointer>
 #include <QTimer>
 
-#include "DWindowManagerHelper"
+namespace dcc::display {
 
-namespace dcc {
-
-namespace display {
-
-class Monitor;
 class DisplayModel;
-class RotateDialog : public QDialog
+class RotateDialog : public ScreenOverlay
 {
     Q_OBJECT
-
 public:
-    explicit RotateDialog(Monitor *mon, QWidget *parent = 0);
-    explicit RotateDialog(DisplayModel *model, QWidget *parent = 0);
-    ~RotateDialog();
+    explicit RotateDialog(Monitor *monitor, QWidget *parent = nullptr);
+    explicit RotateDialog(DisplayModel *model, QWidget *parent = nullptr);
+    void captureGxdeSnapshot(const QFuture<QList<GxdeScreen::Output>> &snapshot);
 
 Q_SIGNALS:
-    void requestRotateAll(const quint16 rotate) const;
-    void requestRotate(Monitor *mon, const quint16 rotate) const;
+    void requestRotateAll(quint16 rotation) const;
+    void requestRotate(Monitor *monitor, quint16 rotation) const;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
-    void mouseReleaseEvent(QMouseEvent *e) override;
-    void mouseMoveEvent(QMouseEvent *e) override;
-    void leaveEvent(QEvent *e) override;
-    void paintEvent(QPaintEvent *e) override;
-    void showEvent(QShowEvent *e) override;
-
-private Q_SLOTS:
-    void adjustGemotry();
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void paintOverlay(QPainter &painter, QWidget *surface) override;
+    void showEvent(QShowEvent *event) override;
 
 private:
-    void init();
+    void init(Monitor *primary, const QList<Monitor *> &targets);
     void rotate();
+    void repaintSurfaces();
 
-private:
-    Monitor *m_mon;
-    DisplayModel *m_model;
-    QTimer *m_adjustDelayTimer;
-    QTimer *m_resetOperationTimer;
-    Dtk::Widget::DWindowManagerHelper *m_wmHelper;
-
+    struct Original {
+        QPointer<Monitor> monitor;
+        quint16 rotation;
+    };
+    QList<Original> m_originals;
+    QList<quint16> m_rotations;
+    QTimer m_timer;
     QString m_tips;
-    bool m_mouseLeftHand;
-    bool m_changed;
-    int m_resetTimeout;
+    quint16 m_current = 1;
+    QPointer<Monitor> m_primary;
+    bool m_loading = false;
+    bool m_savePending = false;
+    int m_pendingSteps = 0;
+    bool m_all = false;
+    bool m_leftHanded = false;
+    int m_remaining = 15;
 };
 
-} // namespace display
-
-} // namespace dcc
-
-#endif // ROTATEDIALOG_H
+} // namespace dcc::display

@@ -24,298 +24,199 @@
  */
 
 #include "rotatedialog.h"
-#include "displayworker.h"
-#include "monitor.h"
 #include "displaymodel.h"
-#include "widgets/basiclistdelegate.h"
+#include <QFutureWatcher>
+#include <algorithm>
+#include <utility>
 
-#include <QDebug>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QKeyEvent>
 #include <QMouseEvent>
-#include <QPaintEvent>
-#include <QPainter>
-#include <QFontMetrics>
-#include <QApplication>
-#include <QWindow>
-#include <QPainter>
-#include <QPaintEvent>
-#include <QVBoxLayout>
-#include <QLabel>
-
-#include <DBlurEffectWidget>
-
-#include <com_deepin_daemon_inputdevice_mouse.h>
-
-#define ResetOperationTimeLimit 15
-
-DWIDGET_USE_NAMESPACE
-DTK_USE_NAMESPACE
 
 using namespace dcc::display;
-using MouseInter = com::deepin::daemon::inputdevice::Mouse;
 
-RotateDialog::RotateDialog(Monitor *mon, QWidget *parent)
-    : QDialog(parent),
-
-      m_mon(mon),
-      m_model(nullptr),
-      m_adjustDelayTimer(new QTimer(this)),
-      m_wmHelper(DWindowManagerHelper::instance()),
-      m_mouseLeftHand(false),
-      m_changed(false)
+RotateDialog::RotateDialog(Monitor *monitor, QWidget *parent)
+    : ScreenOverlay(parent)
 {
-    const qreal ratio = devicePixelRatioF();
-
-    DBlurEffectWidget *blurWidget = new DBlurEffectWidget;
-    blurWidget->setFixedSize(140, 140);
-    blurWidget->setBlurRectXRadius(10);
-    blurWidget->setBlurRectYRadius(10);
-    blurWidget->setMaskColor(DBlurEffectWidget::LightColor);
-    blurWidget->setBlendMode(DBlurEffectWidget::BehindWindowBlend);
-
-    QPixmap rotatePixmap = loadPixmap(":/display/themes/common/icon/rotate.svg");
-    QLabel *osd = new QLabel;
-    osd->setPixmap(rotatePixmap);
-    osd->setFixedSize(rotatePixmap.width() / ratio, rotatePixmap.height() / ratio);
-
-    QVBoxLayout *l = new QVBoxLayout(blurWidget);
-    l->setContentsMargins(0, 0, 0, 0);
-    l->setSpacing(0);
-    l->addWidget(osd, Qt::AlignHCenter);
-    l->setAlignment(osd, Qt::AlignCenter);
-
-    QVBoxLayout *centralLayout = new QVBoxLayout;
-    centralLayout->addWidget(blurWidget);
-    centralLayout->setAlignment(blurWidget, Qt::AlignCenter);
-    centralLayout->setContentsMargins(0, 0, 0, 0);
-    centralLayout->setSpacing(0);
-
-    connect(m_mon, &Monitor::wChanged, m_adjustDelayTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-    connect(m_mon, &Monitor::hChanged, m_adjustDelayTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-    connect(m_mon, &Monitor::xChanged, m_adjustDelayTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-    connect(m_mon, &Monitor::yChanged, m_adjustDelayTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-
-    MouseInter *mInter = new MouseInter("com.deepin.daemon.InputDevices", "/com/deepin/daemon/InputDevice/Mouse", QDBusConnection::sessionBus(), this);
-    m_mouseLeftHand = mInter->leftHanded();
-
-    setLayout(centralLayout);
-
-    init();
+    init(monitor, {monitor});
 }
 
 RotateDialog::RotateDialog(DisplayModel *model, QWidget *parent)
-    : QDialog(parent),
-
-      m_mon(nullptr),
-      m_model(model),
-      m_adjustDelayTimer(new QTimer(this)),
-      m_wmHelper(DWindowManagerHelper::instance())
+    : ScreenOverlay(parent), m_all(true)
 {
-    connect(m_model, &DisplayModel::screenWidthChanged, m_adjustDelayTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-    connect(m_model, &DisplayModel::screenHeightChanged, m_adjustDelayTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-
-    init();
+    init(model->primaryMonitor(), model->monitorList());
+    connect(model, &DisplayModel::monitorListChanged, this, &QDialog::reject);
 }
 
-void RotateDialog::init()
+void RotateDialog::init(Monitor *primary, const QList<Monitor *> &targets)
 {
-    setMouseTracking(true);
-    setAttribute(Qt::WA_TranslucentBackground);
-    setWindowFlags(Qt::X11BypassWindowManagerHint | Qt::Tool | Qt::WindowStaysOnTopHint);
+    auto *screen = screenForMonitor(primary);
+    if (!primary || !screen) {
+        QTimer::singleShot(0, this, &QDialog::reject);
+        return;
+    }
+    cover(screen, true);
+    if (m_all) {
+        for (auto *other : QGuiApplication::screens())
+            if (other != screen)
+                cover(other, true);
+    }
 
-    connect(m_adjustDelayTimer, &QTimer::timeout, this, &RotateDialog::adjustGemotry);
-
-    qApp->setOverrideCursor(Qt::BlankCursor);
-
-    m_adjustDelayTimer->setSingleShot(true);
-    m_adjustDelayTimer->setInterval(100);
-    m_adjustDelayTimer->start();
-
-    m_resetOperationTimer = new QTimer(this);
-    m_resetTimeout = ResetOperationTimeLimit;
-
-    // Note: Using normal method cannot translate this string
-    const char* NoopTips = QT_TRANSLATE_NOOP(
-                "RotateDialog",
-                "Left click to rotate, right click to restore and exit, press Ctrl+S to save.\nIf no operation, the display will be restored after %1s.");
-    m_tips = QApplication::translate("RotateDialog", NoopTips);
-
-    m_resetOperationTimer->setInterval(1000);
-    connect(m_resetOperationTimer, &QTimer::timeout, this, [=] {
-        m_resetTimeout--;
-        update();
-        if (m_resetTimeout < 1) {
+    m_primary = primary;
+    m_current = primary->rotate();
+    m_rotations = primary->rotateList();
+    for (auto *target : targets) {
+        if (!target->enabled())
+            continue;
+        m_originals.append({target, target->rotate()});
+        connect(target, &QObject::destroyed, this, &QDialog::reject);
+        const auto supported = target->rotateList();
+        m_rotations.removeIf([&supported](quint16 value) { return !supported.contains(value); });
+    }
+    // This transaction must not consume the enclosing settings snapshot.
+    connect(this, &QDialog::rejected, this, [this] {
+        if (!m_timer.isActive())
+            return;
+        m_timer.stop();
+        for (const auto &original : std::as_const(m_originals))
+            if (original.monitor)
+                Q_EMIT requestRotate(original.monitor, original.rotation);
+    });
+    connect(this, &QDialog::accepted, &m_timer, &QTimer::stop);
+    m_tips = QCoreApplication::translate("RotateDialog",
+        "Left click to rotate, right click to restore and exit, press Ctrl+S to save.\nIf no operation, the display will be restored after %1s.");
+    m_timer.setInterval(1000);
+    m_timer.setTimerType(Qt::PreciseTimer);
+    connect(&m_timer, &QTimer::timeout, this, [this] {
+        if (--m_remaining == 0)
             reject();
-        }
+        else
+            repaintSurfaces();
     });
 
+    auto message = QDBusMessage::createMethodCall(QStringLiteral("com.deepin.daemon.InputDevices"),
+        QStringLiteral("/com/deepin/daemon/InputDevice/Mouse"), QStringLiteral("org.freedesktop.DBus.Properties"),
+        QStringLiteral("Get"));
+    message << QStringLiteral("com.deepin.daemon.InputDevice.Mouse") << QStringLiteral("LeftHanded");
+    message.setAutoStartService(false);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message, 1000), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        QDBusPendingReply<QDBusVariant> reply = *watcher;
+        if (reply.isValid())
+            m_leftHanded = reply.value().variant().toBool();
+        watcher->deleteLater();
+    });
 }
 
-RotateDialog::~RotateDialog()
+void RotateDialog::captureGxdeSnapshot(const QFuture<QList<GxdeScreen::Output>> &snapshot)
 {
-    qApp->restoreOverrideCursor();
+    m_loading = true;
+    connect(this, &QDialog::finished, this, [this] { m_loading = false; });
+    auto *watcher = new QFutureWatcher<QList<GxdeScreen::Output>>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        if (!m_loading)
+            return;
+        const auto outputs = watcher->result();
+        for (auto &original : m_originals) {
+            const auto output = std::find_if(outputs.cbegin(), outputs.cend(), [&original](const auto &item) {
+                return original.monitor && item.enabled && item.name == original.monitor->name();
+            });
+            // Never preview an output whose orientation cannot be restored.
+            if (output == outputs.cend() || output->transform < 0 || output->transform > 3) {
+                reject();
+                return;
+            }
+            original.rotation = GxdeScreen::transformToRotation(output->transform);
+            if (original.monitor == m_primary)
+                m_current = original.rotation;
+        }
+        m_loading = false;
+        if (m_pendingSteps)
+            rotate();
+        if (m_savePending)
+            accept();
+    });
+    watcher->setFuture(snapshot);
+}
+
+void RotateDialog::showEvent(QShowEvent *event)
+{
+    ScreenOverlay::showEvent(event);
+    if (QGuiApplication::platformName() == QStringLiteral("xcb"))
+        grabKeyboard();
 }
 
 void RotateDialog::keyPressEvent(QKeyEvent *event)
 {
-    if (event->key() == Qt::Key_Escape) {
+    if (event->key() == Qt::Key_Escape)
         reject();
-        return;
-    }
-
-    // another implementation
-//    if (event->modifiers() == Qt::ControlModifier
-//            && event->key() == Qt::Key_S) {
-//        accept();
-//    }
-
-    if (event->matches(QKeySequence::StandardKey::Save)) {
-        accept();
+    else if (event->matches(QKeySequence::Save)) {
+        if (m_loading && m_pendingSteps)
+            m_savePending = true;
+        else
+            accept();
     }
 }
 
-void RotateDialog::mouseReleaseEvent(QMouseEvent *e)
+void RotateDialog::mouseReleaseEvent(QMouseEvent *event)
 {
-    e->accept();
-
-    switch (e->button())
-    {
-    case Qt::RightButton:   reject();       break;
-    case Qt::LeftButton: {
+    if (event->button() == Qt::RightButton)
+        reject();
+    else if (event->button() == Qt::LeftButton)
         rotate();
-        m_changed = true;
-        break;
-    }
-    default:;
-    }
-}
-
-void RotateDialog::mouseMoveEvent(QMouseEvent *e)
-{
-    QDialog::mouseMoveEvent(e);
-
-    QCursor::setPos(rect().center() + pos());
-}
-
-void RotateDialog::leaveEvent(QEvent *e)
-{
-    QDialog::leaveEvent(e);
-
-    QCursor::setPos(rect().center() + pos());
-}
-
-void RotateDialog::paintEvent(QPaintEvent *e)
-{
-    QDialog::paintEvent(e);
-
-    QString tips = m_tips.arg(m_resetTimeout);
-    if (!m_changed) {
-        tips = tips.split("\n").first();
-    }
-
-    int margin = 100;
-
-    QPainter painter(this);
-    if (m_wmHelper->hasComposite())
-    {
-        painter.fillRect(rect(), QColor(0, 0, 0, 255 * .6));
-        painter.setPen(Qt::white);
-    }
-    else
-    {
-        margin = 60;
-
-        painter.fillRect(rect(), Qt::white);
-        painter.setPen(Qt::black);
-    }
-
-    QRect destHRect(0, 0, width(), margin);
-    QRect destVRect(0, 0, height(), margin);
-
-    // bottom
-    painter.translate(0, height() - margin);
-    painter.drawText(destHRect, Qt::AlignHCenter, tips);
-    painter.resetTransform();
-
-    // left
-    painter.rotate(90);
-    painter.translate(0, -margin);
-    painter.drawText(destVRect, Qt::AlignHCenter, tips);
-    painter.resetTransform();
-
-    // top
-    painter.rotate(180);
-    painter.translate(-width(), -margin);
-    painter.drawText(destHRect, Qt::AlignHCenter, tips);
-    painter.resetTransform();
-
-    // right
-    painter.rotate(270);
-    painter.translate(-height(), width() - margin);
-    painter.drawText(destVRect, Qt::AlignHCenter, tips);
-    painter.resetTransform();
-}
-
-void RotateDialog::showEvent(QShowEvent *e)
-{
-    QDialog::showEvent(e);
-
-    QTimer::singleShot(1, this, &RotateDialog::grabKeyboard);
 }
 
 void RotateDialog::rotate()
 {
-    Monitor *mon = m_mon ? m_mon : m_model->primaryMonitor();
-    Q_ASSERT(mon);
-
-    const auto rotates = mon->rotateList();
-    const auto rotate = mon->rotate();
-    const int s = rotates.size();
-
-    Q_ASSERT(rotates.contains(rotate));
-
-    const quint16 nextValue = m_mouseLeftHand
-            ? rotates[(rotates.indexOf(rotate) - 1 + s) % s]
-            : rotates[(rotates.indexOf(rotate) + 1) % s];
-
-    if (m_mon)
-        Q_EMIT requestRotate(m_mon, nextValue);
+    if (m_originals.isEmpty() || m_rotations.isEmpty())
+        return;
+    if (m_loading) {
+        if (!m_savePending)
+            ++m_pendingSteps;
+        return;
+    }
+    const int count = m_rotations.size();
+    const int index = m_rotations.indexOf(m_current);
+    const int steps = m_pendingSteps ? std::exchange(m_pendingSteps, 0) % count : 1;
+    m_current = m_rotations.at((index + count + (m_leftHanded ? -steps : steps)) % count);
+    m_remaining = 15;
+    m_timer.start();
+    if (m_all)
+        Q_EMIT requestRotateAll(m_current);
     else
-        Q_EMIT requestRotateAll(nextValue);
-
-    m_resetTimeout = ResetOperationTimeLimit;
-    m_resetOperationTimer->start();
-    update();
+        Q_EMIT requestRotate(m_originals.first().monitor, m_current);
+    repaintSurfaces();
 }
 
-void RotateDialog::adjustGemotry()
+void RotateDialog::repaintSurfaces()
 {
-    const bool composite = m_wmHelper->hasComposite();
-    const qreal ratio = devicePixelRatioF();
+    for (auto *surface : std::as_const(m_surfaces))
+        surface->update();
+}
 
-    if (composite)
-    {
-        if (m_mon)
-        {
-            setFixedWidth(m_mon->w() / ratio);
-            setFixedHeight(m_mon->h() / ratio);
-            move(m_mon->x(), m_mon->y());
-        } else {
-            setFixedWidth(m_model->screenWidth());
-            setFixedHeight(m_model->screenHeight());
-            move(0, 0);
-        }
-    } else {
-        setFixedWidth(500);
-        setFixedHeight(500);
-
-        if (m_mon) {
-            QRectF r(rect());
-            r.moveCenter(m_mon->rect().center() / ratio);
-            setGeometry(r.toRect());
-        }
-        else
-            move((m_model->screenWidth() - width()) / 2, m_model->screenHeight() - height() / 2);
+void RotateDialog::paintOverlay(QPainter &painter, QWidget *surface)
+{
+    painter.fillRect(surface->rect(), QColor(0, 0, 0, 153));
+    painter.setPen(Qt::white);
+    QString tips = m_tips.arg(m_remaining);
+    if (!m_timer.isActive())
+        tips = tips.section('\n', 0, 0);
+    const int w = surface->width();
+    const int h = surface->height();
+    painter.translate(w / 2, h / 2);
+    for (int edge = 0; edge < 4; ++edge) {
+        const int length = edge % 2 ? h : w;
+        const int depth = edge % 2 ? w : h;
+        painter.drawText(QRect(-length / 2 + 40, depth / 2 - 100, length - 80, 90),
+                         Qt::AlignCenter | Qt::TextWordWrap, tips);
+        painter.rotate(90);
     }
-
-    QCursor::setPos(geometry().center());
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(255, 255, 255, 210));
+    painter.drawRoundedRect(QRect(-70, -70, 140, 140), 10, 10);
+    static const QIcon icon(QStringLiteral(":/display/themes/common/icon/rotate.svg"));
+    icon.paint(&painter, QRect(-32, -32, 64, 64));
 }

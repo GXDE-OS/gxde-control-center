@@ -26,110 +26,49 @@
 #include "recognizedialog.h"
 #include "displaymodel.h"
 
-#include <QTimer>
-#include <QPainter>
 #include <QPainterPath>
-#include <QScreen>
-#include <QApplication>
+#include <QTimer>
 
 using namespace dcc::display;
 
-const int AUTOHIDE_DELAY = 1000 * 5;
-
 RecognizeDialog::RecognizeDialog(DisplayModel *model, QWidget *parent)
-    : QDialog(parent),
-
-      m_model(model)
+    : ScreenOverlay(parent)
 {
-    connect(m_model, &DisplayModel::screenHeightChanged, this, &RecognizeDialog::onScreenRectChanged);
-    connect(m_model, &DisplayModel::screenWidthChanged, this, &RecognizeDialog::onScreenRectChanged);
-
-    setAttribute(Qt::WA_TranslucentBackground);
-    setWindowFlags(Qt::X11BypassWindowManagerHint | Qt::Tool | Qt::WindowStaysOnTopHint);
-    onScreenRectChanged();
-
-    // set auto hide timer
-    QTimer *autoHideTimer = new QTimer(this);
-    autoHideTimer->setInterval(AUTOHIDE_DELAY);
-    connect(autoHideTimer, &QTimer::timeout, this, &RecognizeDialog::accept);
-    autoHideTimer->start();
-}
-
-void RecognizeDialog::paintEvent(QPaintEvent *)
-{
-    QPen p;
-    p.setWidth(1);
-    p.setColor(Qt::black);
-
-    QBrush b;
-    b.setColor(Qt::white);
-    b.setStyle(Qt::SolidPattern);
-
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(p);
-    painter.setBrush(b);
-
-    if (m_model->monitorsIsIntersect())
-    {
-        const QRect intersectRect = QRect(0, 0, m_model->screenWidth(), m_model->screenHeight());
-        QString intersectName = m_model->monitorList().first()->name();
-        for (int i(1); i != m_model->monitorList().size(); ++i)
-            intersectName += "=" + m_model->monitorList()[i]->name();
-
-        paintMonitorMark(painter, intersectRect, intersectName);
-    } else {
-        for (auto mon : m_model->monitorList())
-            paintMonitorMark(painter, mon->rect(), mon->name());
+    QStringList names;
+    for (auto *monitor : model->monitorList()) {
+        if (!monitor->enabled())
+            continue;
+        names.append(monitor->name());
+        if (auto *screen = screenForMonitor(monitor))
+            m_labels.insert(screen, monitor->name());
     }
-}
-
-void RecognizeDialog::onScreenRectChanged()
-{
-    const auto ratio = devicePixelRatioF();
-
-    QRect r(0, 0, m_model->screenWidth(), m_model->screenHeight());
-
-    const QScreen *screen = screenForGeometry(r);
-
-    if (screen) {
-        const QRect screenGeo = screen->geometry();
-        r.moveTopLeft(screenGeo.topLeft() + (r.topLeft() - screenGeo.topLeft()) / ratio);
+    const bool mirrored = model->monitorsIsIntersect();
+    for (auto *screen : QGuiApplication::screens()) {
+        if (mirrored)
+            m_labels.insert(screen, names.join('='));
+        else if (!m_labels.contains(screen))
+            m_labels.insert(screen, screen->name());
+        cover(screen, false);
     }
-
-    setGeometry(r);
-
-    update();
+    QTimer::singleShot(5000, this, &QDialog::accept);
 }
 
-void RecognizeDialog::paintMonitorMark(QPainter &painter, const QRect &rect, const QString &name)
+void RecognizeDialog::paintOverlay(QPainter &painter, QWidget *surface)
 {
-    const qreal ratio = devicePixelRatioF();
-    const QRect r(rect.topLeft() / ratio, rect.size() / ratio);
-    const int fontSize = r.height() / 5;
-    QFont font;
-    font.setPixelSize(fontSize);
-    const QFontMetrics fm(font);
-    const int x = r.center().x() - fm.horizontalAdvance(name) / 2;
-    const int y = r.center().y() + fm.height() / 4;
-
+    const QString name = m_labels.value(surface->screen());
+    QFont font = surface->font();
+    font.setPixelSize(qMax(1, surface->height() / 5));
     QPainterPath path;
-    path.addText(x, y, font, name);
+    path.addText(0, 0, font, name);
+    const QRectF bounds = path.boundingRect();
+    if (bounds.isEmpty())
+        return;
+    const qreal scale = qMin(1.0, surface->width() * 0.9 / bounds.width());
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.translate(surface->rect().center());
+    painter.scale(scale, scale);
+    painter.translate(-bounds.center());
+    painter.setPen(Qt::black);
+    painter.setBrush(Qt::white);
     painter.drawPath(path);
-}
-
-const QScreen *RecognizeDialog::screenForGeometry(const QRect &rect) const
-{
-    const qreal ratio = qApp->devicePixelRatio();
-
-    for (const auto *s : qApp->screens())
-    {
-        const QRect &g(s->geometry());
-        const QRect realRect(g.topLeft() / ratio, g.size());
-
-        if (realRect.contains(rect.center()))
-            return s;
-    }
-
-    return nullptr;
 }

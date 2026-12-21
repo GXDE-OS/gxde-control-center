@@ -505,6 +505,7 @@ set(DISPLAY_FILES
                 modules/display/resolutiondetailpage.h
                 modules/display/rotatedialog.cpp
                 modules/display/rotatedialog.h
+                modules/display/screenoverlay.h
                 modules/display/settingslistwidget.cpp
                 modules/display/settingslistwidget.h
                 modules/display/settingsoptionitem.cpp

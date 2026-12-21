@@ -23,40 +23,22 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef RECOGNIZEDIALOG_H
-#define RECOGNIZEDIALOG_H
+#pragma once
 
-#include <QDialog>
+#include "screenoverlay.h"
 
-namespace dcc {
+namespace dcc::display {
 
-namespace display {
-
-class Monitor;
 class DisplayModel;
-class RecognizeDialog : public QDialog
+class RecognizeDialog : public ScreenOverlay
 {
     Q_OBJECT
-
 public:
-    explicit RecognizeDialog(DisplayModel *model, QWidget *parent = 0);
-
-protected:
-    void paintEvent(QPaintEvent *);
-
-private Q_SLOTS:
-    void onScreenRectChanged();
+    explicit RecognizeDialog(DisplayModel *model, QWidget *parent = nullptr);
 
 private:
-    void paintMonitorMark(QPainter &painter, const QRect &rect, const QString &name);
-    const QScreen *screenForGeometry(const QRect &rect) const;
-
-private:
-    DisplayModel *m_model;
+    void paintOverlay(QPainter &painter, QWidget *surface) override;
+    QHash<QScreen *, QString> m_labels;
 };
 
-} // namespace display
-
-} // namespace dcc
-
-#endif // RECOGNIZEDIALOG_H
+} // namespace dcc::display

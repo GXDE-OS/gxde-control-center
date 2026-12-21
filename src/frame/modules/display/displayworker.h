@@ -67,6 +67,7 @@ public:
     ~DisplayWorker();
 
     void active();
+    bool usesGxdeOutputs() const { return m_isGxde; }
     int currentMonitorModeId(Monitor* monitor) const;
     OutputModeState currentOutputMode(Monitor* monitor) const;
     bool restoreOutputMode(Monitor* monitor, const OutputModeState& state);
@@ -79,7 +80,7 @@ public:
     Q_INVOKABLE bool colorTemperatureAvailable() const;
     Q_INVOKABLE void setColorTemperatureFor(QObject *monitor, int kelvin);
     Q_INVOKABLE void setScalingFor(QObject *monitor, double scaling);
-    // Modes of the first monitor: [{mode, width, height, refresh,
+    // Modes of the active primary monitor: [{mode, width, height, refresh,
     // preferred, current}], like ResolutionDetailPage.
     Q_INVOKABLE QVariantList resolutionOptions() const;
     // Auto brightness from com.deepin.daemon.Power. Off when the
