@@ -4298,6 +4298,12 @@ X11 与 Wayland 的 VNC 设置相互独立，不可通用。</translation>
         <translation>选择鼠标样式</translation>
     </message>
     <message>
+        <location filename="../src/frame/modules/personalization/module/gxdm/gxdmwidget.cpp" line="127"/>
+        <location filename="../src/quick/qml/modules/personalization/GxdmPage.qml" line="53"/>
+        <source>The welcome screen only shows static images and does not rotate wallpapers before login. If the lock screen uses a video, a static fallback image is shown.</source>
+        <translation>欢迎界面仅显示静态图片，登录前不会轮换壁纸；锁屏使用视频时，这里显示静态回退图。</translation>
+    </message>
+    <message>
         <source>Lock screen manager</source>
         <translation type="vanished">锁屏管理器</translation>
     </message>
@@ -4320,7 +4326,7 @@ X11 与 Wayland 的 VNC 设置相互独立，不可通用。</translation>
         <translation>除非您知道自己在做什么，否则不要操作以下设置</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxdm/gxdmwidget.cpp" line="129"/>
+        <location filename="../src/frame/modules/personalization/module/gxdm/gxdmwidget.cpp" line="133"/>
         <source>Display manager</source>
         <translation>显示管理器</translation>
     </message>
@@ -4328,68 +4334,76 @@ X11 与 Wayland 的 VNC 设置相互独立，不可通用。</translation>
 <context>
     <name>dcc::personalization::GxlockWidget</name>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="100"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="101"/>
         <source>Lock screen style</source>
         <translation>锁屏样式</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="101"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="102"/>
         <source>Classic</source>
         <translation>经典</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="104"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="105"/>
         <source>Modern</source>
         <translation>现代</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="114"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="145"/>
+        <location filename="../src/quick/qml/modules/personalization/GxlockPage.qml" line="69"/>
+        <source>Lock screen wallpaper supports static images and dynamic videos.</source>
+        <translation>锁屏壁纸支持静态图片和动态视频。</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="115"/>
         <source>Lock screen wallpaper (current user)</source>
         <translation>锁屏壁纸（当前用户）</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="115"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="116"/>
         <source>Choose lock screen wallpaper</source>
         <translation>选择锁屏壁纸</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="116"/>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="125"/>
-        <source>Images (*.png *.jpg *.jpeg *.bmp)</source>
-        <translation>图片 (*.png *.jpg *.jpeg *.bmp)</translation>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="117"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="126"/>
+        <location filename="../src/quick/qml/modules/personalization/GxlockPage.qml" line="78"/>
+        <location filename="../src/quick/qml/modules/personalization/GxlockPage.qml" line="97"/>
+        <source>Images and videos (*.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp4 *.mkv *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.wmv *.flv *.ts *.3gp *.ogv)</source>
+        <translation>图片和视频 (*.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp4 *.mkv *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.wmv *.flv *.ts *.3gp *.ogv)</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="119"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="120"/>
         <source>Restore default lock screen wallpaper</source>
         <translation>恢复默认锁屏壁纸</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="122"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="123"/>
         <source>Lock screen wallpaper (global)</source>
         <translation>锁屏壁纸（全局）</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="124"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="125"/>
         <source>Change wallpaper</source>
         <translation>修改壁纸</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="128"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="129"/>
         <source>Restore default wallpaper</source>
         <translation>恢复默认壁纸</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="132"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="133"/>
         <source>Lock screen mouse cursor (global)</source>
         <translation>锁屏鼠标指针（全局）</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="134"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="135"/>
         <source>Select mouse cursor</source>
         <translation>选择鼠标样式</translation>
     </message>
     <message>
-        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="147"/>
+        <location filename="../src/frame/modules/personalization/module/gxlock/gxlockwidget.cpp" line="152"/>
         <source>Lock screen</source>
         <translation>锁屏</translation>
     </message>

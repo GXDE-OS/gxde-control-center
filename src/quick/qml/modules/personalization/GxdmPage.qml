@@ -42,10 +42,15 @@ SubPage {
 
         NextPageItem {
             title: page.tr("Restore default wallpaper")
-            // Single user follows their lock screen wallpaper, many users
-            // get the default login wallpaper.
+            // Single user gets the static image of their lock screen
+            // wallpaper (a static fallback image for a lock screen video),
+            // many users get the default login wallpaper.
             onClicked: page.dm("ClearWallpaper")
         }
+    }
+
+    TipsLabel {
+        text: qsTranslate("dcc::personalization::GxdmWidget", "The welcome screen only shows static images and does not rotate wallpapers before login. If the lock screen uses a video, a static fallback image is shown.")
     }
 
     SettingsGroup {

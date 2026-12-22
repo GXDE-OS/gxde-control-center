@@ -18,6 +18,7 @@
 #include "gxlockwidget.h"
 
 #include "widgets/filechoosewidget.h"
+#include "widgets/labels/tipslabel.h"
 #include "widgets/nextpagewidget.h"
 #include "widgets/optionitem.h"
 #include "widgets/settingsgroup.h"
@@ -113,7 +114,7 @@ GxlockWidget::GxlockWidget(QWidget *parent)
     auto *userGroup =
         new SettingsGroup(tr("Lock screen wallpaper (current user)"));
     m_userWallpaper->setTitle(tr("Choose lock screen wallpaper"));
-    m_userWallpaper->setType(tr("Images (*.png *.jpg *.jpeg *.bmp)"));
+    m_userWallpaper->setType(tr("Images and videos (*.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp4 *.mkv *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.wmv *.flv *.ts *.3gp *.ogv)"));
     userGroup->appendItem(m_userWallpaper);
     auto *userDefault = new NextPageWidget;
     userDefault->setTitle(tr("Restore default lock screen wallpaper"));
@@ -122,7 +123,7 @@ GxlockWidget::GxlockWidget(QWidget *parent)
     auto *globalGroup = new SettingsGroup(tr("Lock screen wallpaper (global)"));
     auto *globalWallpaper = new FileChooseWidget;
     globalWallpaper->setTitle(tr("Change wallpaper"));
-    globalWallpaper->setType(tr("Images (*.png *.jpg *.jpeg *.bmp)"));
+    globalWallpaper->setType(tr("Images and videos (*.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp4 *.mkv *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.wmv *.flv *.ts *.3gp *.ogv)"));
     globalGroup->appendItem(globalWallpaper);
     auto *globalDefault = new NextPageWidget;
     globalDefault->setTitle(tr("Restore default wallpaper"));
@@ -139,6 +140,10 @@ GxlockWidget::GxlockWidget(QWidget *parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(10);
     layout->addWidget(styleGroup);
+    auto *wallpaperTip = new TipsLabel;
+    wallpaperTip->setWordWrap(true);
+    wallpaperTip->setText(tr("Lock screen wallpaper supports static images and dynamic videos."));
+    layout->addWidget(wallpaperTip);
     layout->addWidget(userGroup);
     layout->addWidget(globalGroup);
     layout->addWidget(cursorGroup);

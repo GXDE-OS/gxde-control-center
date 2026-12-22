@@ -65,13 +65,17 @@ SubPage {
         }
     }
 
+    TipsLabel {
+        text: qsTranslate("dcc::personalization::GxlockWidget", "Lock screen wallpaper supports static images and dynamic videos.")
+    }
+
     SettingsGroup {
         title: page.tr("Lock screen wallpaper (current user)")
 
         FileChooseItem {
             title: page.tr("Choose lock screen wallpaper")
             path: page.userWallpaper
-            nameFilters: [page.tr("Images (*.png *.jpg *.jpeg *.bmp)")]
+            nameFilters: [qsTranslate("dcc::personalization::GxlockWidget", "Images and videos (*.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp4 *.mkv *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.wmv *.flv *.ts *.3gp *.ogv)")]
             host: page.host
             onChosen: path => page.lockOk("SetLockWallpaperOverride", [path], "s")
         }
@@ -90,7 +94,7 @@ SubPage {
 
         FileChooseItem {
             title: page.tr("Change wallpaper")
-            nameFilters: [page.tr("Images (*.png *.jpg *.jpeg *.bmp)")]
+            nameFilters: [qsTranslate("dcc::personalization::GxlockWidget", "Images and videos (*.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp4 *.mkv *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.wmv *.flv *.ts *.3gp *.ogv)")]
             host: page.host
             onChosen: path => page.lockOk("SetWallpaper", [path], "s")
         }

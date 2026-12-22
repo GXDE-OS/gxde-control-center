@@ -122,6 +122,10 @@ GxdmWidget::GxdmWidget(QWidget *parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(10);
     layout->addWidget(loginGroup);
+    auto *wallpaperTip = new TipsLabel;
+    wallpaperTip->setWordWrap(true);
+    wallpaperTip->setText(tr("The welcome screen only shows static images and does not rotate wallpapers before login. If the lock screen uses a video, a static fallback image is shown."));
+    layout->addWidget(wallpaperTip);
     layout->addWidget(cursorGroup);
     layout->addWidget(expGroup);
     layout->addStretch();
@@ -133,7 +137,8 @@ GxdmWidget::GxdmWidget(QWidget *parent)
         &GxdmWidget::onWallpaperChanged);
     connect(defaultWallpaper, &NextPageWidget::clicked, this, [this] {
         // 清空自定义壁纸，回到默认行为：
-        // 单用户跟随其锁屏壁纸，多用户使用默认登录壁纸
+        // 单用户使用其锁屏壁纸的静态图片（锁屏为视频时为静态回退图），
+        // 多用户使用默认登录壁纸
         call(m_displayManagerIface, QStringLiteral("ClearWallpaper"));
     });
     connect(cursorThemes, &NextPageWidget::clicked, this,
