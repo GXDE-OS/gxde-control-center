@@ -1,3 +1,13 @@
+gxde-control-center (6.1.29) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 锁屏设置页的当前用户和全局锁屏壁纸均允许选择静态图片或动态视频，并补充
+    锁屏视频壁纸说明
+  * 显示管理器页继续只允许静态图片，说明登录界面不播放视频、登录前不轮换壁纸，
+    锁屏使用视频时显示静态回退图
+
+ -- shenmo <shenmo@spark-app.store>  Tue, 22 Dec 2026 20:22:08 +0800
+
 gxde-control-center (6.1.28) UNRELEASED; urgency=medium
 
   [ shenmo ]
