@@ -873,6 +873,26 @@ If no operation, the display will be restored after %1s.</source>
         <source>AD domain settings</source>
         <translation>AD域设置</translation>
     </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/accountsworker.cpp" line="213"/>
+        <source>Invalid image</source>
+        <translation>无效的图片</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/accountsworker.cpp" line="214"/>
+        <source>The selected file is not a supported image.</source>
+        <translation>所选文件不是受支持的图片。</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/accountsworker.cpp" line="229"/>
+        <source>Unable to save avatar</source>
+        <translation>无法保存头像</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/accountsworker.cpp" line="230"/>
+        <source>The cropped avatar could not be saved.</source>
+        <translation>无法保存裁剪后的头像。</translation>
+    </message>
 </context>
 <context>
     <name>dcc::accounts::AddFingerPage</name>
@@ -910,6 +930,38 @@ If no operation, the display will be restored after %1s.</source>
         <location filename="../src/frame/modules/accounts/addfingerpage.cpp" line="120"/>
         <source>Added successfully</source>
         <translation>成功添加指纹</translation>
+    </message>
+</context>
+<context>
+    <name>dcc::accounts::AvatarCropCanvas</name>
+    <message>
+        <location filename="../src/frame/modules/accounts/avatarcropdialog.cpp" line="176"/>
+        <source>The selected file is not a supported image.</source>
+        <translation>所选文件不是受支持的图片。</translation>
+    </message>
+</context>
+<context>
+    <name>dcc::accounts::AvatarCropDialog</name>
+    <message>
+        <location filename="../src/frame/modules/accounts/avatarcropdialog.cpp" line="236"/>
+        <location filename="../src/frame/modules/accounts/avatarcropdialog.cpp" line="241"/>
+        <source>Crop Avatar</source>
+        <translation>裁剪头像</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/avatarcropdialog.cpp" line="247"/>
+        <source>Drag to move, scroll to zoom</source>
+        <translation>拖动可移动，滚轮可缩放</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/avatarcropdialog.cpp" line="248"/>
+        <source>The selected file is not a supported image.</source>
+        <translation>所选文件不是受支持的图片。</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/accounts/avatarcropdialog.cpp" line="253"/>
+        <source>Zoom</source>
+        <translation>缩放</translation>
     </message>
 </context>
 <context>

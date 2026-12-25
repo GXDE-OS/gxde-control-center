@@ -337,6 +337,8 @@ set(ACCOUNTS_FILES
                 modules/accounts/avatardel.h
                 modules/accounts/avatarwidget.cpp
                 modules/accounts/avatarwidget.h
+                modules/accounts/avatarcropdialog.cpp
+                modules/accounts/avatarcropdialog.h
                 modules/accounts/createpage.cpp
                 modules/accounts/createpage.h
                 modules/accounts/fingermodel.cpp

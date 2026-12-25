@@ -1,3 +1,17 @@
+gxde-control-center (6.1.30) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 更新模块：aptss 不在 PATH 中时也能发现 spark-store 自带的 aptss
+  * 修复旧版 aptss / aria2 回退进度行被过滤导致完全没有下载进度的问题
+  * 普通 apt 也通过 PTY 运行并解析终端进度；下载进度条直接使用 aptss 自身
+    的百分比，消息同时显示百分比与速度；安装阶段不让进度回退；控制中心
+    缓冲不完整行并移除百分号正则回退，避免进度被二次覆盖或来回跳
+  * 头像：选择自定义头像时支持拖动、滚轮/滑块缩放裁剪，并输出方形头像
+  * 允许删除正在使用的自定义头像（先切回标准头像再删除），并限制控制中心
+    只能删除自定义头像；补充简繁中文翻译
+
+ -- shenmo <shenmo@spark-app.store>  Fri, 25 Dec 2026 22:17:48 +0800
+
 gxde-control-center (6.1.29) UNRELEASED; urgency=medium
 
   [ shenmo ]

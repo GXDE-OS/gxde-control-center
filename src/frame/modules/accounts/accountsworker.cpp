@@ -25,9 +25,16 @@
 
 #include "accountsworker.h"
 #include "user.h"
+#include "avatarcropdialog.h"
 
 #include <QFileDialog>
 #include <QFile>
+#include <QFileInfo>
+#include <QApplication>
+#include <QMessageBox>
+#include <QPointer>
+#include <QUrl>
+#include <QUuid>
 #include <QDBusConnectionInterface>
 #include <QDir>
 #include <QtConcurrent>
@@ -50,6 +57,31 @@ const QString DisplayManagerService("org.freedesktop.DisplayManager");
 const QString GxdmService("top.gxde.DisplayManager");
 const QString GxdmConfig("/etc/gxdm.conf");
 const QString GxdmHelper("/usr/lib/gxde-control-center/gxde-control-center-gxdm-autologin-helper");
+const QString CustomAvatarPrefix("/var/lib/AccountsService/icons/local/");
+
+static bool isCustomAvatarUri(const QString &iconPath)
+{
+    const QUrl url(iconPath);
+    if (!url.isLocalFile())
+        return false;
+
+    return QDir::cleanPath(url.toLocalFile()).startsWith(CustomAvatarPrefix);
+}
+
+static bool sameAvatarUri(const QString &lhs, const QString &rhs)
+{
+    if (lhs == rhs)
+        return true;
+
+    const QUrl left(lhs);
+    const QUrl right(rhs);
+    if (left.isLocalFile() && right.isLocalFile()) {
+        return QDir::cleanPath(QFileInfo(left.toLocalFile()).absoluteFilePath())
+            == QDir::cleanPath(QFileInfo(right.toLocalFile()).absoluteFilePath());
+    }
+
+    return left == right;
+}
 
 void readGxdmConfigUser(const QString &path, QString *autoLoginUser)
 {
@@ -160,6 +192,8 @@ void AccountsWorker::addNewAvatar(User *user)
     Q_EMIT requestFrameAutoHide(false);
     QFileDialog fd;
     fd.setNameFilter(tr("Images") + "(*.png *.bmp *.jpg *.jpeg)");
+    fd.setFileMode(QFileDialog::ExistingFile);
+    fd.setAcceptMode(QFileDialog::AcceptOpen);
 
     QStringList directory = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
     if (!directory.isEmpty())
@@ -169,8 +203,39 @@ void AccountsWorker::addNewAvatar(User *user)
         if (fd.exec() != QFileDialog::Accepted)
             break;
 
-        const QString file = fd.selectedFiles().first();
-        userInter->SetIconFile(file).waitForFinished();
+        const QStringList selected = fd.selectedFiles();
+        if (selected.isEmpty())
+            break;
+
+        AvatarCropDialog crop(selected.first(), QApplication::activeWindow());
+        if (!crop.isValid()) {
+            QMessageBox::warning(QApplication::activeWindow(),
+                                 tr("Invalid image"),
+                                 tr("The selected file is not a supported image."));
+            break;
+        }
+        if (crop.exec() != QDialog::Accepted)
+            break;
+
+        const QImage image = crop.croppedImage();
+        if (image.isNull())
+            break;
+
+        const QString tempPath = QDir::temp().filePath(
+            QStringLiteral("gxde-control-center-avatar-%1.png")
+                .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
+        if (!image.save(tempPath, "PNG")) {
+            QMessageBox::warning(QApplication::activeWindow(),
+                                 tr("Unable to save avatar"),
+                                 tr("The cropped avatar could not be saved."));
+            break;
+        }
+
+        QDBusPendingReply<> reply = userInter->SetIconFile(tempPath);
+        reply.waitForFinished();
+        if (reply.isError())
+            qWarning() << "Failed to set user avatar:" << reply.error().message();
+        QFile::remove(tempPath);
     } while (false);
 
     QTimer::singleShot(100, this, [=] { Q_EMIT requestFrameAutoHide(true); });
@@ -294,7 +359,62 @@ void AccountsWorker::deleteUserIcon(User *user, const QString &iconPath)
     AccountsUser *userInter = m_userInters[user];
     Q_ASSERT(userInter);
 
-    userInter->DeleteIconFile(iconPath);
+    // Only custom avatars may be removed; standard avatars are shared system
+    // files and must not be deleted from the control center.
+    if (!isCustomAvatarUri(iconPath)) {
+        qWarning() << "Refusing to delete a non-custom avatar:" << iconPath;
+        return;
+    }
+
+    // The custom avatar also serves as the current avatar after it was picked.
+    // Deleting it while in use would leave the account pointing at a missing
+    // file, so switch to a standard avatar first and remove the custom record
+    // afterwards. This lets the user delete the avatar they just selected
+    // without having to pick another avatar first.
+    if (sameAvatarUri(iconPath, user->currentAvatar())) {
+        QString fallback;
+        const QStringList icons = userInter->iconList();
+        for (const QString &avatar : icons) {
+            if (!sameAvatarUri(avatar, iconPath) && !isCustomAvatarUri(avatar)) {
+                fallback = avatar;
+                break;
+            }
+        }
+
+        if (fallback.isEmpty()) {
+            qWarning() << "No replacement avatar available before deleting:" << iconPath;
+            return;
+        }
+
+        const QDBusPendingCall call = userInter->SetIconFile(fallback);
+        QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(call, this);
+        QPointer<AccountsUser> userGuard(userInter);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [call, userGuard, iconPath, watcher]() {
+            if (!userGuard) {
+                watcher->deleteLater();
+                return;
+            }
+            if (call.isError()) {
+                qWarning() << "Failed to switch away from the custom avatar:"
+                           << call.error().message();
+            } else {
+                QDBusPendingReply<> reply = userGuard->DeleteIconFile(iconPath);
+                reply.waitForFinished();
+                if (reply.isError()) {
+                    qWarning() << "Failed to delete the custom avatar:"
+                               << reply.error().message();
+                }
+            }
+            watcher->deleteLater();
+        });
+        return;
+    }
+
+    QDBusPendingReply<> reply = userInter->DeleteIconFile(iconPath);
+    reply.waitForFinished();
+    if (reply.isError()) {
+        qWarning() << "Failed to delete the custom avatar:" << reply.error().message();
+    }
 }
 
 void AccountsWorker::addUser(const QString &userPath)

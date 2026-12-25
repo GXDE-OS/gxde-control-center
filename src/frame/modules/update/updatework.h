@@ -127,6 +127,8 @@ private:
     QString packageDisplayName(const QString &packageName) const;
     void runAptssCheckList();
     void runAptssDownloadSize(const QList<AppUpdateInfo> &infos, const QStringList &packages);
+    void processAptssUpgradeOutput(const QString &line);
+    void drainAptssUpgradeOutput();
     QStringList upgradablePackages() const;
     bool packageUpdatesNeedRestart(const QStringList &packages) const;
     void showRestartReminderIfNeeded(bool restartRequired);
@@ -162,6 +164,7 @@ private:
     const bool m_useApt;
     QString m_aptssStdout;
     QString m_aptssStderr;
+    QString m_aptssStdoutBuffer;
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
     QPointer<PackageKit::Transaction> m_pkTransaction;
     PackageKit::Transaction::Error m_pkError;

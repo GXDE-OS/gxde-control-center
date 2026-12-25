@@ -545,6 +545,7 @@ void UpdateWorker::distUpgradePackages(const QStringList &packages)
     m_model->setUpgradeMessage(tr("Downloading updates..."));
     m_aptssStdout.clear();
     m_aptssStderr.clear();
+    m_aptssStdoutBuffer.clear();
 
 #ifdef DCC_UPDATE_USE_PACKAGEKIT
     if (!m_useApt) {
@@ -603,43 +604,21 @@ void UpdateWorker::distUpgradePackages(const QStringList &packages)
     connect(m_aptssProcess, &QProcess::readyReadStandardOutput, this, [this] {
         const QString output = QString::fromLocal8Bit(m_aptssProcess->readAllStandardOutput());
         m_aptssStdout += output;
-        for (const QString &line : output.split('\n', Qt::SkipEmptyParts)) {
-            if (line.startsWith('#')) {
-                const QString message = line.mid(1).trimmed();
-                if (message == QStringLiteral("Updates installed successfully")) {
-                    m_model->setUpgradeProgress(1);
-                    m_model->setUpgradeMessage(tr("Updates installed successfully"));
-                } else if (message == QStringLiteral("Installing updates from cache...")) {
-                    m_model->setUpgradeMessage(tr("Installing updates from cache..."));
-                } else if (message.startsWith(QStringLiteral("Downloading updates..."))) {
-                    const QString speed = message.mid(QStringLiteral("Downloading updates...").length()).trimmed();
-                    m_model->setUpgradeMessage(speed.isEmpty() ? tr("Downloading updates...") : tr("Downloading updates... %1").arg(speed));
-                } else {
-                    m_model->setUpgradeMessage(message);
-                }
-                continue;
-            }
-
-            bool ok = false;
-            const int progress = line.trimmed().toInt(&ok);
-            if (ok) {
-                m_model->setUpgradeProgress(progress / 100.0);
-            }
-        }
-
-        if (output.contains('%')) {
-            const QRegularExpression rx("(\\d+)%");
-            QRegularExpressionMatch match = rx.match(output);
-            if (match.hasMatch()) {
-                m_model->setUpgradeProgress(match.captured(1).toDouble() / 100.0);
-            }
-        }
+        m_aptssStdoutBuffer += output;
+        drainAptssUpgradeOutput();
     });
     connect(m_aptssProcess, &QProcess::readyReadStandardError, this, [this] {
         m_aptssStderr += QString::fromLocal8Bit(m_aptssProcess->readAllStandardError());
     });
     connect(m_aptssProcess, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished), this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
-        m_aptssStdout += QString::fromLocal8Bit(m_aptssProcess->readAllStandardOutput());
+        const QString tail = QString::fromLocal8Bit(m_aptssProcess->readAllStandardOutput());
+        m_aptssStdout += tail;
+        m_aptssStdoutBuffer += tail;
+        drainAptssUpgradeOutput();
+        if (!m_aptssStdoutBuffer.isEmpty()) {
+            processAptssUpgradeOutput(m_aptssStdoutBuffer);
+            m_aptssStdoutBuffer.clear();
+        }
         m_aptssStderr += QString::fromLocal8Bit(m_aptssProcess->readAllStandardError());
 
         if (exitStatus == QProcess::NormalExit && exitCode == 0) {
@@ -881,8 +860,72 @@ void UpdateWorker::clearAptssProcess()
         return;
     }
 
+    m_aptssStdoutBuffer.clear();
     m_aptssProcess->deleteLater();
     m_aptssProcess = nullptr;
+}
+
+void UpdateWorker::drainAptssUpgradeOutput()
+{
+    int newline = -1;
+    while ((newline = m_aptssStdoutBuffer.indexOf('\n')) >= 0) {
+        const QString line = m_aptssStdoutBuffer.left(newline);
+        m_aptssStdoutBuffer.remove(0, newline + 1);
+        processAptssUpgradeOutput(line);
+    }
+}
+
+void UpdateWorker::processAptssUpgradeOutput(const QString &line)
+{
+    const QString text = line.trimmed();
+    if (text.isEmpty()) {
+        return;
+    }
+
+    // A newer worker may pass the machine-readable progress through directly.
+    const QString progressPrefix = QStringLiteral("#APM_PROGRESS ");
+    if (text.startsWith(progressPrefix)) {
+        const QJsonDocument document = QJsonDocument::fromJson(text.mid(progressPrefix.length()).toUtf8());
+        if (document.isObject()) {
+            const QJsonObject object = document.object();
+            const int rawPercent = object.value(QStringLiteral("percent")).toInt(-1);
+            const QString speed = object.value(QStringLiteral("speed_human")).toString();
+            if (rawPercent >= 0) {
+                const int percent = qBound(0, rawPercent, 100);
+                const QString detail = speed.isEmpty()
+                    ? QStringLiteral("%1%").arg(percent)
+                    : QStringLiteral("%1% %2").arg(percent).arg(speed);
+                m_model->setUpgradeMessage(tr("Downloading updates... %1").arg(detail));
+                if (percent / 100.0 > m_model->upgradeProgress()) {
+                    m_model->setUpgradeProgress(percent / 100.0);
+                }
+            }
+        }
+        return;
+    }
+
+    if (text.startsWith('#')) {
+        const QString message = text.mid(1).trimmed();
+        if (message == QStringLiteral("Updates installed successfully")) {
+            m_model->setUpgradeProgress(1);
+            m_model->setUpgradeMessage(tr("Updates installed successfully"));
+        } else if (message == QStringLiteral("Installing updates from cache...")) {
+            m_model->setUpgradeMessage(tr("Installing updates from cache..."));
+        } else if (message.startsWith(QStringLiteral("Downloading updates..."))) {
+            const QString detail = message.mid(QStringLiteral("Downloading updates...").length()).trimmed();
+            m_model->setUpgradeMessage(detail.isEmpty() ? tr("Downloading updates...") : tr("Downloading updates... %1").arg(detail));
+        } else {
+            m_model->setUpgradeMessage(message);
+        }
+        return;
+    }
+
+    bool ok = false;
+    const int progress = text.toInt(&ok);
+    if (ok && progress >= 0 && progress <= 100
+            && progress / 100.0 > m_model->upgradeProgress()) {
+        m_model->setUpgradeProgress(progress / 100.0);
+    }
 }
 
 #ifdef DCC_UPDATE_USE_PACKAGEKIT

@@ -30,10 +30,10 @@ SubPage {
                 required property string modelData
                 required property int index
                 readonly property bool current: modelData === page.user.currentAvatar
-                // Only the last custom avatar can go, and not while in use.
+                // Only the last custom avatar can go. The worker switches to a
+                // standard avatar first when the custom one is currently in use.
                 readonly property bool deletable: index === page.user.avatars.length - 1
                                                   && modelData.startsWith("file:///var/lib/AccountsService/icons/local")
-                                                  && !current
 
                 width: grid.cell
                 height: 60
@@ -63,10 +63,14 @@ SubPage {
                     }
 
                     TapHandler {
+                        // The delete button is an overlay inside this item. Do
+                        // not also select the avatar while the pointer is on it.
+                        enabled: !deleteHover.hovered
                         onTapped: page.worker.setAvatarFor(page.user, cellItem.modelData)
                     }
 
                     IconButton {
+                        id: deleteButton
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 5
@@ -76,6 +80,10 @@ SubPage {
                         hoverSource: "qrc:/accounts/themes/common/icons/avator_delete_hover.svg"
                         pressSource: "qrc:/accounts/themes/common/icons/avator_delete_press.svg"
                         onClicked: page.worker.deleteAvatarFor(page.user, cellItem.modelData)
+
+                        HoverHandler {
+                            id: deleteHover
+                        }
                     }
                 }
             }

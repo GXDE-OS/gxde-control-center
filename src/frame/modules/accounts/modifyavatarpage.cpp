@@ -102,7 +102,7 @@ void ModifyAvatarPage::updateAvatarList()
         const auto &avatar = avatars.last();
 
         if (avatar.startsWith("file:///var/lib/AccountsService/icons/local"))
-            appendAvatar(avatars.last(), count, currentAvatar == avatars.last(), currentAvatar != avatars.last());
+            appendAvatar(avatars.last(), count, currentAvatar == avatars.last(), true);
         else
             appendAvatar(avatar, count, currentAvatar == avatar);
 
