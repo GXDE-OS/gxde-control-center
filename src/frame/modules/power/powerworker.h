@@ -54,10 +54,14 @@ public Q_SLOTS:
     void setSleepDelayOnBattery(const int delay);
     void setScreenBlackDelayOnPower(const int delay);
     void setScreenBlackDelayOnBattery(const int delay);
+    void setLockDelayOnPower(const int delay);
+    void setLockDelayOnBattery(const int delay);
     void setSleepDelayToModelOnPower(const int delay);
     void setScreenBlackDelayToModelOnPower(const int delay);
+    void setLockDelayToModelOnPower(const int delay);
     void setSleepDelayToModelOnBattery(const int delay);
     void setScreenBlackDelayToModelOnBattery(const int delay);
+    void setLockDelayToModelOnBattery(const int delay);
 
 #ifndef DCC_DISABLE_POWERSAVE
     void setEnablePowerSave(const bool isEnable);

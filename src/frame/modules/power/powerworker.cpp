@@ -42,8 +42,10 @@ PowerWorker::PowerWorker(PowerModel *model, QObject *parent)
     connect(m_powerInter, &PowerInter::LidIsPresentChanged, m_powerModel, &PowerModel::setLidPresent);
     connect(m_powerInter, &PowerInter::LidClosedSleepChanged, m_powerModel, &PowerModel::setSleepOnLidClose);
     connect(m_powerInter, &PowerInter::LinePowerScreenBlackDelayChanged, this, &PowerWorker::setScreenBlackDelayToModelOnPower);
+    connect(m_powerInter, &PowerInter::LinePowerLockDelayChanged, this, &PowerWorker::setLockDelayToModelOnPower);
     connect(m_powerInter, &PowerInter::LinePowerSleepDelayChanged, this, &PowerWorker::setSleepDelayToModelOnPower);
     connect(m_powerInter, &PowerInter::BatteryScreenBlackDelayChanged, this, &PowerWorker::setScreenBlackDelayToModelOnBattery);
+    connect(m_powerInter, &PowerInter::BatteryLockDelayChanged, this, &PowerWorker::setLockDelayToModelOnBattery);
     connect(m_powerInter, &PowerInter::BatterySleepDelayChanged, this, &PowerWorker::setSleepDelayToModelOnBattery);
 #ifndef DCC_DISABLE_POWERSAVE
     connect(m_sysPowerInter, &SysPowerInter::PowerSavingModeAutoChanged, m_powerModel, &PowerModel::setAutoPowerSaveMode);
@@ -64,9 +66,11 @@ void PowerWorker::active()
     m_powerModel->setHaveBettary(m_sysPowerInter->hasBattery());
 
     setScreenBlackDelayToModelOnPower(m_powerInter->linePowerScreenBlackDelay());
+    setLockDelayToModelOnPower(m_powerInter->linePowerLockDelay());
     setSleepDelayToModelOnPower(m_powerInter->linePowerSleepDelay());
 
     setScreenBlackDelayToModelOnBattery(m_powerInter->batteryScreenBlackDelay());
+    setLockDelayToModelOnBattery(m_powerInter->batteryLockDelay());
     setSleepDelayToModelOnBattery(m_powerInter->batterySleepDelay());
 
 #ifndef DCC_DISABLE_POWERSAVE
@@ -115,6 +119,16 @@ void PowerWorker::setScreenBlackDelayOnBattery(const int delay)
     m_powerInter->setBatteryScreenBlackDelay(converToDelayDBus(delay));
 }
 
+void PowerWorker::setLockDelayOnPower(const int delay)
+{
+    m_powerInter->setLinePowerLockDelay(converToDelayDBus(delay));
+}
+
+void PowerWorker::setLockDelayOnBattery(const int delay)
+{
+    m_powerInter->setBatteryLockDelay(converToDelayDBus(delay));
+}
+
 void PowerWorker::setSleepDelayToModelOnPower(const int delay)
 {
     m_powerModel->setSleepDelayOnPower(converToDelayModel(delay));
@@ -125,6 +139,11 @@ void PowerWorker::setScreenBlackDelayToModelOnPower(const int delay)
     m_powerModel->setScreenBlackDelayOnPower(converToDelayModel(delay));
 }
 
+void PowerWorker::setLockDelayToModelOnPower(const int delay)
+{
+    m_powerModel->setLockDelayOnPower(converToDelayModel(delay));
+}
+
 void PowerWorker::setSleepDelayToModelOnBattery(const int delay)
 {
     m_powerModel->setSleepDelayOnBattery(converToDelayModel(delay));
@@ -133,6 +152,11 @@ void PowerWorker::setSleepDelayToModelOnBattery(const int delay)
 void PowerWorker::setScreenBlackDelayToModelOnBattery(const int delay)
 {
     m_powerModel->setScreenBlackDelayOnBattery(converToDelayModel(delay));
+}
+
+void PowerWorker::setLockDelayToModelOnBattery(const int delay)
+{
+    m_powerModel->setLockDelayOnBattery(converToDelayModel(delay));
 }
 
 #ifndef DCC_DISABLE_POWERSAVE

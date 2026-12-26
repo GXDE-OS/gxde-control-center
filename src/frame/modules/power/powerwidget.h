@@ -55,6 +55,8 @@ Q_SIGNALS:
     void requestSetSleepOnLidClosed(const bool sleep) const;
     void requestSetScreenBlackDelayOnPower(const int delay) const;
     void requestSetScreenBlackDelayOnBattery(const int delay) const;
+    void requestSetLockDelayOnPower(const int delay) const;
+    void requestSetLockDelayOnBattery(const int delay) const;
     void requestSetSleepDelayOnPoewr(const int delay) const;
     void requestSetSleepDelayOnBattery(const int delay) const;
 #ifndef DCC_DISABLE_POWERSAVE
@@ -68,6 +70,8 @@ private:
 private Q_SLOTS:
     void setScreenBlackDelayOnPower(const int delay);
     void setScreenBlackDelayOnBattery(const int delay);
+    void setLockDelayOnPower(const int delay);
+    void setLockDelayOnBattery(const int delay);
     void setSleepDelayOnPower(const int delay);
     void setSleepDelayOnBattery(const int delay);
 
@@ -80,6 +84,8 @@ private:
 
     widgets::SettingsGroup *m_sleepTimeoutSettingsOnPower;
     widgets::SettingsGroup *m_sleepTimeoutSettingsOnBattery;
+    widgets::TitledSliderItem *m_lockScreenOnPower;
+    widgets::TitledSliderItem *m_lockScreenOnBattery;
     widgets::TitledSliderItem *m_monitorSleepOnPower;
     widgets::TitledSliderItem *m_computerSleepOnPower;
     widgets::TitledSliderItem *m_monitorSleepOnBattery;

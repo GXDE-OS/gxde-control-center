@@ -4524,6 +4524,14 @@ Power by fantascene-dynamic-wallpaper</source>
         <source>1 Hour</source>
         <translation>۱ ساعت</translation>
     </message>
+    <message>
+        <location filename="../src/frame/modules/power/powerwidget.cpp" line="48"/>
+        <location filename="../src/frame/modules/power/powerwidget.cpp" line="49"/>
+        <location filename="../src/quick/qml/modules/power/PowerPage.qml" line="53"/>
+        <location filename="../src/quick/qml/modules/power/PowerPage.qml" line="88"/>
+        <source>Lock screen after</source>
+        <translation>قفل صفحه بعد</translation>
+    </message>
 </context>
 <context>
     <name>dcc::sound::AdvancedPage</name>

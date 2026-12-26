@@ -62,6 +62,15 @@ void PowerModel::setScreenBlackDelayOnPower(const int screenBlackDelayOnPower)
     }
 }
 
+void PowerModel::setLockDelayOnPower(const int lockDelayOnPower)
+{
+    if (lockDelayOnPower != m_lockDelayOnPower) {
+        m_lockDelayOnPower = lockDelayOnPower;
+
+        Q_EMIT lockDelayChangedOnPower(lockDelayOnPower);
+    }
+}
+
 void PowerModel::setSleepDelayOnPower(const int sleepDelayOnPower)
 {
     if (sleepDelayOnPower != m_sleepDelayOnPower) {
@@ -77,6 +86,15 @@ void PowerModel::setScreenBlackDelayOnBattery(const int screenBlackDelayOnBatter
         m_screenBlackDelayOnBattery = screenBlackDelayOnBattery;
 
         Q_EMIT screenBlackDelayChangedOnBattery(screenBlackDelayOnBattery);
+    }
+}
+
+void PowerModel::setLockDelayOnBattery(const int lockDelayOnBattery)
+{
+    if (lockDelayOnBattery != m_lockDelayOnBattery) {
+        m_lockDelayOnBattery = lockDelayOnBattery;
+
+        Q_EMIT lockDelayChangedOnBattery(lockDelayOnBattery);
     }
 }
 

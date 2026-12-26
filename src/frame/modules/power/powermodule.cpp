@@ -89,6 +89,8 @@ ModuleWidget *PowerModule::moduleWidget()
         connect(m_powerWidget, &PowerWidget::requestSetSleepOnLidClosed, m_powerWorker, &PowerWorker::setSleepOnLidClosed);
         connect(m_powerWidget, &PowerWidget::requestSetScreenBlackDelayOnPower, m_powerWorker, &PowerWorker::setScreenBlackDelayOnPower);
         connect(m_powerWidget, &PowerWidget::requestSetScreenBlackDelayOnBattery, m_powerWorker, &PowerWorker::setScreenBlackDelayOnBattery);
+        connect(m_powerWidget, &PowerWidget::requestSetLockDelayOnPower, m_powerWorker, &PowerWorker::setLockDelayOnPower);
+        connect(m_powerWidget, &PowerWidget::requestSetLockDelayOnBattery, m_powerWorker, &PowerWorker::setLockDelayOnBattery);
         connect(m_powerWidget, &PowerWidget::requestSetSleepDelayOnPoewr, m_powerWorker, &PowerWorker::setSleepDelayOnPower);
         connect(m_powerWidget, &PowerWidget::requestSetSleepDelayOnBattery, m_powerWorker, &PowerWorker::setSleepDelayOnBattery);
 #ifndef DCC_DISABLE_POWERSAVE

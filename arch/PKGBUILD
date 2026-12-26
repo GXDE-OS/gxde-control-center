@@ -1,13 +1,13 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=gxde-control-center
-pkgver=6.1.31
+pkgver=6.1.32
 pkgrel=1
 pkgdesc='Control center for GXDE'
 arch=('x86_64' 'aarch64')
 url="https://github.com/GXDE-OS/gxde-control-center"
 license=('GPL-3.0-or-later')
 
-depends=('gxde-account-faces' 'gxde-deepin-daemon' 'gxde-api' 'xkeyboard-config'
+depends=('gxde-account-faces' 'gxde-deepin-daemon>=4.0.26' 'gxde-api' 'xkeyboard-config'
          'gxde-installer-timezones' 'shadow' 'gxde-top-panel' 'systemd' 'networkmanager-qt'
          'dframework-dbus-qt6' 'gxde-network-utils-qt6' 'garma' 'gxde-app-installer'
          'gxde-app-upgrader' 'gxde-app-uninstaller' 'gxde-shell-tools' 'transhell'

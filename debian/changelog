@@ -1,3 +1,13 @@
+gxde-control-center (6.1.32) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 电源管理新增“锁屏于”时间设置，接通电源和使用电池可分别配置；锁屏与
+    “关闭显示器”“进入待机”独立设置，不再只能通过熄屏触发锁屏
+  * 旧版 QWidget 电源页面同步新增锁屏时间滑块
+  * 新增字符串已同步到全部语言文件，并补充多国语言翻译
+
+ -- shenmo <shenmo@spark-app.store>  Sat, 26 Dec 2026 17:42:00 +0800
+
 gxde-control-center (6.1.31) UNRELEASED; urgency=medium
 
   [ shenmo ]

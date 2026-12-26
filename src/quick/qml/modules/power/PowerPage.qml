@@ -50,6 +50,16 @@ ModulePage {
         title: page.tr("Plugged in")
 
         SliderItem {
+            title: page.tr("Lock screen after")
+            from: 1
+            to: 7
+            annotations: page.annotations
+            value: page.model.lockDelayOnPower
+            valueText: page.delayText(pressed ? sliderValue : value)
+            onMoved: value => page.worker.setLockDelayOnPower(value)
+        }
+
+        SliderItem {
             title: page.tr("Monitor will suspend after")
             from: 1
             to: 7
@@ -73,6 +83,16 @@ ModulePage {
     SettingsGroup {
         title: page.tr("On battery")
         visible: page.model.haveBettary
+
+        SliderItem {
+            title: page.tr("Lock screen after")
+            from: 1
+            to: 7
+            annotations: page.annotations
+            value: page.model.lockDelayOnBattery
+            valueText: page.delayText(pressed ? sliderValue : value)
+            onMoved: value => page.worker.setLockDelayOnBattery(value)
+        }
 
         SliderItem {
             title: page.tr("Monitor will suspend after")

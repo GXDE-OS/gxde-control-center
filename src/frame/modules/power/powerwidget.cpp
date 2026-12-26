@@ -45,6 +45,8 @@ PowerWidget::PowerWidget()
 #endif
     , m_sleepTimeoutSettingsOnPower(new SettingsGroup(tr("Plugged in")))
     , m_sleepTimeoutSettingsOnBattery(new SettingsGroup(tr("On battery")))
+    , m_lockScreenOnPower(new TitledSliderItem(tr("Lock screen after")))
+    , m_lockScreenOnBattery(new TitledSliderItem(tr("Lock screen after")))
     , m_monitorSleepOnPower(new TitledSliderItem(tr("Monitor will suspend after")))
     , m_computerSleepOnPower(new TitledSliderItem(tr("Computer will suspend after")))
     , m_monitorSleepOnBattery(new TitledSliderItem(tr("Monitor will suspend after")))
@@ -59,6 +61,20 @@ PowerWidget::PowerWidget()
 
     QStringList annos;
     annos << "1m" << "5m" << "10m" << "15m" << "30m" << "1h" << tr("Never");
+
+    m_lockScreenOnPower->slider()->setType(DCCSlider::Vernier);
+    m_lockScreenOnPower->slider()->setRange(1, 7);
+    m_lockScreenOnPower->slider()->setTickPosition(QSlider::TicksBelow);
+    m_lockScreenOnPower->slider()->setTickInterval(1);
+    m_lockScreenOnPower->slider()->setPageStep(1);
+    m_lockScreenOnPower->setAnnotations(annos);
+
+    m_lockScreenOnBattery->slider()->setType(DCCSlider::Vernier);
+    m_lockScreenOnBattery->slider()->setRange(1, 7);
+    m_lockScreenOnBattery->slider()->setTickPosition(QSlider::TicksBelow);
+    m_lockScreenOnBattery->slider()->setTickInterval(1);
+    m_lockScreenOnBattery->slider()->setPageStep(1);
+    m_lockScreenOnBattery->setAnnotations(annos);
 
     m_monitorSleepOnPower->slider()->setType(DCCSlider::Vernier);
     m_monitorSleepOnPower->slider()->setRange(1, 7);
@@ -88,9 +104,11 @@ PowerWidget::PowerWidget()
     m_computerSleepOnBattery->slider()->setPageStep(1);
     m_computerSleepOnBattery->setAnnotations(annos);
 
+    m_sleepTimeoutSettingsOnPower->appendItem(m_lockScreenOnPower);
     m_sleepTimeoutSettingsOnPower->appendItem(m_monitorSleepOnPower);
     m_sleepTimeoutSettingsOnPower->appendItem(m_computerSleepOnPower);
 
+    m_sleepTimeoutSettingsOnBattery->appendItem(m_lockScreenOnBattery);
     m_sleepTimeoutSettingsOnBattery->appendItem(m_monitorSleepOnBattery);
     m_sleepTimeoutSettingsOnBattery->appendItem(m_computerSleepOnBattery);
 
@@ -126,6 +144,9 @@ PowerWidget::PowerWidget()
     connect(m_monitorSleepOnPower->slider(), &DCCSlider::valueChanged, this, &PowerWidget::requestSetScreenBlackDelayOnPower);
     connect(m_monitorSleepOnBattery->slider(), &DCCSlider::valueChanged, this, &PowerWidget::requestSetScreenBlackDelayOnBattery);
 
+    connect(m_lockScreenOnPower->slider(), &DCCSlider::valueChanged, this, &PowerWidget::requestSetLockDelayOnPower);
+    connect(m_lockScreenOnBattery->slider(), &DCCSlider::valueChanged, this, &PowerWidget::requestSetLockDelayOnBattery);
+
     connect(m_computerSleepOnPower->slider(), &DCCSlider::valueChanged, this, &PowerWidget::requestSetSleepDelayOnPoewr);
     connect(m_computerSleepOnBattery->slider(), &DCCSlider::valueChanged, this, &PowerWidget::requestSetSleepDelayOnBattery);
 
@@ -146,6 +167,8 @@ void PowerWidget::setModel(PowerModel *const model)
     connect(model, &PowerModel::sleepDelayChangedOnBattery, this, &PowerWidget::setSleepDelayOnBattery);
     connect(model, &PowerModel::screenBlackDelayChangedOnPower, this, &PowerWidget::setScreenBlackDelayOnPower);
     connect(model, &PowerModel::screenBlackDelayChangedOnBattery, this, &PowerWidget::setScreenBlackDelayOnBattery);
+    connect(model, &PowerModel::lockDelayChangedOnPower, this, &PowerWidget::setLockDelayOnPower);
+    connect(model, &PowerModel::lockDelayChangedOnBattery, this, &PowerWidget::setLockDelayOnBattery);
     connect(model, &PowerModel::haveBettaryChanged, m_sleepTimeoutSettingsOnBattery, &SettingsGroup::setVisible);
 
 #ifndef DCC_DISABLE_POWERSAVE
@@ -166,6 +189,9 @@ void PowerWidget::setModel(PowerModel *const model)
 
     setScreenBlackDelayOnPower(model->screenBlackDelayOnPower());
     setScreenBlackDelayOnBattery(model->screenBlackDelayOnBattery());
+
+    setLockDelayOnPower(model->lockDelayOnPower());
+    setLockDelayOnBattery(model->lockDelayOnBattery());
 
     setSleepDelayOnPower(model->sleepDelayOnPower());
     setSleepDelayOnBattery(model->sleepDelayOnBattery());
@@ -213,6 +239,22 @@ void PowerWidget::setScreenBlackDelayOnBattery(const int delay)
     m_monitorSleepOnBattery->slider()->setValue(delay);
     m_monitorSleepOnBattery->setValueLiteral(delayToLiteralString(delay));
     m_monitorSleepOnBattery->slider()->blockSignals(false);
+}
+
+void PowerWidget::setLockDelayOnPower(const int delay)
+{
+    m_lockScreenOnPower->slider()->blockSignals(true);
+    m_lockScreenOnPower->slider()->setValue(delay);
+    m_lockScreenOnPower->setValueLiteral(delayToLiteralString(delay));
+    m_lockScreenOnPower->slider()->blockSignals(false);
+}
+
+void PowerWidget::setLockDelayOnBattery(const int delay)
+{
+    m_lockScreenOnBattery->slider()->blockSignals(true);
+    m_lockScreenOnBattery->slider()->setValue(delay);
+    m_lockScreenOnBattery->setValueLiteral(delayToLiteralString(delay));
+    m_lockScreenOnBattery->slider()->blockSignals(false);
 }
 
 void PowerWidget::setSleepDelayOnPower(const int delay)

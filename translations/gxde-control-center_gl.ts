@@ -4518,6 +4518,14 @@ Alimentado por fantascene-dynamic-wallpaper</translation>
         <source>1 Hour</source>
         <translation>1 Hora</translation>
     </message>
+    <message>
+        <location filename="../src/frame/modules/power/powerwidget.cpp" line="48"/>
+        <location filename="../src/frame/modules/power/powerwidget.cpp" line="49"/>
+        <location filename="../src/quick/qml/modules/power/PowerPage.qml" line="53"/>
+        <location filename="../src/quick/qml/modules/power/PowerPage.qml" line="88"/>
+        <source>Lock screen after</source>
+        <translation>Bloquear pantalla despois</translation>
+    </message>
 </context>
 <context>
     <name>dcc::sound::AdvancedPage</name>

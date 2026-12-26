@@ -40,8 +40,10 @@ class PowerModel : public QObject
     Q_PROPERTY(bool lidPresent READ lidPresent NOTIFY lidPresentChanged)
     Q_PROPERTY(bool sleepOnLidClose READ sleepOnLidClose NOTIFY sleepOnLidCloseChanged)
     Q_PROPERTY(int screenBlackDelayOnPower READ screenBlackDelayOnPower NOTIFY screenBlackDelayChangedOnPower)
+    Q_PROPERTY(int lockDelayOnPower READ lockDelayOnPower NOTIFY lockDelayChangedOnPower)
     Q_PROPERTY(int sleepDelayOnPower READ sleepDelayOnPower NOTIFY sleepDelayChangedOnPower)
     Q_PROPERTY(int screenBlackDelayOnBattery READ screenBlackDelayOnBattery NOTIFY screenBlackDelayChangedOnBattery)
+    Q_PROPERTY(int lockDelayOnBattery READ lockDelayOnBattery NOTIFY lockDelayChangedOnBattery)
     Q_PROPERTY(int sleepDelayOnBattery READ sleepDelayOnBattery NOTIFY sleepDelayChangedOnBattery)
 #ifndef DCC_DISABLE_POWERSAVE
     Q_PROPERTY(bool autoPowerSaveMode READ autoPowerSaveMode NOTIFY autoPowerSavingModeChanged)
@@ -66,11 +68,17 @@ public:
     inline int screenBlackDelayOnPower() const { return m_screenBlackDelayOnPower; }
     void setScreenBlackDelayOnPower(const int screenBlackDelayOnPower);
 
+    inline int lockDelayOnPower() const { return m_lockDelayOnPower; }
+    void setLockDelayOnPower(const int lockDelayOnPower);
+
     inline int sleepDelayOnPower() const { return m_sleepDelayOnPower; }
     void setSleepDelayOnPower(const int sleepDelayOnPower);
 
     inline int screenBlackDelayOnBattery() const { return m_screenBlackDelayOnBattery; }
     void setScreenBlackDelayOnBattery(const int screenBlackDelayOnBattery);
+
+    inline int lockDelayOnBattery() const { return m_lockDelayOnBattery; }
+    void setLockDelayOnBattery(const int lockDelayOnBattery);
 
     inline int sleepDelayOnBattery() const { return m_sleepDelayOnBattery; }
     void setSleepDelayOnBattery(const int sleepDelayOnBattery);
@@ -95,8 +103,10 @@ Q_SIGNALS:
     void lidPresentChanged(const bool lidPresent);
     void sleepOnLidCloseChanged(const bool sleepOnLidClose);
     void screenBlackDelayChangedOnPower(const int screenBlackDelay);
+    void lockDelayChangedOnPower(const int lockDelay);
     void sleepDelayChangedOnPower(const int sleepDelay);
     void screenBlackDelayChangedOnBattery(const int screenBlackDelay);
+    void lockDelayChangedOnBattery(const int lockDelay);
     void sleepDelayChangedOnBattery(const int sleepDelay);
 #ifndef DCC_DISABLE_POWERSAVE
     void autoPowerSavingModeChanged(bool autoPowerSaveMode);
@@ -110,8 +120,10 @@ private:
     bool m_screenBlackLock;
     bool m_sleepLock;
     int m_screenBlackDelayOnPower;
+    int m_lockDelayOnPower;
     int m_sleepDelayOnPower;
     int m_screenBlackDelayOnBattery;
+    int m_lockDelayOnBattery;
     int m_sleepDelayOnBattery;
 #ifndef DCC_DISABLE_POWERSAVE
     bool m_autoPowerSaveMode;
