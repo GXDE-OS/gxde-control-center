@@ -12,6 +12,8 @@ ModulePage {
     // Bumped after a change, to read the panel states again.
     property int revision: 0
     property int radius: model.radius()
+    property bool transparencyAvailable: false
+    property bool transparencyEnabled: true
 
     function tr(text) {
         return qsTranslate("dcc::personalization::PersonalizationWidget", text)
@@ -26,6 +28,23 @@ ModulePage {
         ++revision
     }
 
+    function refreshTransparency() {
+        if (page.wayland && page.transparencyAvailable)
+            page.transparencyEnabled = page.worker.transparencyEnabled()
+    }
+
+    Component.onCompleted: {
+        page.transparencyAvailable = page.worker.transparencyAvailable()
+        page.refreshTransparency()
+    }
+
+    onActiveChanged: {
+        if (active) {
+            page.transparencyAvailable = page.worker.transparencyAvailable()
+            page.refreshTransparency()
+        }
+    }
+
     title: tr("Personalization")
 
     SettingsGroup {
@@ -33,6 +52,7 @@ ModulePage {
 
         SliderItem {
             title: page.tr("Transparency")
+            enabled: !page.wayland || page.transparencyEnabled
             leftIcon: "qrc:/personalization/themes/dark/icons/transparency_low.svg"
             rightIcon: "qrc:/personalization/themes/dark/icons/transparency_high.svg"
             from: 1
@@ -97,6 +117,17 @@ ModulePage {
             visible: page.worker.gxlockAvailable()
             title: page.tr("Lock screen")
             onClicked: page.push(gxlockComponent)
+        }
+
+        SwitchItem {
+            visible: page.wayland && page.transparencyAvailable
+            title: page.tr("Window Effect")
+            checked: page.transparencyEnabled
+            onToggled: checked => {
+                page.transparencyEnabled = checked
+                if (!page.worker.setTransparencyEnabled(checked))
+                    page.refreshTransparency()
+            }
         }
 
         SwitchItem {

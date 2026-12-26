@@ -1,3 +1,14 @@
+gxde-control-center (6.1.31) UNRELEASED; urgency=medium
+
+  [ shenmo ]
+  * 个性化：窗口模糊设置改为控制中心内的转入分页（窗口管理器 → 模糊设置），
+    支持模糊强度、噪声强度与恢复默认值，不再调用独立的 gxde-blur-settings
+    弹窗
+  * 个性化：在 flakewm（Wayland）下通过 top.gxde.Wlcom.Transparency 增加
+    “窗口特效”开关，可关闭半透明/模糊渲染；关闭时透明度滑块不可用
+
+ -- shenmo <shenmo@spark-app.store>  Sat, 26 Dec 2026 12:20:00 +0800
+
 gxde-control-center (6.1.30) UNRELEASED; urgency=medium
 
   [ shenmo ]

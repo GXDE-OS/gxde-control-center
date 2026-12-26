@@ -109,10 +109,11 @@ SubPage {
 
     SettingsGroup {
         title: page.tr("Window effects")
+        visible: page.worker.blurSettingsAvailable()
 
         NextPageItem {
             title: page.tr("Blur settings")
-            onClicked: page.worker.startBlurSettings()
+            onClicked: page.push(blurComponent)
         }
     }
 
@@ -149,6 +150,14 @@ SubPage {
                 if (!page.corner("SetForceRoundCornerExcludeLayerShell", [checked], "b").ok)
                     page.refresh()
             }
+        }
+    }
+
+    Component {
+        id: blurComponent
+
+        BlurPage {
+            worker: page.worker
         }
     }
 }

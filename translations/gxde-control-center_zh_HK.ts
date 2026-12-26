@@ -4211,6 +4211,29 @@ Power by x11vnc</source>
     </message>
 </context>
 <context>
+    <name>dcc::personalization::BlurPage</name>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="24"/>
+        <source>Blur settings</source>
+        <translation>模糊設定</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="30"/>
+        <source>Blur strength</source>
+        <translation>模糊強度</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="45"/>
+        <source>Noise strength</source>
+        <translation>雜訊強度</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="62"/>
+        <source>Restore Defaults</source>
+        <translation>還原預設值</translation>
+    </message>
+</context>
+<context>
     <name>dcc::personalization::FontListWidget</name>
     <message>
         <location filename="../src/frame/modules/personalization/module/fontswidget/fontlistwidget.cpp" line="175"/>

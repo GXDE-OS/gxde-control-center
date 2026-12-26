@@ -35,8 +35,12 @@
 #include <QLocale>
 #include <QSet>
 #include <QDBusVariant>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QApplication>
 #include <QFont>
+#include <QJsonDocument>
+#include <QJsonParseError>
 #include <cmath>
 #include <QCoreApplication>
 #include <QDir>
@@ -67,6 +71,26 @@ static const std::vector<int> OPACITY_SLIDER {
     85,
     100
 };
+
+namespace {
+
+const QString WlcomEffectService = QStringLiteral("top.gxde.Wlcom");
+const QString WlcomEffectPath = QStringLiteral("/top/gxde/Wlcom/Effect");
+const QString WlcomEffectInterface = QStringLiteral("top.gxde.Wlcom.Effect");
+const QString WlcomTransparencyService = QStringLiteral("top.gxde.Wlcom.Transparency");
+const QString WlcomTransparencyPath = QStringLiteral("/top/gxde/Wlcom/Transparency");
+const QString WlcomTransparencyInterface = QStringLiteral("top.gxde.Wlcom.Transparency");
+
+QDBusMessage callWlcom(const QString &service, const QString &path,
+                       const QString &interface, const QString &method,
+                       const QVariantList &args = QVariantList())
+{
+    QDBusMessage message = QDBusMessage::createMethodCall(service, path, interface, method);
+    message.setArguments(args);
+    return QDBusConnection::sessionBus().call(message, QDBus::Block);
+}
+
+} // namespace
 
 PersonalizationWork::PersonalizationWork(PersonalizationModel *model, QObject *parent)
     : QObject(parent),
@@ -730,6 +754,93 @@ void dcc::personalization::PersonalizationWork::startBlurSettings() const
     if (!process.startDetached()) {
         qWarning("Failed to start %s", qPrintable(executable));
     }
+}
+
+bool PersonalizationWork::blurSettingsAvailable() const
+{
+    const QDBusMessage reply = callWlcom(
+        WlcomEffectService, WlcomEffectPath, WlcomEffectInterface,
+        QStringLiteral("PrintEffectOptions"), QVariantList() << QStringLiteral("blur"));
+    return reply.type() == QDBusMessage::ReplyMessage;
+}
+
+QVariantMap PersonalizationWork::blurOptions() const
+{
+    QVariantMap options;
+    options.insert(QStringLiteral("blurStrength"), 3);
+    options.insert(QStringLiteral("noiseStrength"), 0);
+
+    const QDBusMessage reply = callWlcom(
+        WlcomEffectService, WlcomEffectPath, WlcomEffectInterface,
+        QStringLiteral("PrintEffectOptions"), QVariantList() << QStringLiteral("blur"));
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return options;
+
+    QJsonParseError error;
+    const QJsonDocument document = QJsonDocument::fromJson(
+        reply.arguments().first().toString().toUtf8(), &error);
+    if (error.error != QJsonParseError::NoError || !document.isObject())
+        return options;
+
+    const QJsonObject object = document.object();
+    options.insert(QStringLiteral("blurStrength"),
+                   qBound(1, object.value(QStringLiteral("blur_strength")).toInt(3), 15));
+    options.insert(QStringLiteral("noiseStrength"),
+                   qBound(0, object.value(QStringLiteral("noise_strength")).toInt(0), 14));
+    return options;
+}
+
+bool PersonalizationWork::setBlurOption(const QString &option, int value) const
+{
+    const QDBusMessage reply = callWlcom(
+        WlcomEffectService, WlcomEffectPath, WlcomEffectInterface,
+        QStringLiteral("SetEffectOption"),
+        QVariantList() << QStringLiteral("blur") << option
+                       << QVariant::fromValue(QDBusVariant(value)));
+    return reply.type() == QDBusMessage::ReplyMessage;
+}
+
+bool PersonalizationWork::setBlurStrength(int value)
+{
+    return setBlurOption(QStringLiteral("blur_strength"), qBound(1, value, 15));
+}
+
+bool PersonalizationWork::setBlurNoiseStrength(int value)
+{
+    return setBlurOption(QStringLiteral("noise_strength"), qBound(0, value, 14));
+}
+
+bool PersonalizationWork::resetBlurOptions()
+{
+    const bool blurOk = setBlurOption(QStringLiteral("blur_strength"), 3);
+    const bool noiseOk = setBlurOption(QStringLiteral("noise_strength"), 0);
+    return blurOk && noiseOk;
+}
+
+bool PersonalizationWork::transparencyAvailable() const
+{
+    const QDBusMessage reply = callWlcom(
+        WlcomTransparencyService, WlcomTransparencyPath, WlcomTransparencyInterface,
+        QStringLiteral("GetEnabled"));
+    return reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty();
+}
+
+bool PersonalizationWork::transparencyEnabled() const
+{
+    const QDBusMessage reply = callWlcom(
+        WlcomTransparencyService, WlcomTransparencyPath, WlcomTransparencyInterface,
+        QStringLiteral("GetEnabled"));
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return true;
+    return reply.arguments().first().toBool();
+}
+
+bool PersonalizationWork::setTransparencyEnabled(bool enabled)
+{
+    const QDBusMessage reply = callWlcom(
+        WlcomTransparencyService, WlcomTransparencyPath, WlcomTransparencyInterface,
+        QStringLiteral("SetEnabled"), QVariantList() << enabled);
+    return reply.type() == QDBusMessage::ReplyMessage;
 }
 
 bool dcc::personalization::PersonalizationWork::blurAvailable() const

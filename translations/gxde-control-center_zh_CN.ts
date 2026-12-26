@@ -4214,6 +4214,29 @@ X11 与 Wayland 的 VNC 设置相互独立，不可通用。</translation>
     </message>
 </context>
 <context>
+    <name>dcc::personalization::BlurPage</name>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="24"/>
+        <source>Blur settings</source>
+        <translation>模糊设置</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="30"/>
+        <source>Blur strength</source>
+        <translation>模糊强度</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="45"/>
+        <source>Noise strength</source>
+        <translation>噪声强度</translation>
+    </message>
+    <message>
+        <location filename="../src/quick/qml/modules/personalization/BlurPage.qml" line="62"/>
+        <source>Restore Defaults</source>
+        <translation>恢复默认值</translation>
+    </message>
+</context>
+<context>
     <name>dcc::personalization::BlurSettingsWindow</name>
     <message>
         <source>Window Background Blur - System Settings</source>

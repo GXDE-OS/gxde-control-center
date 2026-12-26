@@ -33,6 +33,7 @@
 #include <QMap>
 #include <QString>
 #include <QJsonObject>
+#include <QVariantMap>
 #include <QProcess>
 #include <com_deepin_daemon_appearance.h>
 #include <com_deepin_wmswitcher.h>
@@ -64,6 +65,14 @@ public:
     Q_INVOKABLE void startBlurSettings() const;
     // Which pages to show, like PersonalizationWidget did.
     Q_INVOKABLE bool blurAvailable() const;
+    Q_INVOKABLE bool blurSettingsAvailable() const;
+    Q_INVOKABLE QVariantMap blurOptions() const;
+    Q_INVOKABLE bool setBlurStrength(int value);
+    Q_INVOKABLE bool setBlurNoiseStrength(int value);
+    Q_INVOKABLE bool resetBlurOptions();
+    Q_INVOKABLE bool transparencyAvailable() const;
+    Q_INVOKABLE bool transparencyEnabled() const;
+    Q_INVOKABLE bool setTransparencyEnabled(bool enabled);
     Q_INVOKABLE bool gxwmAvailable() const;
     Q_INVOKABLE bool gxdmAvailable() const;
     Q_INVOKABLE bool gxlockAvailable() const;
@@ -108,6 +117,7 @@ private:
     void refreshOpacity(double opacity);
     void refreshFontCache();
     void notifyFontCache(const QString &message);
+    bool setBlurOption(const QString &option, int value) const;
 
     template<typename T>
     T toSliderValue(std::vector<T> list, T value);
