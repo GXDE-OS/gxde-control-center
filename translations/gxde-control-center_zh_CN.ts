@@ -1337,6 +1337,21 @@ If no operation, the display will be restored after %1s.</source>
         <source>Manage Sync Configs</source>
         <translation>同步配置管理</translation>
     </message>
+    <message>
+        <location filename="../src/frame/modules/sync/syncwidget.cpp" line="76"/>
+        <source>Open the sync configuration manager</source>
+        <translation>打开同步配置管理</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/sync/syncwidget.cpp" line="77"/>
+        <source>spark-pass-sync-client is not installed</source>
+        <translation>未安装 spark-pass-sync-client</translation>
+    </message>
+    <message>
+        <location filename="../src/frame/modules/sync/syncwidget.cpp" line="97"/>
+        <source>Failed to launch spark-pass-sync-client</source>
+        <translation>无法启动 spark-pass-sync-client</translation>
+    </message>
 </context>
 <context>
     <name>dcc::datetime::DateSettings</name>

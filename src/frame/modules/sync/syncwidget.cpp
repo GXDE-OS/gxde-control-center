@@ -5,7 +5,9 @@
 #include "widgets/labels/tipslabel.h"
 #include <QDebug>
 #include <QProcess>
+#include <QShowEvent>
 #include <QStandardPaths>
+#include <QToolTip>
 
 using namespace dcc;
 using namespace dcc::cloudsync;
@@ -32,7 +34,7 @@ SyncWidget::SyncWidget()
     m_userButtonGrp->appendItem(m_userButton);
 
     m_syncConfigBtn->setObjectName("syncConfigButton");
-    m_syncConfigBtn->setEnabled(!QStandardPaths::findExecutable("spark-pass-sync-client").isEmpty());
+    updateSyncConfigButton();
 
     m_centralLayout->addWidget(m_userButtonGrp);
     m_centralLayout->addWidget(m_syncConfigBtn);
@@ -45,12 +47,39 @@ SyncWidget::SyncWidget()
 
     connect(m_accountBtn, &QPushButton::clicked, this, &SyncWidget::requestLogin);
     connect(m_userButton, &NextPageWidget::clicked, this, &SyncWidget::requestShowSyncDetails);
-    connect(m_syncConfigBtn, &QPushButton::clicked, this, [] {
+    connect(m_syncConfigBtn, &QPushButton::clicked, this, [this] {
+        updateSyncConfigButton();
+        if (!m_syncConfigBtn->isEnabled()) {
+            return;
+        }
         const QString executable = QStandardPaths::findExecutable("spark-pass-sync-client");
-        if (!executable.isEmpty()) {
-            QProcess::startDetached(executable, {});
+        if (executable.isEmpty()) {
+            updateSyncConfigButton();
+            return;
+        }
+        if (!QProcess::startDetached(executable, {})) {
+            QToolTip::showText(
+                m_syncConfigBtn->mapToGlobal(QPoint(0, m_syncConfigBtn->height())),
+                tr("Failed to launch spark-pass-sync-client"),
+                m_syncConfigBtn);
         }
     });
+}
+
+void SyncWidget::showEvent(QShowEvent *event)
+{
+    updateSyncConfigButton();
+    ModuleWidget::showEvent(event);
+}
+
+void SyncWidget::updateSyncConfigButton()
+{
+    const bool available =
+        !QStandardPaths::findExecutable("spark-pass-sync-client").isEmpty();
+    m_syncConfigBtn->setEnabled(available);
+    m_syncConfigBtn->setToolTip(
+        available ? tr("Open the sync configuration manager")
+                  : tr("spark-pass-sync-client is not installed"));
 }
 
 void SyncWidget::setModel(const SyncModel * const model)
