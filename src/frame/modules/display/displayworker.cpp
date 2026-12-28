@@ -639,16 +639,6 @@ void DisplayWorker::setMonitorBrightness(Monitor *mon, const double brightness)
         return;
 
     const double value = std::max(brightness, m_model->minimumBrightnessScale());
-    if (m_isGxde) {
-        const bool configured = GxdeScreen::setBrightness(mon->name(), value);
-        qInfo() << "(GXDE display) set brightness"
-                << mon->name() << qRound(value * 100.0)
-                << "result=" << configured;
-        if (configured)
-            mon->setBrightness(value);
-        return;
-    }
-
     m_displayInter.SetAndSaveBrightness(mon->name(), value).waitForFinished();
 }
 
@@ -933,6 +923,8 @@ void DisplayWorker::refreshGxdeState()
 
     syncCompositorMonitors(outputs);
 
+    // Brightness is served by startdde (which forwards to flakewm on Wayland).
+    const BrightnessMap displayBrightness = m_displayInter.brightness();
     BrightnessMap brightness;
     QString primary;
     QRect desktop;
@@ -943,7 +935,8 @@ void DisplayWorker::refreshGxdeState()
     for (const GxdeScreen::Output &output : outputs) {
         if (output.enabled && output.primary)
             primary = output.name;
-        brightness.insert(output.name, output.brightness / 100.0);
+        const double outputBrightness = displayBrightness.value(output.name, 1.0);
+        brightness.insert(output.name, outputBrightness);
         const double scale = output.scale > 0.0 ? output.scale : 1.0;
         const bool rotated = output.transform % 2 != 0;
         const int logicalWidth = qRound((rotated ? output.height : output.width) / scale);
@@ -966,7 +959,7 @@ void DisplayWorker::refreshGxdeState()
             monitor->setH(logicalHeight);
             monitor->setScale(output.scale);
             monitor->setRotate(GxdeScreen::transformToRotation(output.transform));
-            monitor->setBrightness(output.brightness / 100.0);
+            monitor->setBrightness(outputBrightness);
             monitor->setColorTemperature(output.colorTemperature);
 
             int bestRefreshDelta = std::numeric_limits<int>::max();

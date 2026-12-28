@@ -117,29 +117,6 @@ inline QList<Output> outputs()
 QList<Mode> outputModes(const QString &output);
 bool setLayout(const QList<Layout> &layout);
 
-inline QStringList outputNames()
-{
-    QStringList result;
-    for (const Output &output : outputs())
-        result.append(output.name);
-    return result;
-}
-
-inline QMap<QString, double> brightness()
-{
-    QMap<QString, double> result;
-    for (const Output &output : outputs())
-        result.insert(output.name, output.brightness / 100.0);
-    return result;
-}
-
-inline bool setBrightness(const QString &output, double brightness)
-{
-    const int percent = qBound(0, qRound(brightness * 100.0), 100);
-    return call(QStringLiteral("SetScreenBrightness"),
-                QVariantList() << output << percent);
-}
-
 // The newer Screen interface has no color temperature, so this uses the
 // old one. FlakeWM keeps the value per output in its config.
 inline bool setColorTemperature(const QString &output, int kelvin)
