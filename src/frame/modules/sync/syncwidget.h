@@ -28,6 +28,7 @@ private:
 
 private:
     QPushButton *m_accountBtn;
+    QPushButton *m_syncConfigBtn;
     const SyncModel* m_model;
     widgets::SettingsGroup* m_userButtonGrp;
     widgets::NextPageWidget* m_userButton;
