@@ -65,8 +65,10 @@ void BrightnessModel::SetAllScreenBrightness(double brightness)
 void BrightnessModel::SetBrightness(QString display,
                        double brightness)
 {
-    if (GxdeScreen::setBrightness(display, brightness))
+    if (GxdeScreen::isAvailable()) {
+        GxdeScreen::setBrightness(display, brightness);
         return;
+    }
 
     DBusMethodWithArg(SERVICE,
                       PATH,

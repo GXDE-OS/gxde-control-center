@@ -77,6 +77,8 @@ set(FRAME_FILES
                 navigationview.h
                 wayland/gxdescreen.h
                 wayland/gxdescreen.cpp
+                wayland/panelbacklight.cpp
+                wayland/panelbacklight.h
                 wayland/gxdecursor.h
                 wayland/gxdecursor.cpp
                 wayland/gxdeinput.h

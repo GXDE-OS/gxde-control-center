@@ -22,6 +22,7 @@
 #include <wayland-client.h>
 
 #include "gxdescreen.h"
+#include "panelbacklight.h"
 #include "kywc-output-v1-client-protocol.h"
 
 namespace {
@@ -222,6 +223,35 @@ bool GxdeScreen::isAvailable() {
     wl_registry_destroy(registry);
     wl_display_disconnect(display);
     return roundtripSucceeded && query.identified;
+}
+
+QList<GxdeScreen::Output> GxdeScreen::brightnessOutputs() {
+    auto result = outputs();
+    if (!result.isEmpty())
+        PanelBacklight::instance()->update(result);
+    return result;
+}
+
+bool GxdeScreen::setBrightness(const QString &output, double brightness) {
+    const int percent = qBound(0, qRound(brightness * 100.0), 100);
+    auto setSoftware = [&output](int level) {
+        return call(QStringLiteral("SetScreenBrightness"), {output, level});
+    };
+    if (!PanelBacklight::isInternal(output))
+        return setSoftware(percent);
+
+    // A lid or dock change may invalidate the route while a slider is visible.
+    const auto panel = PanelBacklight::instance();
+    const bool wasHardware = panel->output() == output;
+    const auto current = brightnessOutputs();
+    for (const auto &item : current) {
+        if (item.name != output || !item.enabled)
+            continue;
+        if (panel->output() == output)
+            return panel->setPercent(percent, [&] { return setSoftware(100); });
+        return !wasHardware && setSoftware(percent);
+    }
+    return false;
 }
 
 QList<GxdeScreen::Mode> GxdeScreen::outputModes(const QString& outputName) {

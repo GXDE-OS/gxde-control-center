@@ -25,12 +25,15 @@
 
 #include "basicsettingspage.h"
 #include "wayland/gxdescreen.h"
+#include "wayland/panelbacklight.h"
 
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMouseEvent>
 #include <QGSettings>
+#include <utility>
 
 using namespace dcc::widgets;
 
@@ -85,14 +88,19 @@ BasicSettingsWorker::BasicSettingsWorker(BasicSettingsModel *model, QObject *par
     m_displayInter->setSync(false);
 
     connect(m_audioInter, &__Audio::DefaultSinkChanged, this, &BasicSettingsWorker::onDefaultSinkChanged);
-    connect(m_displayInter, &__Display::BrightnessChanged, this, &BasicSettingsWorker::onBrightnessChanged);
 
     m_audioInter->defaultSink();
-    m_displayInter->brightness();
-
-    const QMap<QString, double> gxdeBrightness = GxdeScreen::brightness();
-    if (!gxdeBrightness.isEmpty())
-        onBrightnessChanged(gxdeBrightness);
+    m_isGxde = GxdeScreen::isAvailable();
+    if (m_isGxde) {
+        connect(GxdeScreen::PanelBacklight::instance(), &GxdeScreen::PanelBacklight::brightnessChanged,
+                this, [this](const QString &, int percent) { m_model->setBrightness(percent / 100.0); });
+        auto refresh = [this] { onBrightnessChanged(GxdeScreen::brightness()); };
+        connect(m_displayInter, &__Display::MonitorsChanged, this, refresh);
+        refresh();
+    } else {
+        connect(m_displayInter, &__Display::BrightnessChanged, this, &BasicSettingsWorker::onBrightnessChanged);
+        m_displayInter->brightness();
+    }
 }
 
 void BasicSettingsWorker::setMute(const bool &mute)
@@ -114,11 +122,18 @@ void BasicSettingsWorker::setVolume(const double &volume)
 
 void BasicSettingsWorker::setBrightness(const double brightness)
 {
-    for (QString monitor : m_monitors) {
-        const double value = std::max(brightness / 100.0, 0.2);
-        if (!GxdeScreen::setBrightness(monitor, value))
-            m_displayInter->SetAndSaveBrightness(monitor, value).waitForFinished();
+    if (m_isGxde) {
+        const auto panel = GxdeScreen::PanelBacklight::instance()->output();
+        if (!panel.isEmpty()) {
+            GxdeScreen::setBrightness(panel, brightness / 100.0);
+            return;
+        }
+        for (const QString &monitor : std::as_const(m_monitors))
+            GxdeScreen::setBrightness(monitor, brightness / 100.0);
+        return;
     }
+    for (const QString &monitor : std::as_const(m_monitors))
+        m_displayInter->SetAndSaveBrightness(monitor, std::max(brightness / 100.0, 0.2)).waitForFinished();
 }
 
 void BasicSettingsWorker::onDefaultSinkChanged(const QDBusObjectPath &value)
@@ -147,7 +162,8 @@ void BasicSettingsWorker::onBrightnessChanged(const BrightnessMap value)
         brightness = qMin(b, brightness);
     }
 
-    m_model->setBrightness(brightness);
+    const auto panel = GxdeScreen::PanelBacklight::instance()->output();
+    m_model->setBrightness(value.value(panel, brightness));
 }
 
 void BasicSettingsWorker::disableALABrightness()
@@ -193,6 +209,17 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
     m_soundSlider->installEventFilter(this);
 
     m_lightSlider->setOrientation(Qt::Horizontal);
+    m_lightSlider->setMaximum(100);
+    if (GxdeScreen::isAvailable()) {
+        auto *settings = new QGSettings("com.deepin.dde.control-center", QByteArray(), this);
+        auto updateMinimum = [this, settings] {
+            const QSignalBlocker blocker(m_lightSlider);
+            const double minimum = settings->get("brightness-minimum").toDouble();
+            m_lightSlider->setMinimum(qBound(1, qRound(minimum * 100), 100));
+        };
+        connect(settings, &QGSettings::changed, this, updateMinimum);
+        updateMinimum();
+    }
 
     m_mprisWidget = new DMPRISControl;
     m_mprisWidget->setPictureVisible(false);
@@ -232,7 +259,9 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
     mainLayout->setContentsMargins(LeftRightMargin, 0, LeftRightMargin, 0);
     setLayout(mainLayout);
 
-    m_scrollTimer = new QTimer();
+    m_scrollTimer = new QTimer(this);
+    m_scrollTimer->setSingleShot(true);
+    m_scrollTimer->setInterval(150);
 
     auto onVolumeChanged = [this] (const double &volume) {
         if (!m_model->mute() && !m_scrollTimer->isActive()) {
@@ -243,11 +272,8 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
     };
 
     auto onBrightnessChanged = [this] (const double &brightness) {
-        if (!m_scrollTimer->isActive()) {
-            m_lightSlider->blockSignals(true);
-            m_lightSlider->setValue(brightness * 100);
-            m_lightSlider->blockSignals(false);
-        }
+        const QSignalBlocker blocker(m_lightSlider);
+        m_lightSlider->setValue(qRound(brightness * 100));
     };
 
     connect(m_model, &BasicSettingsModel::muteChanged, this, &BasicSettingsPage::onMuteChanged);
@@ -259,9 +285,13 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
     connect(m_soundSlider, &DCCSlider::valueChanged, m_worker, &BasicSettingsWorker::setVolume);
     connect(m_soundSlider, &QSlider::valueChanged,
             m_scrollTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
-    connect(m_lightSlider, &QSlider::valueChanged, m_worker, &BasicSettingsWorker::setBrightness);
-    connect(m_lightSlider, &QSlider::valueChanged,
-            m_scrollTimer, static_cast<void (QTimer::*)()>(&QTimer::start));
+    connect(m_lightSlider, &QSlider::valueChanged, this, [this, onBrightnessChanged](int level) {
+        const bool hardware = !GxdeScreen::PanelBacklight::instance()->output().isEmpty();
+        m_worker->setBrightness(level);
+        // A failed write or a coarse device step can leave the model unchanged.
+        if (hardware)
+            onBrightnessChanged(m_model->brightness());
+    });
 
     onVolumeChanged(m_model->volume());
     onBrightnessChanged(m_model->brightness());
@@ -273,8 +303,7 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
 
     connect(m_delayDisableALABTimer, &QTimer::timeout, m_worker, &BasicSettingsWorker::disableALABrightness);
 
-    connect(m_lightSlider, &QSlider::valueChanged, m_worker, &BasicSettingsWorker::setBrightness);
-    connect(m_lightSlider, &QSlider::valueChanged, [=]() {
+    connect(m_lightSlider, &QSlider::valueChanged, this, [this]() {
         if (!m_delayDisableALABTimer->isActive()) {
             m_delayDisableALABTimer->start();
         }

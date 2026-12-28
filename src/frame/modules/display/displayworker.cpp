@@ -27,6 +27,7 @@
 #include "displaymodel.h"
 #include "monitorsettingdialog.h"
 #include "wayland/gxdescreen.h"
+#include "wayland/panelbacklight.h"
 #include "vncremote.h"
 
 #include <QDBusConnection>
@@ -63,9 +64,17 @@ DisplayWorker::DisplayWorker(DisplayModel *model, QObject *parent)
     m_appearanceInter->setSync(false);
 
     connect(&m_displayInter, &DisplayInter::MonitorsChanged, this, &DisplayWorker::onMonitorListChanged);
-    connect(&m_displayInter, &DisplayInter::BrightnessChanged, this, &DisplayWorker::onMonitorsBrightnessChanged);
-    connect(&m_displayInter, &DisplayInter::BrightnessChanged, model, &DisplayModel::setBrightnessMap);
     if (m_isGxde) {
+        connect(GxdeScreen::PanelBacklight::instance(), &GxdeScreen::PanelBacklight::brightnessChanged,
+                this, [this](const QString &name, int percent) {
+            auto levels = m_model->brightnessMap();
+            levels.insert(name, percent / 100.0);
+            m_model->setBrightnessMap(levels);
+            for (auto *monitor : m_model->monitorList()) {
+                if (monitor->name() == name)
+                    monitor->setBrightness(percent / 100.0);
+            }
+        });
         // startdde reads Xwayland, which does not see screens that are off,
         // so its mode and primary can be wrong. Take its changes only as a
         // sign to read the compositor again.
@@ -81,6 +90,8 @@ DisplayWorker::DisplayWorker(DisplayModel *model, QObject *parent)
         connect(&m_displayInter, static_cast<void (DisplayInter::*)(const QString &) const>(&DisplayInter::PrimaryChanged), this, refreshLater);
         connect(&m_displayInter, &DisplayInter::MonitorsChanged, this, refreshLater);
     } else {
+        connect(&m_displayInter, &DisplayInter::BrightnessChanged, this, &DisplayWorker::onMonitorsBrightnessChanged);
+        connect(&m_displayInter, &DisplayInter::BrightnessChanged, model, &DisplayModel::setBrightnessMap);
         connect(&m_displayInter, &DisplayInter::ScreenHeightChanged, model, &DisplayModel::setScreenHeight);
         connect(&m_displayInter, &DisplayInter::ScreenWidthChanged, model, &DisplayModel::setScreenWidth);
         connect(&m_displayInter, &DisplayInter::DisplayModeChanged, model, &DisplayModel::setDisplayMode);
@@ -91,7 +102,8 @@ DisplayWorker::DisplayWorker(DisplayModel *model, QObject *parent)
 //    connect(&m_displayInter, &DisplayInter::HasCustomConfigChanged, model, &DisplayModel::setHasConfig);
 
     onMonitorListChanged(m_displayInter.monitors());
-    onMonitorsBrightnessChanged(m_displayInter.brightness());
+    if (!m_isGxde)
+        onMonitorsBrightnessChanged(m_displayInter.brightness());
     model->setScreenHeight(m_displayInter.screenHeight());
     model->setScreenWidth(m_displayInter.screenWidth());
     model->setConfigList(m_displayInter.customIdList());
@@ -644,7 +656,9 @@ void DisplayWorker::setMonitorBrightness(Monitor *mon, const double brightness)
         qInfo() << "(GXDE display) set brightness"
                 << mon->name() << qRound(value * 100.0)
                 << "result=" << configured;
-        if (configured)
+        if (!configured)
+            m_gxdeRefreshTimer->start();
+        else if (GxdeScreen::PanelBacklight::instance()->output() != mon->name())
             mon->setBrightness(value);
         return;
     }
@@ -927,7 +941,7 @@ void DisplayWorker::removeCompositorMonitor(Monitor *mon)
 
 void DisplayWorker::refreshGxdeState()
 {
-    const QList<GxdeScreen::Output> outputs = GxdeScreen::outputs();
+    const QList<GxdeScreen::Output> outputs = GxdeScreen::brightnessOutputs();
     if (outputs.isEmpty())
         return;
 

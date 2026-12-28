@@ -93,6 +93,7 @@ private:
     QPointer<com::deepin::daemon::audio::Sink> m_sinkInter;
 
     QStringList m_monitors;
+    bool m_isGxde = false;
 };
 
 class BasicSettingsPage : public QFrame

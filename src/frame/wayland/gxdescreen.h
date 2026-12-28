@@ -125,20 +125,18 @@ inline QStringList outputNames()
     return result;
 }
 
+// GUI thread only. Plain outputs() is also used by background snapshot jobs.
+QList<Output> brightnessOutputs();
+
 inline QMap<QString, double> brightness()
 {
     QMap<QString, double> result;
-    for (const Output &output : outputs())
+    for (const Output &output : brightnessOutputs())
         result.insert(output.name, output.brightness / 100.0);
     return result;
 }
 
-inline bool setBrightness(const QString &output, double brightness)
-{
-    const int percent = qBound(0, qRound(brightness * 100.0), 100);
-    return call(QStringLiteral("SetScreenBrightness"),
-                QVariantList() << output << percent);
-}
+bool setBrightness(const QString &output, double brightness);
 
 // The newer Screen interface has no color temperature, so this uses the
 // old one. FlakeWM keeps the value per output in its config.

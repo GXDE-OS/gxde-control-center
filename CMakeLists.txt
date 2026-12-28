@@ -41,6 +41,9 @@ configure_file(files/gxde-control-center.conf.in files/gxde-control-center.conf 
 option(DCC_QML_FRONTEND "Build the QML frontend instead of the QWidget one" ON)
 
 add_subdirectory("src/frame")
+if (BUILD_TESTING)
+    add_subdirectory(tests/backlight)
+endif()
 if (DCC_QML_FRONTEND)
     add_subdirectory("src/quick")
 endif()
