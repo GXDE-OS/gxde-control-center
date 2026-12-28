@@ -29,6 +29,8 @@
 #include <bernese/window_stack.h>
 
 #include <QDBusServiceWatcher>
+#include <QDBusConnectionInterface>
+#include <QDBusReply>
 #include <QGSettings>
 #include <QGuiApplication>
 #include <QKeyEvent>
@@ -89,6 +91,9 @@ ControlCenter::ControlCenter(QObject *parent)
     , m_shown(false)
     , m_autoHide(true)
     , m_debugAutoHide(true)
+    , m_screenRecorderRunning(false)
+    , m_pendingFocusAfterHold(false)
+    , m_pendingFocusAfterScreenCapture(false)
 {
     m_mouseAreaInter->setCoordinateType(DRegionMonitor::Original);
     m_appearanceInter->setSync(false, false);
@@ -97,17 +102,35 @@ ControlCenter::ControlCenter(QObject *parent)
     m_delayKillerTimer->setSingleShot(true);
     m_delayKillerTimer->setInterval(60 * 1000);
 
-    // A screenshot takes the keyboard focus for a moment. Do not hide then.
+    // A screenshot takes the keyboard focus for a moment. Do not hide then;
+    // restore the focus if it does not come back when the capture ends.
     m_screenCaptureGuardTimer->setSingleShot(true);
     m_screenCaptureGuardTimer->setInterval(3000);
+    connect(m_screenCaptureGuardTimer, &QTimer::timeout, this, &ControlCenter::maybeRestoreFocus);
 
     auto *screenRecorderWatcher = new QDBusServiceWatcher(
         QStringLiteral("com.deepin.ScreenRecorder"), QDBusConnection::sessionBus(),
-        QDBusServiceWatcher::WatchForRegistration, this);
+        QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration, this);
     connect(screenRecorderWatcher, &QDBusServiceWatcher::serviceRegistered, this, [this] {
+        m_screenRecorderRunning = true;
         if (m_window && m_window->isVisible())
             startScreenCaptureGuard();
     });
+    connect(screenRecorderWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this] {
+        m_screenRecorderRunning = false;
+        // The screenshot window goes away with its service. The focus guard
+        // is no longer needed, and a focus that was lost meanwhile can be
+        // restored now.
+        m_screenCaptureGuardTimer->stop();
+        if (m_pendingFocusAfterScreenCapture)
+            QTimer::singleShot(50, this, &ControlCenter::maybeRestoreFocus);
+    });
+
+    if (QDBusConnectionInterface *iface = QDBusConnection::sessionBus().interface()) {
+        const QDBusReply<bool> registered =
+            iface->isServiceRegistered(QStringLiteral("com.deepin.ScreenRecorder"));
+        m_screenRecorderRunning = registered.isValid() && registered.value();
+    }
 
     m_slideAnimation->setEasingCurve(QEasingCurve::OutCubic);
     connect(m_slideAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant &value) {
@@ -168,6 +191,14 @@ void ControlCenter::setWindow(QQuickWindow *window)
 
     m_window->setMaximumWidth(windowWidth());
     m_window->installEventFilter(this);
+    connect(m_window, &QWindow::activeChanged, this, [this] {
+        if (!m_window || !m_window->isActive())
+            return;
+
+        m_pendingFocusAfterHold = false;
+        m_pendingFocusAfterScreenCapture = false;
+        m_screenCaptureGuardTimer->stop();
+    });
 
     onScreenRectChanged(m_primaryRect);
 
@@ -257,6 +288,8 @@ void ControlCenter::show()
         return;
 
     m_shown = true;
+    m_pendingFocusAfterHold = false;
+    m_pendingFocusAfterScreenCapture = false;
     Q_EMIT shownChanged();
     updateBackgroundColor();
 
@@ -336,6 +369,9 @@ void ControlCenter::hide()
 
     m_shown = false;
     m_autoHide = true;
+    m_pendingFocusAfterHold = false;
+    m_pendingFocusAfterScreenCapture = false;
+    m_screenCaptureGuardTimer->stop();
     Q_EMIT shownChanged();
 
     if (isWayland()) {
@@ -394,6 +430,9 @@ void ControlCenter::hideImmediately()
     const bool wasShown = m_shown;
     m_shown = false;
     m_autoHide = true;
+    m_pendingFocusAfterHold = false;
+    m_pendingFocusAfterScreenCapture = false;
+    m_screenCaptureGuardTimer->stop();
     if (wasShown)
         Q_EMIT shownChanged();
 
@@ -442,16 +481,64 @@ void ControlCenter::backToNav()
 void ControlCenter::setAutoHide(bool autoHide)
 {
     m_autoHide = autoHide;
+    if (autoHide)
+        maybeRestoreFocus();
 }
 
 void ControlCenter::setDebugAutoHide(bool autoHide)
 {
     m_debugAutoHide = autoHide;
+    if (autoHide)
+        maybeRestoreFocus();
 }
 
 void ControlCenter::startScreenCaptureGuard()
 {
     m_screenCaptureGuardTimer->start();
+}
+
+void ControlCenter::maybeRestoreFocus()
+{
+    if (!m_window || !m_window->isVisible() || !m_shown)
+        return;
+
+    if (m_window->isActive())
+        return;
+
+    if (!m_autoHide || !m_debugAutoHide)
+        return;
+
+    if (m_screenCaptureGuardTimer->isActive())
+        return;
+
+    if (!m_pendingFocusAfterHold && !m_pendingFocusAfterScreenCapture)
+        return;
+
+    // Do not steal the focus back while the screenshot is still on screen.
+    if (m_pendingFocusAfterScreenCapture && m_screenRecorderRunning)
+        return;
+
+    restoreFocus();
+}
+
+void ControlCenter::restoreFocus()
+{
+#ifdef HAS_LAYER_SHELL
+    if (isWayland() && m_layerShellWindow) {
+        // Layer-shell surfaces are not activated through xdg_activation on
+        // flakewm. Sending the keyboard-interactivity state again makes the
+        // compositor focus the panel, just as it did when the surface mapped.
+        // Toggle it first: LayerShellQt only sends the request on a change.
+        m_layerShellWindow->setKeyboardInteractivity(
+            LayerShellQt::Window::KeyboardInteractivityNone);
+        m_layerShellWindow->setKeyboardInteractivity(
+            LayerShellQt::Window::KeyboardInteractivityOnDemand);
+        m_window->update();
+    }
+#endif
+
+    // For compositors that support xdg_activation for layer surfaces.
+    m_window->requestActivate();
 }
 
 void ControlCenter::openManual()
@@ -481,12 +568,24 @@ bool ControlCenter::eventFilter(QObject *watched, QEvent *event)
 
 #ifdef HAS_LAYER_SHELL
     // No global mouse watch on Wayland. Losing focus counts as a click outside.
-    if (isWayland() && event->type() == QEvent::FocusOut) {
+    // If hiding is blocked, remember the lost focus. Without getting the
+    // focus back, a later outside click would not produce another FocusOut.
+    if (isWayland() && event->type() == QEvent::FocusOut
+        && m_window->isVisible() && m_shown) {
+        bool blocked = false;
+
         if (m_screenCaptureGuardTimer->isActive()) {
-            m_screenCaptureGuardTimer->stop();
-        } else if (m_window->isVisible() && m_autoHide && m_debugAutoHide) {
-            hide();
+            m_pendingFocusAfterScreenCapture = true;
+            blocked = true;
         }
+
+        if (!m_autoHide || !m_debugAutoHide) {
+            m_pendingFocusAfterHold = true;
+            blocked = true;
+        }
+
+        if (!blocked)
+            hide();
     }
 #endif
 

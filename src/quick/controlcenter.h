@@ -161,6 +161,8 @@ private:
     void onDelayKillerTimeout();
     void finishHide();
     void updateBackgroundColor();
+    void maybeRestoreFocus();
+    void restoreFocus();
 
     QPointer<QQuickWindow> m_window;
 
@@ -187,6 +189,9 @@ private:
     bool m_shown;
     bool m_autoHide;
     bool m_debugAutoHide;
+    bool m_screenRecorderRunning;
+    bool m_pendingFocusAfterHold;
+    bool m_pendingFocusAfterScreenCapture;
 };
 
 } // namespace quick
