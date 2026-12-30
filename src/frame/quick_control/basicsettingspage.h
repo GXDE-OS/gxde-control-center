@@ -93,6 +93,8 @@ private:
     QPointer<com::deepin::daemon::audio::Sink> m_sinkInter;
 
     QStringList m_monitors;
+    // com.deepin.dde.control-center, for brightness-minimum
+    QGSettings *m_dccSettings;
 };
 
 class BasicSettingsPage : public QFrame
@@ -108,6 +110,7 @@ public Q_SLOTS:
 private Q_SLOTS:
     void onMuteChanged(const bool &mute);
     void onGSettingsChanged(const QString &name);
+    void onDisplaySettingsChanged(const QString &name);
     void onMPRISChanged();
 
 protected:
@@ -128,6 +131,7 @@ private:
 
     Dtk::Widget::DMPRISControl *m_mprisWidget;
     QGSettings *m_gsettings;
+    QGSettings *m_displaySettings;
     QTimer *m_scrollTimer;
 };
 

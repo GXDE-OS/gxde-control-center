@@ -31,6 +31,8 @@
 #include <QMouseEvent>
 #include <QGSettings>
 
+#include <cmath>
+
 using namespace dcc::widgets;
 
 namespace dcc {
@@ -78,7 +80,8 @@ BasicSettingsWorker::BasicSettingsWorker(BasicSettingsModel *model, QObject *par
     m_model(model),
     m_audioInter(new com::deepin::daemon::Audio("com.deepin.daemon.Audio", "/com/deepin/daemon/Audio", QDBusConnection::sessionBus(), this)),
     m_displayInter(new com::deepin::daemon::Display("com.deepin.daemon.Display", "/com/deepin/daemon/Display", QDBusConnection::sessionBus(), this)),
-    m_powerInter(new PowerInter("com.deepin.daemon.Power", "/com/deepin/daemon/Power", QDBusConnection::sessionBus(), this))
+    m_powerInter(new PowerInter("com.deepin.daemon.Power", "/com/deepin/daemon/Power", QDBusConnection::sessionBus(), this)),
+    m_dccSettings(new QGSettings("com.deepin.dde.control-center", "", this))
 {
     m_audioInter->setSync(false);
     m_displayInter->setSync(false);
@@ -110,8 +113,10 @@ void BasicSettingsWorker::setVolume(const double &volume)
 
 void BasicSettingsWorker::setBrightness(const double brightness)
 {
+    // 下限与显示模块一致，取自 com.deepin.dde.control-center 的 brightness-minimum
+    const double minimum = m_dccSettings->get("brightness-minimum").toDouble();
     for (QString monitor : m_monitors) {
-        const double value = std::max(brightness / 100.0, 0.2);
+        const double value = std::max(brightness / 100.0, minimum);
         m_displayInter->SetAndSaveBrightness(monitor, value).waitForFinished();
     }
 }
@@ -180,6 +185,11 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
 
     m_gsettings = new QGSettings("com.deepin.dde.audio", "", this);
 
+    // 亮度条取值范围与显示模块一致：下限取自 brightness-minimum，上限 100%
+    m_displaySettings = new QGSettings("com.deepin.dde.control-center", "", this);
+    connect(m_displaySettings, &QGSettings::changed, this, &BasicSettingsPage::onDisplaySettingsChanged);
+    onDisplaySettingsChanged("brightness-minimum");
+
     // set sound slider max value
     onGSettingsChanged("outputVolumeMax");
 
@@ -227,7 +237,11 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
     mainLayout->setContentsMargins(LeftRightMargin, 0, LeftRightMargin, 0);
     setLayout(mainLayout);
 
-    m_scrollTimer = new QTimer();
+    // 用户拖动滑块期间暂停外部更新回填，停止拖动后恢复；
+    // 必须为单次触发，否则首次操作后 isActive() 永远为真，外部变化将被永久忽略
+    m_scrollTimer = new QTimer(this);
+    m_scrollTimer->setSingleShot(true);
+    m_scrollTimer->setInterval(200);
 
     auto onVolumeChanged = [this] (const double &volume) {
         if (!m_model->mute() && !m_scrollTimer->isActive()) {
@@ -262,13 +276,8 @@ BasicSettingsPage::BasicSettingsPage(QWidget *parent)
     onBrightnessChanged(m_model->brightness());
     onMuteChanged(m_model->mute());
 
-    connect(m_soundSlider, &DCCSlider::valueChanged, this, [this] (const int &value) {
-        m_worker->setVolume(value);
-    });
-
     connect(m_delayDisableALABTimer, &QTimer::timeout, m_worker, &BasicSettingsWorker::disableALABrightness);
 
-    connect(m_lightSlider, &QSlider::valueChanged, m_worker, &BasicSettingsWorker::setBrightness);
     connect(m_lightSlider, &QSlider::valueChanged, [=]() {
         if (!m_delayDisableALABTimer->isActive()) {
             m_delayDisableALABTimer->start();
@@ -306,6 +315,18 @@ void BasicSettingsPage::onGSettingsChanged(const QString &name)
     if (name == "outputVolumeMax") {
         m_soundSlider->setRange(0, std::min(m_gsettings->get("output-volume-max").toInt(), 150));
     }
+}
+
+void BasicSettingsPage::onDisplaySettingsChanged(const QString &name)
+{
+    if (name != "brightness-minimum")
+        return;
+
+    const double minimum = m_displaySettings->get(name).toDouble();
+    // 与显示模块 BrightnessItem 相同：最小 scale*1000、最大 1000，此处用 0~100 刻度
+    m_lightSlider->blockSignals(true);
+    m_lightSlider->setRange(std::lround(minimum * 100), 100);
+    m_lightSlider->blockSignals(false);
 }
 
 void BasicSettingsPage::onMPRISChanged()
