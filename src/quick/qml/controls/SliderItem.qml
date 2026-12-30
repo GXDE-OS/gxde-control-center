@@ -28,6 +28,7 @@ SettingsItem {
     readonly property alias sliderValue: slider.value
 
     signal moved(real value)
+    signal released(real finalValue)
 
     hoverHighlight: true
     // 93 px like the old item, which kept room for labels even without them.
@@ -89,6 +90,7 @@ SettingsItem {
 
         DccSlider {
             id: slider
+            objectName: "slider"
 
             // The old slider sat 14 px in from the icons or the item edge.
             x: (left.visible ? left.width : 0) + 14
@@ -98,10 +100,12 @@ SettingsItem {
             type: item.progress ? "progress" : item.type
             value: item.value
             onMoved: item.moved(value)
-            // Go back to the model value after a drag.
             onPressedChanged: {
-                if (!pressed)
+                if (!pressed) {
+                    // Capture the drag result before restoring the model binding.
+                    item.released(value)
                     value = Qt.binding(() => item.value)
+                }
             }
         }
 
