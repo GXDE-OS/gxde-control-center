@@ -21,6 +21,8 @@ Item {
     Component { id: checkComponent; CheckItem {} }
     Component { id: modeComponent; ModeItem {} }
     Component { id: sliderComponent; SliderItem {} }
+    Component { id: scaleComponent; ScaleSlider { width: 360 } }
+    SignalSpy { id: sliderSpy }
     Component { id: headComponent; SettingsHead {} }
     Component { id: moduleComponent; ModuleHeader { name: "datetime" } }
     Component { id: dateComponent; DateRow {} }
@@ -247,6 +249,46 @@ Item {
                 verify(position.x >= previousRight, "annotations do not overlap")
                 previousRight = position.x + label.width
             }
+        }
+
+        // Drag from the left end to the middle, without letting go.
+        function dragToMiddle(row) {
+            waitForRendering(row)
+            mousePress(row, 42, 42)
+            mouseMove(row, 100, 42)
+            mouseMove(row, 180, 42)
+        }
+
+        function test_scaleSlider_data() {
+            return [{tag: "x11", wayland: false}, {tag: "wayland", wayland: true}]
+        }
+
+        function test_scaleSlider(data) {
+            const row = createTemporaryObject(scaleComponent, testArea, {wayland: data.wayland})
+            sliderSpy.target = row
+            sliderSpy.signalName = "scaleRequested"
+            sliderSpy.clear()
+            dragToMiddle(row)
+            // Wayland sets the scale only when the mouse lets go.
+            compare(sliderSpy.count > 0, !data.wayland)
+            mouseRelease(row, 180, 42)
+            verify(sliderSpy.count > 0, "scale is requested")
+            if (data.wayland)
+                compare(sliderSpy.count, 1)
+            compare(sliderSpy.signalArguments[sliderSpy.count - 1][0], 2)
+        }
+
+        function test_sliderFollowsModel() {
+            const row = createTemporaryObject(sliderComponent, testArea, {width: 360, from: 0, to: 10})
+            dragToMiddle(row)
+            compare(row.sliderValue, 5)
+            row.value = 2
+            compare(row.sliderValue, 5, "a late answer does not move the handle")
+            mouseRelease(row, 180, 42)
+            compare(row.sliderValue, 5, "no jump back on release")
+            tryCompare(row, "sliderValue", 2, 2000, "then it follows the model")
+            row.value = 7
+            compare(row.sliderValue, 7)
         }
 
         function test_moduleCards_data() {

@@ -8,7 +8,7 @@ SliderItem {
     id: item
 
     property real scale: 1
-    readonly property bool wayland: Qt.platform.pluginName.startsWith("wayland")
+    property bool wayland: Qt.platform.pluginName.startsWith("wayland")
 
     signal scaleRequested(real scale)
 
@@ -21,11 +21,11 @@ SliderItem {
     valueText: String(sliderValue / 100)
 
     onMoved: value => {
-        if (!wayland)
+        if (!wayland || !pressed)
             scaleRequested(value / 100)
     }
-    onPressedChanged: {
-        if (wayland && !pressed && sliderValue !== value)
-            scaleRequested(sliderValue / 100)
+    onDragFinished: value => {
+        if (wayland && value !== item.value)
+            scaleRequested(value / 100)
     }
 }

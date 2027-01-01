@@ -16,6 +16,7 @@ set(QML_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../src/quick/qml")
 file(GLOB CONTROL_FILES CONFIGURE_DEPENDS "${QML_ROOT}/controls/*.qml" "${QML_ROOT}/controls/*.js")
 set(ITEM_FILES
     "${QML_ROOT}/modules/display/ModeItem.qml"
+    "${QML_ROOT}/modules/display/ScaleSlider.qml"
     "${QML_ROOT}/modules/keyboard/CheckItem.qml"
     "${QML_ROOT}/modules/keyboard/ShortcutItem.qml"
     "${QML_ROOT}/modules/keyboard/KeyChips.qml"

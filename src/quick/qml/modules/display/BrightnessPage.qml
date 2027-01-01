@@ -132,15 +132,11 @@ SubPage {
                     anchors.verticalCenter: parent.verticalCenter
                     from: page.model.minimumBrightnessScale * 1000
                     to: 1000
-                    value: modelData.brightness * 1000
+                    modelValue: modelData.brightness * 1000
                     onMoved: {
                         page.worker.setBrightnessFor(modelData, value / 1000)
                         if (!autoOffTimer.running)
                             autoOffTimer.start()
-                    }
-                    onPressedChanged: {
-                        if (!pressed)
-                            value = Qt.binding(() => modelData.brightness * 1000)
                     }
                 }
 

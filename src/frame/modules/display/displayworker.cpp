@@ -679,12 +679,16 @@ void DisplayWorker::setUiScale(const double value)
     for (auto &mm : m_model->monitorList()) {
         mm->setScale(-1);
     }
+
+    const double oldScale = m_model->uiScale();
+    m_model->setUIScale(rv);
+
     QDBusPendingCall call = m_appearanceInter->SetScaleFactor(rv);
 
     QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(call, this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [=] {
         if (call.isError()) {
-            Q_EMIT m_model->uiScaleChanged(rv);
+            m_model->setUIScale(oldScale);
             qWarning() << call.error();
         }
         watcher->deleteLater();

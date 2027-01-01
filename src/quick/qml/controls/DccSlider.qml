@@ -7,9 +7,12 @@ import org.gxde.controlcenter
 // of the handle and a white handle. type is like DCCSlider::SliderType:
 // "normal" has a round knob, "vernier" a pin over the marks, "progress" no
 // handle.
+// Set modelValue, not value. The slider follows it, but keeps the user's value
+// during a drag and for a short time after it, because the daemons answer late.
 Slider {
     id: control
 
+    property real modelValue
     property string type: "normal"
     // Half the handle width. The handle center goes from here to
     // width - handleInset, and the marks of SliderItem use the same range.
@@ -21,6 +24,27 @@ Slider {
     implicitHeight: 22
     padding: 0
     opacity: enabled ? 1 : 0.4
+    value: modelValue
+
+    signal dragFinished(real value)
+
+    onPressedChanged: {
+        if (pressed) {
+            followTimer.stop()
+            // Drop the binding, so late answers do not pull the handle back.
+            value = value
+        } else {
+            followTimer.restart()
+            dragFinished(value)
+        }
+    }
+
+    Timer {
+        id: followTimer
+
+        interval: 500
+        onTriggered: control.value = Qt.binding(() => control.modelValue)
+    }
 
     handle: Item {
         x: control.leftPadding + control.handleCenter - width / 2

@@ -28,6 +28,8 @@ SettingsItem {
     readonly property alias sliderValue: slider.value
 
     signal moved(real value)
+    // The user let go of the handle.
+    signal dragFinished(real value)
 
     hoverHighlight: true
     // 93 px like the old item, which kept room for labels even without them.
@@ -96,13 +98,9 @@ SettingsItem {
             stepSize: 1
             snapMode: Slider.SnapAlways
             type: item.progress ? "progress" : item.type
-            value: item.value
+            modelValue: item.value
             onMoved: item.moved(value)
-            // Go back to the model value after a drag.
-            onPressedChanged: {
-                if (!pressed)
-                    value = Qt.binding(() => item.value)
-            }
+            onDragFinished: value => item.dragFinished(value)
         }
 
         // Eat the input of a level meter.
