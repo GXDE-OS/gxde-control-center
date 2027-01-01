@@ -1,3 +1,10 @@
+gxde-control-center (6.1.36) UNRELEASED; urgency=medium
+
+  * 修复FlakeWM下分辨率滑条拽不动的问题
+  * 修复了FlakeWM下显示器设置点不动的问题
+
+ -- CharOfString <root@charofstring.cc>  Fri, 01 Jan 2027 04:35:08 -0600
+
 gxde-control-center (6.1.35) UNRELEASED; urgency=medium
 
   [ shenmo ]
