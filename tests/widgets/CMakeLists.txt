@@ -42,6 +42,12 @@ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     add_test(NAME display-rotation COMMAND display-rotation-test)
     set_tests_properties(display-rotation PROPERTIES TIMEOUT 30)
 
+    add_executable(monitor-dialogs-test tst_monitordialogs.cpp)
+    set_target_properties(monitor-dialogs-test PROPERTIES CXX_STANDARD 17 AUTOMOC ON)
+    target_link_libraries(monitor-dialogs-test PRIVATE dcc-common Qt6::Test)
+    add_test(NAME monitor-dialogs COMMAND monitor-dialogs-test)
+    set_tests_properties(monitor-dialogs PROPERTIES TIMEOUT 30)
+
     add_executable(vnc-credentials-test tst_vnccredentials.cpp)
     set_target_properties(vnc-credentials-test PROPERTIES CXX_STANDARD 17 AUTOMOC ON)
     target_link_libraries(vnc-credentials-test PRIVATE dcc-common Qt6::Test)

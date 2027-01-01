@@ -30,6 +30,7 @@
 #include "wayland/gxdescreen.h"
 
 #include <QObject>
+#include <QSet>
 #include <QTimer>
 
 #include <com_deepin_daemon_display.h>
@@ -119,6 +120,7 @@ public Q_SLOTS:
 #endif
     void setMonitorResolution(Monitor *mon, const int mode);
     void setMonitorBrightness(Monitor *mon, const double brightness);
+    void sendBrightness(const QString &name);
     void setMonitorPosition(Monitor *mon, const int x, const int y);
     void setUiScale(const double value);
     void setIndividualScaling(Monitor *m, const double scaling);
@@ -155,6 +157,10 @@ private:
     QGSettings *m_dccSettings;
     AppearanceInter *m_appearanceInter;
     QMap<Monitor *, MonitorInter *> m_monitors;
+    // Newest brightness per monitor that still waits to be sent.
+    QMap<QString, double> m_pendingBrightness;
+    // Monitors with a brightness call on the way.
+    QSet<QString> m_brightnessCalls;
     // Outputs the compositor has but startdde does not list, like a
     // turned off laptop screen. startdde reads Xwayland, which only sees
     // outputs that are on.

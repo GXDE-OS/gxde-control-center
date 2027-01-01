@@ -639,7 +639,26 @@ void DisplayWorker::setMonitorBrightness(Monitor *mon, const double brightness)
         return;
 
     const double value = std::max(brightness, m_model->minimumBrightnessScale());
-    m_displayInter.SetAndSaveBrightness(mon->name(), value).waitForFinished();
+    // startdde can take seconds to answer, so never wait for it here. A drag
+    // sends many values: keep one call per monitor and then send the newest.
+    m_pendingBrightness[mon->name()] = value;
+    if (!m_brightnessCalls.contains(mon->name()))
+        sendBrightness(mon->name());
+}
+
+void DisplayWorker::sendBrightness(const QString &name)
+{
+    m_brightnessCalls.insert(name);
+    auto *watcher = new QDBusPendingCallWatcher(
+        m_displayInter.SetAndSaveBrightness(name, m_pendingBrightness.take(name)), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, name, watcher] {
+        if (watcher->isError())
+            qWarning() << "(Display) Failed to set brightness of" << name << watcher->error();
+        watcher->deleteLater();
+        m_brightnessCalls.remove(name);
+        if (m_pendingBrightness.contains(name))
+            sendBrightness(name);
+    });
 }
 
 void DisplayWorker::setMonitorPosition(Monitor *mon, const int x, const int y)

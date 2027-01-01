@@ -34,6 +34,7 @@
 #include "widgets/basiclistview.h"
 #include "widgets/basiclistdelegate.h"
 #include "dthememanager.h"
+#include <QEventLoop>
 #include <QVBoxLayout>
 #include <QTimer>
 #include <QMouseEvent>
@@ -81,6 +82,7 @@ MonitorSettingDialog::MonitorSettingDialog(Monitor *monitor, QWidget *parent)
       m_positionWatcher(new QTimer(this))
 {
     init();
+    addButtons();
     reloadMonitorObject(monitor);
 #ifdef HAS_LAYER_SHELL
     configureLayerShell();
@@ -90,6 +92,30 @@ MonitorSettingDialog::MonitorSettingDialog(Monitor *monitor, QWidget *parent)
 MonitorSettingDialog::~MonitorSettingDialog()
 {
     qDeleteAll(m_otherDialogs);
+}
+
+// QDialog::exec() also returns when the native window is destroyed, and
+// configureLayerShell() does that to move to another screen. Wait for
+// finished() instead, so only a real close ends it.
+int MonitorSettingDialog::exec()
+{
+    QEventLoop loop;
+    connect(this, &QDialog::finished, &loop, &QEventLoop::quit);
+    setResult(QDialog::Rejected);
+    setWindowModality(Qt::ApplicationModal);
+    show();
+    loop.exec();
+    return result();
+}
+
+// Closing this dialog also closes the ones on the other screens, and they
+// report back with reject(). Keep the first result.
+void MonitorSettingDialog::done(int result)
+{
+    if (m_done)
+        return;
+    m_done = true;
+    DAbstractDialog::done(result);
 }
 
 void MonitorSettingDialog::mouseMoveEvent(QMouseEvent *e)
@@ -191,13 +217,7 @@ void MonitorSettingDialog::initPrimary()
 {
     Q_ASSERT(m_primary);
 
-    QPushButton *cancelBtn = new QPushButton;
-    cancelBtn->setText(tr("Cancel"));
-    DSuggestButton *applySaveBtn = new DSuggestButton;
-    applySaveBtn->setText(tr("Save"));
-
-    m_btnsLayout->addWidget(cancelBtn);
-    m_btnsLayout->addWidget(applySaveBtn);
+    addButtons();
 
     // add primary screen settings widget
     m_primarySettingsWidget = new SettingsListWidget;
@@ -231,13 +251,26 @@ void MonitorSettingDialog::initPrimary()
             updateScreensRelation();
     });
     connect(m_model, &DisplayModel::monitorListChanged, this, &QDialog::reject);
-    connect(cancelBtn, &QPushButton::clicked, this, &MonitorSettingDialog::reject);
-    connect(applySaveBtn, &DSuggestButton::clicked, this, &MonitorSettingDialog::requestApplySave);
-    connect(applySaveBtn, &DSuggestButton::clicked, this, &MonitorSettingDialog::accept);
     reloadOtherScreensDialog();
 
     onPrimaryChanged();
     QTimer::singleShot(1, this, &MonitorSettingDialog::updateScreensRelation);
+}
+
+// Every screen shows its own dialog, so each one needs a way to close.
+void MonitorSettingDialog::addButtons()
+{
+    QPushButton *cancelBtn = new QPushButton;
+    cancelBtn->setText(tr("Cancel"));
+    DSuggestButton *applySaveBtn = new DSuggestButton;
+    applySaveBtn->setText(tr("Save"));
+
+    m_btnsLayout->addWidget(cancelBtn);
+    m_btnsLayout->addWidget(applySaveBtn);
+
+    connect(cancelBtn, &QPushButton::clicked, this, &MonitorSettingDialog::reject);
+    connect(applySaveBtn, &DSuggestButton::clicked, this, &MonitorSettingDialog::requestApplySave);
+    connect(applySaveBtn, &DSuggestButton::clicked, this, &MonitorSettingDialog::accept);
 
     applySaveBtn->setFocus();
 }
@@ -290,6 +323,10 @@ void MonitorSettingDialog::reloadOtherScreensDialog()
 #ifndef DCC_DISABLE_ROTATE
         connect(dialog, &MonitorSettingDialog::requestMonitorRotate, this, &MonitorSettingDialog::requestMonitorRotate);
 #endif
+        // Closing one dialog closes all of them.
+        connect(dialog, &MonitorSettingDialog::requestApplySave, this, &MonitorSettingDialog::requestApplySave);
+        connect(dialog, &QDialog::accepted, this, &QDialog::accept);
+        connect(dialog, &QDialog::rejected, this, &QDialog::reject);
         dialog->setVisible(!m_model->monitorsIsIntersect());
         m_otherDialogs.append(dialog);
     }
@@ -389,7 +426,9 @@ void MonitorSettingDialog::configureLayerShell() {
     const QRect screenRect = screen->geometry();
     const QPoint globalTopLeft = area.center() - rect().center();
 
-    if (this->screen() != screen) {
+    // Do not compare with this->screen(): with mirrored screens the surface is
+    // on all of them, and Qt may name another one than the one we asked for.
+    if (m_layerScreen != screen) {
         // wl_output is fixed for the lifetime of a layer surface.
         QWindow *nativeWindow = windowHandle();
         const bool visible = nativeWindow && nativeWindow->isVisible();
@@ -398,13 +437,16 @@ void MonitorSettingDialog::configureLayerShell() {
         setScreen(screen);
         if (visible)
             nativeWindow->show();
+        m_layerScreen = screen;
     }
     if (!m_layerShellWindow) {
         // QT_WAYLAND_SHELL_INTEGRATION creates the layer surface together
         // with the native window. Put the widget inside the target screen
         // first so Qt selects that screen's wl_output at creation time.
         DAbstractDialog::move(globalTopLeft);
-        setAttribute(Qt::WA_NativeWindow, true);
+        // Do not set WA_NativeWindow: it makes every child a native window too,
+        // and then the border overlay of DDialog covers all the buttons and
+        // takes their clicks.
         createWinId();
     }
 

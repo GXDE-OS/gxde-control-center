@@ -31,6 +31,8 @@
 #include "monitorindicator.h"
 
 #include <QDialog>
+#include <QPointer>
+#include <QScreen>
 #include <QPushButton>
 #include <QHBoxLayout>
 #include <ddialog.h>
@@ -68,6 +70,9 @@ public:
     explicit MonitorSettingDialog(Monitor *monitor, QWidget *parent = nullptr);
     ~MonitorSettingDialog();
 
+    int exec() Q_DECL_OVERRIDE;
+    void done(int result) Q_DECL_OVERRIDE;
+
 Q_SIGNALS:
     void requestMerge() const;
     void requestSplit() const;
@@ -86,6 +91,7 @@ private:
 
     void init();
     void initPrimary();
+    void addButtons();
 
     void reloadMonitorObject(Monitor *monitor);
     void reloadOtherScreensDialog();
@@ -122,6 +128,7 @@ private Q_SLOTS:
 
 private:
     bool m_primary;
+    bool m_done = false;
 
     DisplayModel *m_model;
     Monitor *m_monitor;
@@ -144,6 +151,8 @@ private:
     QList<MonitorSettingDialog *> m_otherDialogs;
 #ifdef HAS_LAYER_SHELL
     LayerShellQt::Window* m_layerShellWindow = nullptr;
+    // The screen the layer surface was made for.
+    QPointer<QScreen> m_layerScreen;
 #endif
 };
 
